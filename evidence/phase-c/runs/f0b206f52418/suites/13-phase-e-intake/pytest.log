@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: <REPO>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 16 items
+
+tests/phase_e/test_generalisation.py .........                           [ 56%]
+tests/phase_e/test_intake.py .......                                     [100%]
+
+==================================== PASSES ====================================
+- generated xml file: <REPO>/evidence/phase-c/runs/f0b206f52418/suites/13-phase-e-intake/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/phase_e/test_generalisation.py::test_lendlib_discovery_unchanged_so_approvals_stay_valid
+PASSED tests/phase_e/test_generalisation.py::test_subscript_and_inplace_writes_count_as_mutation
+PASSED tests/phase_e/test_generalisation.py::test_no_junk_candidates_from_aggregates_or_bare_verbs
+PASSED tests/phase_e/test_generalisation.py::test_manual_candidate_ranked_and_labelled
+PASSED tests/phase_e/test_generalisation.py::test_manual_candidate_without_evidence_refused[bad0]
+PASSED tests/phase_e/test_generalisation.py::test_manual_candidate_without_evidence_refused[bad1]
+PASSED tests/phase_e/test_generalisation.py::test_manual_candidate_without_evidence_refused[bad2]
+PASSED tests/phase_e/test_generalisation.py::test_manual_candidate_without_evidence_refused[bad3]
+PASSED tests/phase_e/test_generalisation.py::test_manual_candidate_without_evidence_refused[bad4]
+PASSED tests/phase_e/test_intake.py::test_clean_python_repo_has_no_blocks
+PASSED tests/phase_e/test_intake.py::test_missing_licence_blocks
+PASSED tests/phase_e/test_intake.py::test_non_python_blocks
+PASSED tests/phase_e/test_intake.py::test_secret_blocks
+PASSED tests/phase_e/test_intake.py::test_network_and_db_warn
+PASSED tests/phase_e/test_intake.py::test_subfolder_of_other_checkout_has_no_commit
+PASSED tests/phase_e/test_intake.py::test_intake_never_writes_into_repo
+============================== 16 passed in 0.24s ==============================
+
+--- stderr ---

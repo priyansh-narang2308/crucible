@@ -156,3 +156,24 @@ shadow; they are listed per run in `regression.shadows.uncovered`.
 3. Holdout of at least 5 valid items (depends on the real repo). R-A stays open (R14), so the
    ceiling stays WEAK.
 4. Non-Python repository: would BLOCK at step 1. The pipeline is Python-only today.
+
+## 8. Final readiness record
+
+| Item | Value |
+|---|---|
+| Source commit tested | `f0b206f52418df0396433e5016223a1fd646c387` (working tree clean before **and** after the run) |
+| Source tree sha256 | `51f05a716b44b7906a0b41934401b8b5c3087e21d8690ea11216e9feb9974c2c` |
+| Harbor / Docker | 0.26.0 / 29.9.3 |
+| Evidence run | `evidence/phase-c/runs/f0b206f52418/`: raw `pytest.log` and JUnit per suite, `summary.json` provenance |
+| Result | **363 / 367 passed**. The 4 failures are the C11 "public/allowlist opens egress" checks, because **the host was offline** (`ENVIRONMENT_NOTE.md` in the run dir). Everything else, including all 39 security attacks, passed |
+| Security attacks | R0–R13 defended (R12/R13 newly **detected**); R14 **succeeds** (open residual, counted as such) |
+| Certification ceiling | **WEAK** (R-A/R14 open, placeholder team, no policy approval). Not lowered |
+| Evidence integrity | `shasum -a 256 -c evidence/phase-e/PRESERVED_EVIDENCE.sha256`: **1497/1497 OK** |
+| Invalid attempt | Docker Desktop stopped mid-run, so all Docker suites skipped. Moved to `build/phase-e/invalid-runs/` and not counted |
+
+To close the 4 offline failures once the host is online (writes a new immutable run dir for
+the new commit):
+
+```bash
+.venv/bin/python scripts/run_phase_c_suites.py --only 11-harbor-integration
+```

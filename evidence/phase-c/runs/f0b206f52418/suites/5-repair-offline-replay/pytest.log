@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: <REPO>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 14 items
+
+tests/repair/test_repair_loop_replay.py ..............                   [100%]
+
+==================================== PASSES ====================================
+- generated xml file: <REPO>/evidence/phase-c/runs/f0b206f52418/suites/5-repair-offline-replay/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/repair/test_repair_loop_replay.py::test_cassette_is_scripted_not_model_output
+PASSED tests/repair/test_repair_loop_replay.py::test_loop_executes_and_kills_a_survivor
+PASSED tests/repair/test_repair_loop_replay.py::test_iterations_are_recorded_with_hashes
+PASSED tests/repair/test_repair_loop_replay.py::test_ledger_order_seal_repair_freeze_score
+PASSED tests/repair/test_repair_loop_replay.py::test_holdout_never_reaches_repair_prompts
+PASSED tests/repair/test_repair_loop_replay.py::test_holdout_scored_against_repaired_tests
+PASSED tests/repair/test_repair_loop_replay.py::test_repaired_contract_invalidates_the_old_review
+PASSED tests/repair/test_repair_loop_replay.py::test_bounded_by_policy
+PASSED tests/repair/test_repair_loop_replay.py::test_replay_miss_is_an_error_never_a_live_call
+PASSED tests/repair/test_repair_loop_replay.py::test_scenario_failing_on_reference_is_rejected
+PASSED tests/repair/test_repair_loop_replay.py::test_invalid_proposals_are_rejected
+PASSED tests/repair/test_repair_loop_replay.py::test_survivor_matching_sealed_content_is_withheld
+PASSED tests/repair/test_repair_loop_replay.py::test_sealed_content_anywhere_in_packet_is_refused
+PASSED tests/repair/test_repair_loop_replay.py::test_repair_cannot_change_agent_visible_instruction
+============================= 14 passed in 10.50s ==============================
+
+--- stderr ---

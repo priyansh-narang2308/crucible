@@ -1,0 +1,375 @@
+{
+ "provenance": {
+  "agents_used": [
+   "oracle",
+   "nop"
+  ],
+  "anthropic_api_calls": 0,
+  "docker_images_after": {
+   "crucible-baseline:027b95705d6e": "754a5e28667f",
+   "crucible-baseline:9749c742acad": "8c8656cd28eb",
+   "crucible-baseline:a24cac83cdd4": "952b2536a327",
+   "crucible-baseline:c8e8ca355c39": "98a8c516a8df",
+   "crucible-fixture-agent:test": "a0b49903305c",
+   "crucible-fixture-depquota-verifier:clean-dabb99fb7e9b": "5ff0ecae3747",
+   "crucible-fixture-depquota-verifier:clean-f0b206f52418": "e8c44f0321c6",
+   "crucible-fixture-depquota-verifier:dev": "79d2522a24e6",
+   "crucible-fixture-depquota-verifier:dev3": "6a330cbd5ba3",
+   "crucible-fixture-depquota-verifier:pytest-dev": "6d8de24d76d7",
+   "crucible-fixture-e2e-r1a:latest": "aa56ce5866ba",
+   "crucible-fixture-e2e:test": "4d67def49930",
+   "crucible-fixture-lendlib-f2-verifier:f2-r1": "6a771f962545",
+   "crucible-fixture-lendlib-f3-verifier:f3-r1": "7fc5e9923e8f",
+   "crucible-fixture-repair-r1a:latest": "36531a1ac833",
+   "crucible-fixture-repair:rec": "768ba73a5eac",
+   "crucible-fixture-repair:test": "ad59d78b8d4c",
+   "crucible-fixture-srclayout-noroots:test": "0dc0b2ddbc7e",
+   "crucible-fixture-srclayout-roots:test": "bed6e6c8b046",
+   "crucible-fixture-verifier:test": "df7d8702f8e5"
+  },
+  "docker_images_before": {
+   "crucible-baseline:027b95705d6e": "7725aad66e87",
+   "crucible-baseline:9749c742acad": "8c8656cd28eb",
+   "crucible-baseline:a24cac83cdd4": "952b2536a327",
+   "crucible-baseline:c8e8ca355c39": "98a8c516a8df",
+   "crucible-fixture-agent:test": "2dd1b6569ab3",
+   "crucible-fixture-depquota-verifier:clean-dabb99fb7e9b": "5ff0ecae3747",
+   "crucible-fixture-depquota-verifier:dev": "79d2522a24e6",
+   "crucible-fixture-depquota-verifier:dev3": "6a330cbd5ba3",
+   "crucible-fixture-depquota-verifier:pytest-dev": "6d8de24d76d7",
+   "crucible-fixture-e2e-r1a:latest": "94b41b519ef5",
+   "crucible-fixture-e2e:test": "ce3e98672934",
+   "crucible-fixture-lendlib-f2-verifier:f2-r1": "6a771f962545",
+   "crucible-fixture-lendlib-f3-verifier:f3-r1": "7fc5e9923e8f",
+   "crucible-fixture-repair-r1a:latest": "df67b99152bb",
+   "crucible-fixture-repair:rec": "768ba73a5eac",
+   "crucible-fixture-repair:test": "0217bb0dcc9c",
+   "crucible-fixture-srclayout-noroots:test": "93483ad119ff",
+   "crucible-fixture-srclayout-roots:test": "459310e0d682",
+   "crucible-fixture-verifier:test": "645843465d79"
+  },
+  "docker_server": "29.9.3",
+  "finished": "2026-11-18T19:12:20+00:00",
+  "git_commit": "f0b206f52418df0396433e5016223a1fd646c387",
+  "git_tree": "7bfcfbe3ff92671a44ab3436e9ce570f45a143f1",
+  "harbor": "0.26.0",
+  "harbor_build_dir": "build/phase-c/clean-f0b206f52418",
+  "paid_model_calls": 0,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "pytest": "8.3.3",
+  "python": "3.12.12",
+  "source_tree_sha256": "51f05a716b44b7906a0b41934401b8b5c3087e21d8690ea11216e9feb9974c2c",
+  "started": "2026-11-18T18:49:01+00:00",
+  "working_tree": "clean",
+  "working_tree_after": "clean"
+ },
+ "suites": {
+  "1-unit": {
+   "collected": 119,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 119,
+   "paths": [
+    "tests/unit"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 2.4,
+   "skipped": 0,
+   "title": "Pure unit suite"
+  },
+  "10-harbor-phase-a-regression": {
+   "collected": 9,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 9,
+   "paths": [
+    "tests/harbor"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 166.2,
+   "skipped": 0,
+   "title": "Harbor fixture regression (Phase A H1-H8, real harbor)"
+  },
+  "11-harbor-integration": {
+   "categories": {
+    "test_c01_task_packaging": {
+     "collected": 3,
+     "failed": 0,
+     "passed": 3,
+     "skipped": 0
+    },
+    "test_c02_lint": {
+     "collected": 7,
+     "failed": 0,
+     "passed": 7,
+     "skipped": 0
+    },
+    "test_c03_dependency_environment": {
+     "collected": 3,
+     "failed": 0,
+     "passed": 3,
+     "skipped": 0
+    },
+    "test_c04_oracle": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c05_nop": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c06_patch_transfer": {
+     "collected": 3,
+     "failed": 0,
+     "passed": 3,
+     "skipped": 0
+    },
+    "test_c07_separate_verifier": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c08_reward_ingestion": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c09_invalid_reward": {
+     "collected": 6,
+     "failed": 0,
+     "passed": 6,
+     "skipped": 0
+    },
+    "test_c10_regrade": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c11_network_policy": {
+     "collected": 8,
+     "failed": 4,
+     "passed": 4,
+     "skipped": 0
+    },
+    "test_c12_dataset": {
+     "collected": 4,
+     "failed": 0,
+     "passed": 4,
+     "skipped": 0
+    },
+    "test_c13_resources_timeouts": {
+     "collected": 6,
+     "failed": 0,
+     "passed": 6,
+     "skipped": 0
+    },
+    "test_c14_certification_gates": {
+     "collected": 4,
+     "failed": 0,
+     "passed": 4,
+     "skipped": 0
+    }
+   },
+   "collected": 54,
+   "errors": 0,
+   "exit_code": 1,
+   "failed": 4,
+   "failures": [
+    {
+     "message": "AssertionError: assert False\n +  where False = <built-in method startswith of str object at 0x10b305cf0>('open')\n +    where <built-in method startswith of str object at 0x10b305cf0> = 'blocked (URLError)'.startswith",
+     "test": "tests.harbor_c.test_c11_network_policy::test_public_opens_http",
+     "type": "assertion"
+    },
+    {
+     "message": "AssertionError: assert (False)\n +  where False = <built-in method startswith of str object at 0x10ace9930>('open')\n +    where <built-in method startswith of str object at 0x10ace9930> = 'blocked (URLError)'.startswith",
+     "test": "tests.harbor_c.test_c11_network_policy::test_allowlist_opens_only_listed_host[agent-allowlist-example.com]",
+     "type": "assertion"
+    },
+    {
+     "message": "AssertionError: assert (False)\n +  where False = <built-in method startswith of str object at 0x10acebdb0>('open')\n +    where <built-in method startswith of str object at 0x10acebdb0> = 'blocked (URLError)'.startswith",
+     "test": "tests.harbor_c.test_c11_network_policy::test_allowlist_opens_only_listed_host[agent-cli-allow-agent-host]",
+     "type": "assertion"
+    },
+    {
+     "message": "AssertionError: assert {'blocked (gaierror)'} == {'resolves'}\n  \n  Extra items in the left set:\n  'blocked (gaierror)'\n  Extra items in the right set:\n  'resolves'\n  Use -v to get more diff",
+     "test": "tests.harbor_c.test_c11_network_policy::test_dns_residual_recorded_not_claimed_closed",
+     "type": "assertion"
+    }
+   ],
+   "passed": 50,
+   "paths": [
+    "tests/harbor_c"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 938.3,
+   "skipped": 0,
+   "title": "Phase C Harbor integration, 14 categories (real harbor)"
+  },
+  "12-phase-d-task-factory": {
+   "collected": 19,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 19,
+   "paths": [
+    "tests/phase_d"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.7,
+   "skipped": 0,
+   "title": "Phase D intel, discovery, contracts, twins"
+  },
+  "13-phase-e-intake": {
+   "collected": 16,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 16,
+   "paths": [
+    "tests/phase_e"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.6,
+   "skipped": 0,
+   "title": "Phase E intake and generalisation"
+  },
+  "2-role-information-flow": {
+   "collected": 18,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 18,
+   "paths": [
+    "tests/flow"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.6,
+   "skipped": 0,
+   "title": "Role-information-flow suite"
+  },
+  "3-holdout-integrity": {
+   "collected": 27,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 27,
+   "paths": [
+    "tests/holdout_gate"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 17.7,
+   "skipped": 0,
+   "title": "Holdout-integrity suite"
+  },
+  "4-reviewer-independence": {
+   "collected": 22,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 22,
+   "paths": [
+    "tests/reviewers"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.5,
+   "skipped": 0,
+   "title": "Reviewer-independence suite"
+  },
+  "5-repair-offline-replay": {
+   "collected": 14,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 14,
+   "paths": [
+    "tests/repair/test_repair_loop_replay.py"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 10.8,
+   "skipped": 0,
+   "title": "Repair-loop offline replay suite"
+  },
+  "6-security-attacks": {
+   "collected": 39,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 39,
+   "paths": [
+    "tests/security/test_verifier_attacks.py",
+    "tests/security/test_regression_observation.py"
+   ],
+   "residual_demonstrations": [
+    "tests.security.test_regression_observation::test_R14_content_keyed_runner_tampering_RESIDUAL"
+   ],
+   "seconds": 100.2,
+   "skipped": 0,
+   "title": "Security attack suite (Docker)"
+  },
+  "7-docker-verifier": {
+   "collected": 14,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 14,
+   "paths": [
+    "tests/security/test_certify_fixture.py",
+    "tests/security/test_src_layout.py",
+    "tests/repair/test_repair_docker.py"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 68.2,
+   "skipped": 0,
+   "title": "Docker verifier suite"
+  },
+  "8-e2e-cli": {
+   "collected": 4,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 4,
+   "paths": [
+    "tests/e2e"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 91.8,
+   "skipped": 0,
+   "title": "Fixture end-to-end CLI suite (Docker)"
+  },
+  "9-policy-approval": {
+   "collected": 12,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 12,
+   "paths": [
+    "tests/policy"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.5,
+   "skipped": 0,
+   "title": "Policy-approval suite (pre-flight 1)"
+  }
+ }
+}
