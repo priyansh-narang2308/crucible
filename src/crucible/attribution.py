@@ -109,22 +109,53 @@ def requirement_status(req: str, contract: dict, ref_detail: dict, base_detail: 
         reasons.append(f"{len(true_miss)} wrong twin(s) survive: tests are blind to them")
     if misatt:
         reasons.append(f"{len(misatt)} twin(s) caught only by other requirements' scenarios")
+    collateral = [t for t in valid if t.classification == "collateral"]
+    witnesses = [t for t in att if t.reviewed]
+    unreviewed = [t for t in att if not t.reviewed]
     if not att:
         weak.append("no attributed kill")
-    wrong = [t for t in valid if not (t.classification == "survived"
-                                      and survivor_adjudication.get(t.twin_id) == "permitted")]
-    if len(wrong) < min_twins:
-        weak.append(f"fewer than {min_twins} valid twins")
-    if any(not t.reviewed for t in att):
-        weak.append("attributed twin(s) not reviewed")
+    if len(witnesses) < min_twins:
+        weak.append(f"fewer than {min_twins} reviewed, isolated attributed witnesses "
+                    f"(have {len(witnesses)}; collateral={len(collateral)} and misattributed={len(misatt)} never count)")
+    if unreviewed:
+        weak.append(f"{len(unreviewed)} attributed twin(s) not reviewed (not counted as witnesses)")
     if unresolved:
         weak.append(f"{len(unresolved)} unresolved survivor(s)")
     counts = {c: sum(1 for t in mine if t.classification == c) for c in CLASSES}
+    counts["witnesses"] = len(witnesses)
+    counts["required_witnesses"] = min_twins
     if reasons:
         return ReqStatus(req, "REJECTED", reasons + weak, counts)
     if weak:
         return ReqStatus(req, "WEAK", weak, counts)
     return ReqStatus(req, "CERTIFIED", [], counts)
+
+
+def task_status(req_statuses: dict[str, str], contract: dict, *, reference_reward: float, base_reward: float,
+                task_blockers: list[str] | None = None) -> tuple[str, list[str]]:
+    """CERTIFIED only when every mandatory requirement is CERTIFIED and the task-level checks
+    hold. Any REJECTED mandatory requirement or task blocker -> NOT_CERTIFIED; otherwise any
+    WEAK mandatory requirement -> WEAK. Requirements are mandatory unless `mandatory: false`."""
+    reasons = list(task_blockers or [])
+    if reference_reward != 1:
+        reasons.append("reference does not earn reward 1")
+    if base_reward != 0:
+        reasons.append("unmodified base already earns reward")
+    mandatory = [q["id"] for q in contract["requirements"] if q.get("mandatory", True)]
+    if not mandatory:
+        reasons.append("contract has no mandatory requirement")
+    missing = [r for r in mandatory if r not in req_statuses]
+    if missing:
+        reasons.append(f"no status for mandatory requirement(s) {missing}")
+    rej = [r for r in mandatory if req_statuses.get(r) == "REJECTED"]
+    weak = [r for r in mandatory if req_statuses.get(r) == "WEAK"]
+    if rej:
+        reasons.append(f"mandatory requirement(s) REJECTED: {rej}")
+    if reasons:
+        return "NOT_CERTIFIED", reasons + ([f"mandatory requirement(s) WEAK: {weak}"] if weak else [])
+    if weak:
+        return "WEAK", [f"mandatory requirement(s) WEAK: {weak}"]
+    return "CERTIFIED", []
 
 
 def classify_untargeted(mutant_id: str, reward: dict, detail: dict) -> dict:

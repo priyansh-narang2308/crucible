@@ -1,5 +1,6 @@
 """End-to-end generation-time certification on the FIXTURE through the real verifier image."""
 import json
+from pathlib import Path
 
 import pytest
 import yaml
@@ -23,10 +24,11 @@ def cert(task_dir, verifier_image, contract):
     }
     controls = {  # deliberately mislabelled: proves the classifier refuses credit to the wrong requirement
         "control_R2_gt_labelled_R3": ("R3", VARIANTS / "twin_R2_gt")}
-    return certify(task_dir=task_dir, contract=contract, review=review, repo=REPO,
+    return certify(task_dir=task_dir, contract=contract, review=review,
+                   repo=task_dir / "environment" / "repo",
                    reference_overlay=VARIANTS / "reference", twins=twins, mutation_files=["shop/cart.py"],
-                   judge=DockerJudge(verifier_image, timeout_env=20), workdir=ROOT / "build" / "evidence" / "certify",
-                   seed=20261118, controls=controls)
+                   judge=DockerJudge(verifier_image, timeout_env=20, kind="fixture"), workdir=ROOT / "build" / "evidence" / "certify",
+                   seed=20261118, controls=controls, label="FIXTURE")
 
 
 def test_reference_and_base(cert):
@@ -47,7 +49,8 @@ def test_twin_classes(cert):
 
 def test_holdout_lifecycle_and_full_counts(cert):
     ev = [e["event"] for e in cert["ledger"]]
-    assert ev == ["seal", "freeze", "score"]
+    n_items = cert["holdout"]["counts"]["generated"]
+    assert ev == ["seal", "freeze", "score_started"] + ["score_item"] * n_items + ["score_completed"]
     for part in ("discovery", "holdout"):
         n = cert[part]["counts"]
         assert n["generated"] == n["invalid"] + n["valid"]
@@ -64,5 +67,31 @@ def test_non_independent_review_caps_status(cert):
 def test_expected_statuses_on_fixture(cert):
     st = {q: s["status"] for q, s in cert["requirements"].items()}
     # R2 has one hand-written twin (twin_R2_gt) -> below min_twins=2 -> WEAK regardless of review
-    assert "fewer than 2 valid twins" in cert["requirements"]["R2"]["reasons"]
+    assert any(r.startswith("fewer than 2 reviewed, isolated attributed witnesses (have 1")
+               for r in cert["requirements"]["R2"]["reasons"])
     assert st == {"R1": "WEAK", "R2": "WEAK", "R3": "WEAK"}
+    assert cert["task_status"]["status"] == "WEAK"   # never CERTIFIED while a mandatory req is WEAK
+
+
+def test_collateral_twin_is_not_a_witness(cert):
+    # twin_all_double_discount targets R1 but is collateral: R1 has 2 attributed twins, not 3
+    assert cert["requirements"]["R1"]["twin_counts"]["witnesses"] == 2
+    assert cert["requirements"]["R1"]["twin_counts"]["collateral"] == 1
+
+
+def test_certificate_carries_residuals_provenance_and_flow(cert):
+    ids = {r["id"] for r in cert["residuals"]}
+    assert {"R-A", "R-B", "R-G"} <= ids
+    prov = cert["provenance"]["repository"]
+    assert len(prov["commit"]) == 40 and prov["subpath"].endswith("fixtures/minishop/repo")
+    assert cert["verifier_identity"]["verifier_image_id"].startswith("sha256:")
+    assert cert["package_leak_scan"] == []
+    assert (Path(cert["run_dir"]) / "repair_packet.md").exists()
+
+
+def test_completed_run_is_never_overwritten(cert, task_dir, contract):
+    from crucible.certify import CertifyError
+    with pytest.raises(CertifyError, match="refusing to overwrite"):
+        certify(task_dir=task_dir, contract=contract, review={}, repo=REPO, reference_overlay=VARIANTS / "reference",
+                twins={}, mutation_files=[], judge=lambda p: None, workdir=Path(cert["run_dir"]).parents[1],
+                run_id=cert["run_id"])
