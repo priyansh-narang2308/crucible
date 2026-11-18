@@ -2,11 +2,17 @@
 Every certificate carries this list so a reader never sees a status without its caveats."""
 
 RESIDUALS = [
-    {"id": "R-A", "severity": "high", "layer": "regression",
-     "summary": "Targeted in-process forgery of the regression layer's JUnit report succeeds (A10b, A10c). "
-                "A broken regression can be accepted. The feature layer, which carries all requirement "
-                "credit, is not affected. `harness_refs` flags naive attempts but does not change reward.",
-     "mitigation_planned": "judge-separated regression observations or an independent oracle process (Tier 2)"},
+    {"id": "R-A", "severity": "high", "layer": "regression", "status": "open (narrowed in Phase B5)",
+     "summary": "Regression tests run inside processes that execute candidate code. Phase B5 runs each test "
+                "in its own isolated process with exit-status authority, cross-checked against its JUnit "
+                "record and a tripwired combined run: JUnit-only rewrites (former A10b/A10c), fabricated, "
+                "missing, truncated or malformed records, import-time exits and blanket runner patches are "
+                "detected. A targeted forgery that controls the exit status and the record together "
+                "(test_R12), or patches pytest's report for one test (test_R13), still passes. The verifier "
+                "reports trust_level 'isolated_targetable'; certification.toml requires 'independent_oracle', "
+                "so CERTIFIED is impossible while this residual is open. The feature layer, which carries "
+                "all requirement credit, is not affected.",
+     "mitigation_planned": "observe regression outcomes outside every candidate process (independent oracle)"},
     {"id": "R-B", "severity": "medium", "layer": "network",
      "summary": "Harbor's no-network verifier sidecar still accepts DNS (udp/53) and ICMP to the resolver.",
      "mitigation_planned": "verifier on a real network_mode none, or a DNS-less resolv.conf"},

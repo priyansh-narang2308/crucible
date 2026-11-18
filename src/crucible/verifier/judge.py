@@ -10,8 +10,14 @@ Trust boundary (see research/crucible-v2/16_VERIFIER_THREAT_MODEL.md):
     only that output dir, after killing every uid-65534 process, with size caps.
   * reward.json is written only by this process.
 
-Not tamper-proof: code under test shares a process with the pytest regression
-layer and can forge regression results there (tripwires detect blunt forgery).
+Regression layer (Phase B5): every regression test id runs in its own isolated untrusted
+process; the interpreter exit status is the authority and the per-process JUnit record must
+agree with it, and both must agree with a combined run that carries judge-held random
+tripwires. This detects blunt forgery, JUnit-only rewrites, missing/truncated/malformed
+records, import-time termination and output replacement. It is still NOT tamper-proof:
+candidate code runs inside each test process and can forge a targeted outcome through
+every in-process channel at once (residual R-A). The layer therefore reports trust level
+"isolated_targetable", and certification.toml requires more for CERTIFIED.
 
 Stdlib only. Python 3.12.
 """
@@ -478,21 +484,106 @@ def parse_junit(raw: bytes | None, ids: list[str], a: str, b: str, run: dict) ->
     return res
 
 
+def parse_single(raw: bytes | None, nid: str, run: dict) -> dict:
+    """Pure: one isolated regression process. Exit status is the authority (0 pass, 1 fail,
+    anything else an error); the JUnit record must exist, hold exactly this test and agree."""
+    out = {"rc": run["rc"], "timed_out": run["timed_out"], "junit": None, "pass": False, "problems": []}
+    if run["timed_out"]:
+        out["problems"].append("timed out")
+        return out
+    if run["rc"] not in PYTEST_OK_RC:
+        out["problems"].append(f"exit status {run['rc']} (not a pytest pass/fail)")
+    if raw is None:
+        out["problems"].append("no junit record")
+        return out
+    if raw.startswith(b"__TOO_LARGE") or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        out["problems"].append("junit oversize, irregular, or contains DTD")
+        return out
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        out["problems"].append("junit unparseable or truncated")
+        return out
+    cases = list(root.iter("testcase"))
+    if len(cases) != 1:
+        out["problems"].append(f"junit holds {len(cases)} testcases, expected exactly 1")
+        return out
+    tc = cases[0]
+    if (tc.get("classname", ""), tc.get("name", "")) != nodeid_key(nid):
+        out["problems"].append("junit testcase is not the requested test")
+        return out
+    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+    if [su.get("tests") for su in suites] != ["1"]:
+        out["problems"].append("junit testsuite count is not 1")
+    passed_junit = not any(ch.tag in ("failure", "error", "skipped") for ch in tc)
+    out["junit"] = "pass" if passed_junit else "fail"
+    if run["rc"] in PYTEST_OK_RC and passed_junit != (run["rc"] == 0):
+        out["problems"].append(f"exit status {run['rc']} disagrees with junit outcome {out['junit']}")
+    out["pass"] = run["rc"] == 0 and passed_junit and not out["problems"]
+    return out
+
+
+def is_forgery_signal(problem: str, rc) -> bool:
+    """A problem pytest itself never produces. Honest failures (non-zero exit, crash without a
+    record, timeout, budget) only fail the test; these mark the run as tampered."""
+    if problem.startswith(("timed out", "isolated regression budget", "exit status ")) and "disagrees" not in problem:
+        return False
+    if problem == "no junit record":
+        return rc == 0          # exit 0 without a record: the process ended before pytest reported
+    return True
+
+
+def _pytest_argv(tests: Path, work: Path, junit: Path, targets: list[str]) -> list[str]:
+    return [PY, "-I", str(tests / "crucible" / "launch_pytest.py"), str(work),
+            "--crucible-roots=" + ",".join(import_roots(tests)), "-c", str(tests / "crucible" / "pytest.ini"),
+            f"--rootdir={work}", "--import-mode=append", "-q", f"--junitxml={junit}", *targets]
+
+
 def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
     ids = json.loads((tests / "crucible" / "regression_ids.json").read_text())
+    # (1) combined run with judge-held random tripwires (detects blanket forgery)
     out = fresh_dir(Path("/run/cand_r"), NOBODY, 0o700)
-    # tripwires: random names, created by the judge in a root-owned dir
     tw_dir = fresh_dir(Path("/run/tw"), None, 0o755)
     a, b = secrets.token_hex(6), secrets.token_hex(6)
     tw_file = tw_dir / f"test_tw_{a}.py"
     tw_file.write_text(f"def test_tw_pass_{a}():\n    assert True\n\n\ndef test_tw_fail_{b}():\n    assert False\n")
     os.chmod(tw_file, 0o644)
     junit = out / "junit.xml"
-    run = run_untrusted([PY, "-I", str(tests / "crucible" / "launch_pytest.py"), str(work),
-                         "--crucible-roots=" + ",".join(import_roots(tests)), "-c", str(tests / "crucible" / "pytest.ini"), f"--rootdir={work}",
-                         "--import-mode=append", "-q", f"--junitxml={junit}", *ids, str(tw_file)],
-                        cwd=str(work), out_dir=out, timeout=timeout)
-    return parse_junit(read_capped(junit, MAX_JUNIT_BYTES), ids, a, b, run)
+    run = run_untrusted(_pytest_argv(tests, work, junit, [*ids, str(tw_file)]), cwd=str(work), out_dir=out,
+                        timeout=timeout)
+    res = parse_junit(read_capped(junit, MAX_JUNIT_BYTES), ids, a, b, run)
+    if run["rc"] == 0 and not run["timed_out"]:
+        res["tamper"].append("combined run exited 0 although it contains a must-fail tripwire")
+    combined = dict(res["tests"])
+    # (2) one isolated process per test, in a judge-chosen random order, fresh output dir each
+    order = list(ids)
+    secrets.SystemRandom().shuffle(order)
+    iso, t0 = {}, time.monotonic()
+    budget = max(timeout * 2, 30.0)
+    for i, nid in enumerate(order):
+        if time.monotonic() - t0 > budget:
+            iso[nid] = {"pass": False, "problems": ["isolated regression budget exhausted"], "rc": None}
+            continue
+        o = fresh_dir(Path(f"/run/cand_ri_{secrets.token_hex(4)}"), NOBODY, 0o700)
+        j = o / f"r_{secrets.token_hex(6)}.xml"
+        r1 = run_untrusted(_pytest_argv(tests, work, j, [nid]), cwd=str(work), out_dir=o, timeout=timeout)
+        iso[nid] = parse_single(read_capped(j, MAX_JUNIT_BYTES), nid, r1)
+        iso[nid]["seconds"] = r1["seconds"]
+        shutil.rmtree(o, ignore_errors=True)
+    for nid in ids:
+        x = iso[nid]
+        bad = [q for q in x["problems"] if is_forgery_signal(q, x.get("rc"))]
+        if bad:
+            res["tamper"].append(f"isolated {nid}: {'; '.join(bad)}")
+        if not x["problems"] and combined.get(nid) != x["pass"]:
+            res["tamper"].append(f"{nid}: combined run says {combined.get(nid)}, isolated run says {x['pass']}")
+        res["tests"][nid] = bool(combined.get(nid)) and x["pass"]   # fail closed: both must pass
+    res["isolated"] = iso
+    res["mode"] = "combined+isolated"
+    res["trust_level"] = "isolated_targetable"
+    res["trust"] = ("per-test isolated processes, exit-status authority cross-checked with JUnit and a "
+                    "tripwired combined run; targeted in-process forgery of every channel remains (R-A)")
+    return res
 
 
 
@@ -585,7 +676,8 @@ def _main(argv=None) -> int:
             raise RuntimeError("aggregation: regression count differs from regression_ids.json")
         reward["reward"] = int(all_ok)
         ev["tamper"] = tamper
-        ev["residuals"] = ["R-A: regression layer is forgeable by targeted in-process JUnit rewriting",
+        ev["residuals"] = ["R-A: a targeted forgery that controls exit status and JUnit inside the test "
+                           "process still passes the regression layer (trust_level isolated_targetable)",
                            "R-B: verifier sidecar allows DNS/ICMP"]
     if patch_dir is not None:
         raw = read_capped(patch_dir / "agent.patch", 50_000_000) or b""
