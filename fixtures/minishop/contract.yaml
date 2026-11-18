@@ -1,0 +1,195 @@
+# FIXTURE contract (hand-written) for the minishop fixture repo.
+contract_version: 1
+task_id: minishop-discount-codes
+summary: Add discount codes to the shopping cart, with an eligibility threshold and one-code-at-a-time semantics.
+non_goals:
+  - Persisting codes or carts.
+  - Adding codes other than SAVE10 and SPEND50.
+  - Changing how add(), remove() or subtotal() behave.
+  - Any particular internal representation of the applied code.
+interfaces:
+  - {symbol: "shop.cart:Cart", status: existing}
+  - {symbol: "shop.cart:Cart.add", status: existing}
+  - {symbol: "shop.cart:Cart.subtotal", status: existing}
+  - {symbol: "shop.cart:Cart.total", status: existing, note: "behaviour extended by R1-R3"}
+  - {symbol: "shop.cart:Cart.apply_code", status: new, signature: "apply_code(self, code: str) -> None"}
+  - {symbol: "shop.errors:InvalidCode", status: new, signature: "class InvalidCode(ShopError)"}
+  - {symbol: "shop.errors:IneligibleCode", status: new, signature: "class IneligibleCode(ShopError)"}
+requirements:
+  - id: R1
+    kind: validation-rule
+    rule: >-
+      apply_code accepts exactly the codes "SAVE10" and "SPEND50" (case-sensitive). Any other
+      string raises shop.errors.InvalidCode and leaves the cart's applied code and total unchanged.
+      SAVE10 takes 10% off the subtotal. total() is rounded to 2 decimal places, half-up.
+  - id: R2
+    kind: threshold
+    rule: >-
+      SPEND50 takes 15% off, but only when the subtotal at the moment apply_code is called is
+      greater than or equal to 50.00. Below that, apply_code raises shop.errors.IneligibleCode and
+      the cart is unchanged.
+  - id: R3
+    kind: interaction
+    rule: >-
+      At most one code is active. Successfully applying a code replaces any previously applied
+      code; discounts never stack.
+scenarios:
+  # ---------------- R1 ----------------
+  - id: S1a
+    req: [R1]
+    visibility: public
+    kind: positive
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "10.00"}]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "9.00"}}}
+  - id: S1b
+    req: [R1]
+    visibility: public
+    kind: negative
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "10.00"}]}
+      - {call: "$c.apply_code", args: ["NOPE"], observe: apply}
+      - {call: "$c.total", observe: total}
+    expect: {apply: {exc: "shop.errors.InvalidCode"}, total: {value: {$decimal: "10.00"}}}
+  - id: S1c
+    req: [R1]
+    visibility: public
+    kind: boundary
+    note: codes are case-sensitive
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "10.00"}]}
+      - {call: "$c.apply_code", args: ["save10"], observe: apply}
+    expect: {apply: {exc: "shop.errors.InvalidCode"}}
+  - id: S1d
+    req: [R1]
+    visibility: private
+    kind: negative
+    note: an invalid code does not remove a previously applied valid code
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 2, {$decimal: "10.00"}]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.apply_code", args: ["BAD"], observe: apply}
+      - {call: "$c.total", observe: total}
+    expect: {apply: {exc: "shop.errors.InvalidCode"}, total: {value: {$decimal: "18.00"}}}
+  - id: S1e
+    req: [R1]
+    visibility: private
+    kind: boundary
+    note: half-up rounding (29.997 -> 30.00)
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "33.33"}]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "30.00"}}}
+  # ---------------- R2 ----------------
+  - id: S2a
+    req: [R2]
+    visibility: public
+    kind: boundary
+    note: exactly 50.00 is eligible
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "50.00"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "42.50"}}}
+  - id: S2b
+    req: [R2]
+    visibility: public
+    kind: negative
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "49.99"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"], observe: apply}
+      - {call: "$c.total", observe: total}
+    expect: {apply: {exc: "shop.errors.IneligibleCode"}, total: {value: {$decimal: "49.99"}}}
+  - id: S2e
+    req: [R2]
+    visibility: public
+    kind: positive
+    note: added 2026-11-18 by validator finding (R2 had no public positive); manual correction
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "70.00"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "59.50"}}}
+  - id: S2c
+    req: [R2]
+    visibility: private
+    kind: positive
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 2, {$decimal: "40.00"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "68.00"}}}
+  - id: S2d
+    req: [R2]
+    visibility: private
+    kind: negative
+    note: an ineligible SPEND50 leaves the cart without a code
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "20.00"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"], observe: apply}
+      - {call: "$c.total", observe: total}
+    expect: {apply: {exc: "shop.errors.IneligibleCode"}, total: {value: {$decimal: "20.00"}}}
+  # ---------------- R3 ----------------
+  - id: S3a
+    req: [R3]
+    visibility: public
+    kind: positive
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "60.00"}]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "51.00"}}}
+  - id: S3b
+    req: [R3]
+    visibility: public
+    kind: negative
+    note: stacking would give 76.50; replacement gives 90.00
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "100.00"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "90.00"}}}
+  - id: S3c
+    req: [R3]
+    visibility: public
+    kind: boundary
+    note: re-applying the same code does not double it
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 1, {$decimal: "100.00"}]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "90.00"}}}
+  - id: S3d
+    req: [R3]
+    visibility: private
+    kind: positive
+    steps:
+      - {call: "shop.cart:Cart", bind: c}
+      - {call: "$c.add", args: ["A", 3, {$decimal: "30.00"}]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.apply_code", args: ["SAVE10"]}
+      - {call: "$c.apply_code", args: ["SPEND50"]}
+      - {call: "$c.total", observe: total}
+    expect: {total: {value: {$decimal: "76.50"}}}
+regression:
+  existing_tests: from-baseline        # filled by ingest: tests passing on base x3
+  protected_paths: ["tests/**/*", "**/conftest.py", "pytest.ini", "tox.ini", "setup.cfg"]
