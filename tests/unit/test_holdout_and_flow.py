@@ -139,3 +139,61 @@ def test_manifest_rewrite_detected(world):
     (ho / "MANIFEST.json").write_text(_j.dumps(m))
     with pytest.raises(HoldoutViolation, match="sealed manifest hash"):
         led.authorize_scoring(ho, [tests])
+
+
+# ---------------------------------------------------------------- P0 holdout integrity
+def test_freeze_hashes_relative_paths_not_names(tmp_path):
+    led = HoldoutLedger(tmp_path / "l.jsonl")
+    (tmp_path / "a").mkdir(); (tmp_path / "b").mkdir()
+    (tmp_path / "a" / "x.json").write_text("1"); (tmp_path / "b" / "x.json").write_text("2")
+    d1, files = led.scoring_digest([tmp_path / "a", tmp_path / "b"], tmp_path)
+    assert set(files) == {"a/x.json", "b/x.json"}
+    (tmp_path / "a" / "x.json").write_text("2"); (tmp_path / "b" / "x.json").write_text("1")
+    d2, _ = led.scoring_digest([tmp_path / "a", tmp_path / "b"], tmp_path)
+    assert d1 != d2   # swapping same-named files used to hash identically
+
+
+def test_verifier_identity_is_part_of_the_freeze(world):
+    led, ho, tests = world
+    led.seal(ho, META)
+    led.freeze_tests([tests], identity={"verifier_image_id": "sha256:aaa"})
+    with pytest.raises(HoldoutViolation, match="identity"):
+        led.authorize_scoring(ho, [tests], identity={"verifier_image_id": "sha256:bbb"})
+
+
+def test_score_events_resumable_and_idempotent(world):
+    led, ho, tests = world
+    (ho / "m2.patch").write_text("second")
+    led.seal(ho, META)
+    led.freeze_tests([tests])
+    calls = []
+
+    def crash_on_second(name, path):
+        calls.append(name)
+        if len(calls) == 2:
+            raise RuntimeError("simulated crash")
+        return {"item": name, "killed": True}
+    with pytest.raises(RuntimeError):
+        led.score(ho, [tests], crash_on_second)
+    ev = [e["event"] for e in led.events()]
+    assert ev == ["seal", "freeze", "score_started", "score_item"]
+    calls.clear()
+    res = led.score(ho, [tests], lambda n, p: calls.append(n) or {"item": n, "killed": False})
+    assert calls == ["m2.patch"]                      # resumed: first item not re-judged
+    assert [r["item"] for r in res] == ["m1.patch", "m2.patch"]
+    assert [e["event"] for e in led.events()].count("score_completed") == 1
+    calls.clear()
+    again = led.score(ho, [tests], lambda n, p: calls.append(n))
+    assert again == res and calls == []               # idempotent
+    tests.write_text("changed")
+    with pytest.raises(HoldoutViolation):
+        led.score(ho, [tests], lambda n, p: {})
+
+
+def test_sealed_lines_only_flag_distinguishing_content(tmp_path):
+    sealed = SealedSet.from_texts([tmp_path], ["        total = subtotal - discount_amount"])
+    ok = Artifact("discovery_survivor", "s", "-        if x >= y:\n+        if x > y:\n        total = subtotal + d\n")
+    assert assemble("test_repairer", [ok], "{s}", sealed)
+    bad = Artifact("discovery_survivor", "s", "+        total = subtotal - discount_amount\n")
+    with pytest.raises(FlowViolation):
+        assemble("test_repairer", [bad], "{s}", sealed)

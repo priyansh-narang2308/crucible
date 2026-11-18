@@ -63,6 +63,13 @@ class SealedSet:
                     hs.add(hashlib.sha256(p.read_bytes()).hexdigest())
         return cls([d.resolve() for d in dirs], sh, hs)
 
+    @classmethod
+    def from_texts(cls, roots: list[Path], lines: list[str], min_len: int = 12) -> "SealedSet":
+        """Seal specific distinguishing lines (e.g. the mutated lines of holdout items) instead
+        of whole files, so shared context the role legitimately knows is not a false leak."""
+        sh = {ln.strip() for ln in lines if len(ln.strip()) >= min_len}
+        return cls([Path(r).resolve() for r in roots], sh, set())
+
 
 def assemble(role: str, artifacts: list[Artifact], template: str, sealed: SealedSet | None = None) -> str:
     if role not in ALLOWED:

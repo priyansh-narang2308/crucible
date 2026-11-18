@@ -2,8 +2,11 @@
 
 Lifecycle (enforced by `HoldoutLedger`):
   1. seal(holdout_dir, meta)       -> manifest of sha256 per file + generator metadata
-  2. freeze_tests(paths)           -> sha256 of the hidden suite; repair is now closed
-  3. score(...)                    -> allowed only if sealed earlier, tests frozen, hashes unchanged
+  2. freeze_tests(paths, root, identity) -> sha256 over every scoring-relevant file (relative
+                                     path + content) and the verifier identity; repair is closed
+  3. score(...)                    -> allowed only if sealed earlier, tests frozen, hashes unchanged;
+                                     events score_started / score_item / score_completed;
+                                     resumable after a crash, idempotent once completed
 Repair prompts are built through crucible.flow, which refuses anything under a sealed dir.
 """
 from __future__ import annotations
@@ -64,15 +67,37 @@ class HoldoutLedger:
             json.dumps(manifest, sort_keys=True).encode()).hexdigest(), "n_files": len(manifest["files"])})
         return manifest
 
-    def freeze_tests(self, files: list[Path]) -> str:
+    @staticmethod
+    def scoring_digest(paths: list[Path], root: Path, identity: dict | None = None) -> tuple[str, dict]:
+        """sha256 over every file under `paths` (files or directories), keyed by its path
+        RELATIVE to `root` (so two files with the same name cannot collide and a moved file is
+        a change), plus `identity` (verifier image id, judge version, ...)."""
+        root = Path(root).resolve()
+        files: dict[str, str] = {}
+        for p in paths:
+            p = Path(p).resolve()
+            if root != p and root not in p.parents:
+                raise HoldoutViolation(f"{p} is outside the scoring root {root}")
+            items = [x for x in sorted(p.rglob("*")) if x.is_file()] if p.is_dir() else [p]
+            if not items:
+                raise HoldoutViolation(f"nothing to hash under {p}")
+            for f in items:
+                files[f.relative_to(root).as_posix()] = sha256_file(f)
         h = hashlib.sha256()
-        for f in sorted(files):
-            h.update(f.name.encode() + b"\0" + f.read_bytes())
-        digest = h.hexdigest()
-        self._append({"event": "freeze", "tests_sha256": digest})
+        for rel in sorted(files):
+            h.update(rel.encode() + b"\0" + files[rel].encode() + b"\n")
+        h.update(b"identity\0" + json.dumps(identity or {}, sort_keys=True).encode())
+        return h.hexdigest(), files
+
+    def freeze_tests(self, files: list[Path], root: Path | None = None, identity: dict | None = None) -> str:
+        root = root if root is not None else Path(_common_root(files))
+        digest, table = self.scoring_digest(files, root, identity)
+        self._append({"event": "freeze", "tests_sha256": digest, "n_files": len(table),
+                      "identity": identity or {}})
         return digest
 
-    def authorize_scoring(self, holdout_dir: Path, test_files: list[Path]) -> dict:
+    def authorize_scoring(self, holdout_dir: Path, test_files: list[Path], root: Path | None = None,
+                          identity: dict | None = None, *, resume: bool = False) -> dict:
         ev = self.events()
         seals = [e for e in ev if e["event"] == "seal"]
         freezes = [e for e in ev if e["event"] == "freeze"]
@@ -80,9 +105,10 @@ class HoldoutLedger:
             raise HoldoutViolation("holdout was never sealed")
         if not freezes:
             raise HoldoutViolation("tests were never frozen")
-        if seals[-1]["t"] > freezes[-1]["t"]:
-            raise HoldoutViolation("holdout sealed after the freeze")
-        if any(e["event"] == "score" for e in ev):
+        if seals[-1]["t"] > freezes[-1]["t"] or len(seals) > 1:
+            raise HoldoutViolation("holdout sealed after the freeze, or sealed more than once")
+        started = [e for e in ev if e["event"] in ("score", "score_started")]
+        if started and not resume:
             raise HoldoutViolation("holdout already scored once; rescoring after changes is not allowed")
         manifest = json.loads((holdout_dir / "MANIFEST.json").read_text())
         if hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest() != seals[-1]["manifest_sha256"]:
@@ -90,13 +116,42 @@ class HoldoutLedger:
         now = {k: v for k, v in tree_hashes(holdout_dir).items() if k != "MANIFEST.json"}
         if now != manifest["files"]:
             raise HoldoutViolation("holdout files changed since sealing")
-        h = hashlib.sha256()
-        for f in sorted(test_files):
-            h.update(f.name.encode() + b"\0" + f.read_bytes())
-        if h.hexdigest() != freezes[-1]["tests_sha256"]:
-            raise HoldoutViolation("hidden tests changed after the freeze")
-        self._append({"event": "score", "tests_sha256": freezes[-1]["tests_sha256"]})
+        root = root if root is not None else Path(_common_root(test_files))
+        digest, _ = self.scoring_digest(test_files, root, identity)
+        if digest != freezes[-1]["tests_sha256"]:
+            raise HoldoutViolation("hidden tests or verifier identity changed after the freeze")
+        if not started:
+            self._append({"event": "score_started", "tests_sha256": digest,
+                          "manifest_sha256": seals[-1]["manifest_sha256"]})
         return manifest
+
+    def score(self, holdout_dir: Path, test_files: list[Path], fn, root: Path | None = None,
+              identity: dict | None = None) -> list[dict]:
+        """Score every sealed item exactly once. Resumable: items already recorded in the ledger
+        are not re-judged. Idempotent: after `score_completed`, calling again (with unchanged
+        hashes) returns the recorded results without judging anything."""
+        manifest = self.authorize_scoring(holdout_dir, test_files, root, identity, resume=True)
+        ev = self.events()
+        done = {e["item"]: e["result"] for e in ev if e["event"] == "score_item"}
+        if any(e["event"] == "score_completed" for e in ev):
+            return [done[k] for k in sorted(manifest["files"])]
+        for name in sorted(manifest["files"]):
+            if name in done:
+                continue
+            res = fn(name, holdout_dir / name)
+            self._append({"event": "score_item", "item": name, "result": res})
+            done[name] = res
+        results = [done[k] for k in sorted(manifest["files"])]
+        self._append({"event": "score_completed", "n_items": len(results), "results_sha256": hashlib.sha256(
+            json.dumps(results, sort_keys=True).encode()).hexdigest()})
+        return results
+
+
+def _common_root(files: list[Path]) -> str:
+    import os
+    ps = [str(Path(f).resolve()) for f in files]
+    c = os.path.commonpath(ps) if ps else "/"
+    return c if Path(c).is_dir() else str(Path(c).parent)
 
 
 def denominators(results: list[dict]) -> dict:
