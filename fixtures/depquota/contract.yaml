@@ -67,12 +67,15 @@ scenarios:
     req: [R1]
     visibility: private
     kind: positive
-    note: rounding down just below the limit
+    note: >-
+      rounding down just below the limit. Corrected 2026-11-18: the first draft expected
+      "1.0 MB"; the first Harbor oracle run showed humanize 4.9.0 renders 999999 as "1000.0 kB"
+
     steps:
       - {call: "depquota.quota:Quota", args: [1000000], bind: q}
       - {call: "$q.add", args: [999999]}
       - {call: "$q.usage_line", observe: line}
-    expect: {line: {value: "1.0 MB of 1.0 MB (99%)"}}
+    expect: {line: {value: "1000.0 kB of 1.0 MB (99%)"}}
   - id: S2a
     req: [R2]
     visibility: public
