@@ -194,9 +194,24 @@ def cmd_generate(a) -> int:
     return 0
 
 
+def cmd_intake(a) -> int:
+    from crucible import intake as IN
+    r = IN.inspect(Path(a.repo))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "intake.json").write_text(json.dumps(r, indent=1, sort_keys=True))
+    (out / "intake.md").write_text(IN.to_markdown(r))
+    print(json.dumps({"verdict": r["verdict"], "blocks": [i["check"] for i in r["checklist"] if i["status"] == "BLOCK"],
+                      "warns": [i["check"] for i in r["checklist"] if i["status"] == "WARN"]}, indent=1))
+    return 0 if r["verdict"] != "BLOCK" else 2
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="crucible")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("intake", help="read-only compatibility report for an unfamiliar repository")
+    p.add_argument("repo"); p.add_argument("--out", default="intake")
+    p.set_defaults(fn=cmd_intake)
     p = sub.add_parser("profile")
     p.add_argument("repo"); p.add_argument("--out", default="profile.json")
     p.add_argument("--baseline", action="store_true"); p.add_argument("--runs", type=int, default=3)

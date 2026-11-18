@@ -24,7 +24,7 @@ def work_for(repo: Path) -> Path:
     return ROOT / "build" / "phase-d" / repo.resolve().parent.name
 
 
-def stage_discover(repo: Path) -> dict:
+def stage_discover(repo: Path, manual: Path | None = None) -> dict:
     w = work_for(repo)
     w.mkdir(parents=True, exist_ok=True)
     sha = I.tree_sha256(repo)
@@ -48,7 +48,7 @@ def stage_discover(repo: Path) -> dict:
     prof.baseline = bl
     P.write_profile(prof, w / "profile.json")
     healthy = bl.get("status") == "ok" and not bl.get("flaky") and not bl.get("stable_fail")
-    disc = D.discover(intel)
+    disc = D.discover(intel, json.loads(manual.read_text()) if manual else None)
     disc["baseline_healthy"] = healthy
     (w / "discovery.json").write_text(json.dumps(disc, indent=1, sort_keys=True))
     print(json.dumps({"baseline": {k: bl.get(k) for k in ("status", "runs", "n_tests")} |
@@ -112,10 +112,11 @@ def main():
     ap.add_argument("--approver")
     ap.add_argument("--quote")
     ap.add_argument("--feature")
+    ap.add_argument("--manual", type=Path, help="JSON list of labelled manual candidates (when detectors find < 3)")
     ap.add_argument("--run-id")
     a = ap.parse_args()
     if a.stage == "discover":
-        stage_discover(a.repo)
+        stage_discover(a.repo, a.manual)
     elif a.stage == "factory":
         stage_factory(a.repo, a.feature, a.run_id)
     else:

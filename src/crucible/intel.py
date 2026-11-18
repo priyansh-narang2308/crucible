@@ -28,6 +28,9 @@ from crucible import profile as P
 SKIP = P.SKIP_DIRS if hasattr(P, "SKIP_DIRS") else {".git", "__pycache__", ".venv", "venv", "build", "dist"}
 
 
+MUTATING_METHODS = {"append", "extend", "insert", "pop", "popitem", "remove", "clear", "update",
+                    "setdefault", "add", "discard", "sort", "reverse"}
+
 def tree_sha256(root: Path) -> str:
     h = hashlib.sha256()
     for p in sorted(Path(root).rglob("*")):
@@ -96,6 +99,14 @@ def _func(node, modpath: str, qual: str, enums: set[str], consts: set[str]) -> F
             raises.add(_name(n.exc).split(".")[-1])
         elif isinstance(n, ast.Call):
             calls.add(_name(n.func))
+            f_ = n.func  # in-place mutation of an attribute: self.items.pop(k), self.log.append(x)
+            if (isinstance(f_, ast.Attribute) and f_.attr in MUTATING_METHODS
+                    and isinstance(f_.value, ast.Attribute)):
+                writes.add(_name(f_.value) + "." + f_.attr + "()")
+        elif isinstance(n, ast.Delete):
+            for t in n.targets:
+                if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Attribute):
+                    writes.add(_name(t.value) + "[]")
         elif isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
             targets = n.targets if isinstance(n, ast.Assign) else [n.target]
             flat = []
@@ -104,6 +115,8 @@ def _func(node, modpath: str, qual: str, enums: set[str], consts: set[str]) -> F
             for t in flat:
                 if isinstance(t, ast.Attribute):
                     writes.add(_name(t))
+                elif isinstance(t, ast.Subscript) and isinstance(t.value, ast.Attribute):
+                    writes.add(_name(t.value) + "[]")  # self.items[k] = v
             vals = list(n.value.elts) if isinstance(getattr(n, "value", None), ast.Tuple) else [getattr(n, "value", None)]
             for v in vals:
                 if isinstance(v, ast.Attribute) and isinstance(v.value, ast.Name) and v.value.id in enums:

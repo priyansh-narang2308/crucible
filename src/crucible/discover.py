@@ -93,6 +93,8 @@ def detect(intel: dict) -> list[dict]:
         gated = [m for m in mut if (any(c.split(".")[-1].startswith("insert_") for c in fx[m]["calls"])
                                     or any(w.split(".")[-1] in ("due_on", "renewals", "expires_on") for w in fx[m]["attr_writes"]))
                  and not fx[m]["enum_assigns"]]
+        if not subj or not gated:
+            continue  # a parameterless aggregate (e.g. subtotal(self)) or nothing to gate is not a rule
         out.append({
             "detector": "D2", "kind": "business-rule",
             "title": f"Enforce {q.split('.')[-1]} as a precondition",
@@ -112,6 +114,8 @@ def detect(intel: dict) -> list[dict]:
         related_queries = [c for c in fx[m]["calls"] if re.search(r"(loans|items|orders)_for_|_for_(member|user|account)", c)]
         if related_queries:
             continue
+        if "_" not in m.split(".")[-1]:
+            continue  # bare verb (remove, delete): no entity named, so no cascade to define
         ent = m.split(".")[-1].split("_", 1)[-1]
         refs_tables = [c for c in fx if re.search(rf"_for_{ent}$", c.split(".")[-1])]
         out.append({
@@ -206,13 +210,46 @@ def reject_reasons(c: dict, intel: dict) -> list[str]:
     return r
 
 
-def discover(intel: dict) -> dict:
+class ManualCandidateError(ValueError):
+    pass
+
+
+def check_manual(c: dict, intel: dict) -> None:
+    """A manual candidate (written by a human or a labelled scripted session when the detectors
+    find too little in an unfamiliar repository) must carry the same evidence as a detected one:
+    source refs into analysed modules, all criteria scored 1-5 with a reason, and an author label."""
+    for k in ("title", "summary", "refs", "adds", "scores", "author"):
+        if not c.get(k):
+            raise ManualCandidateError(f"manual candidate missing {k!r}")
+    paths = {m["path"] for m in intel["modules"]}
+    for ref in c["refs"]:
+        path, _, line = ref.partition(":")
+        if path not in paths or not (line.split() and line.split()[0].isdigit()):
+            raise ManualCandidateError(f"ref {ref!r} does not point at an analysed module line")
+    if set(c["scores"]) != set(CRITERIA):
+        raise ManualCandidateError(f"scores must cover exactly {CRITERIA}")
+    for k, v in c["scores"].items():
+        if not (isinstance(v.get("score"), int) and 1 <= v["score"] <= 5 and v.get("why")):
+            raise ManualCandidateError(f"criterion {k}: score 1-5 with a reason required")
+
+
+def discover(intel: dict, manual: list[dict] | None = None) -> dict:
+    """Detected candidates first (ids F1..), then manual ones (ids M1..), all ranked together.
+    Manual candidates keep their own scores and are labelled; they still pass the rejection rules
+    and still need a recorded human approval."""
     cands = detect(intel)
     for i, c in enumerate(cands):
         c["id"] = f"F{i + 1}"
         c["scores"] = score(c, intel)
         c["total"] = sum(x["score"] for x in c["scores"].values())
         c["rejected"] = reject_reasons(c, intel)
+    for i, m in enumerate(manual or []):
+        check_manual(m, intel)
+        c = {"detector": "manual", "kind": m.get("kind", "manual"), "builds_on": m.get("builds_on", []),
+             "evidence": m.get("evidence", {}), **m, "id": f"M{i + 1}"}
+        c["total"] = sum(x["score"] for x in c["scores"].values())
+        c["rejected"] = reject_reasons(c, intel)
+        cands.append(c)
     live = [c for c in cands if not c["rejected"]]
     live.sort(key=lambda c: (-c["total"], -c["scores"]["independent_testability"]["score"],
                              -c["scores"]["edge_case_richness"]["score"]))
@@ -222,7 +259,8 @@ def discover(intel: dict) -> dict:
            "recommendation_reason": (f"{rec}: highest total ({live[0]['total']}/40) among non-rejected candidates; "
                                      + "; ".join(f"{k} {v['score']}: {v['why']}" for k, v in live[0]["scores"].items()))
            if live else "no candidate survived rejection",
-           "approval_required": True, "generated_by": "deterministic detectors D1-D5 (no model)"}
+           "approval_required": True, "generated_by": "deterministic detectors D1-D5 (no model)"
+           + (f" + {len(manual)} labelled manual candidate(s)" if manual else "")}
     doc["discovery_sha256"] = hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
     return doc
 
