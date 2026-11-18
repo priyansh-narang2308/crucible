@@ -15,11 +15,13 @@ ALLOWED: dict[str, set[str]] = {
     "contract_author": {"repo_profile", "extension_map", "seed"},
     "alt_reading_probe": {"contract"},
     "contract_reviewer": {"contract", "repo_source"},
-    "reference_implementer": {"contract", "repo_source", "instruction"},
-    "test_author": {"contract", "repo_interfaces"},
-    "test_repairer": {"contract", "repo_interfaces", "discovery_survivor"},
-    "twin_generator_discovery": {"contract", "reference_patch"},
-    "twin_generator_holdout": {"contract", "reference_patch"},
+    # Phase B1: generation roles receive role-specific projections (crucible.projections),
+    # never the raw "contract" kind.
+    "reference_implementer": {"contract_public", "repo_source", "instruction"},
+    "test_author": {"contract_tests", "repo_interfaces"},
+    "test_repairer": {"contract_repair", "repo_interfaces", "discovery_survivor"},
+    "twin_generator_discovery": {"contract_twin", "reference_patch"},
+    "twin_generator_holdout": {"contract_twin", "reference_patch"},
     "baseline_generator": {"repo_source", "seed"},
 }
 FORBIDDEN_ALWAYS = {"holdout_artifact", "expected_values_private", "judging_set", "acceptance_examples"}
@@ -71,7 +73,14 @@ class SealedSet:
         return cls([Path(r).resolve() for r in roots], sh, set())
 
 
-def assemble(role: str, artifacts: list[Artifact], template: str, sealed: SealedSet | None = None) -> str:
+def assemble(role: str, artifacts: list[Artifact], template: str, sealed: SealedSet | None = None,
+             private: dict | None = None) -> str:
+    """`private` is crucible.projections.private_guard(contract). It is REQUIRED for roles that
+    must never see private scenarios; the finished prompt (template + every artifact) is
+    scanned for private ids, private step lines and private expected values."""
+    from crucible.projections import PRIVATE_BLIND_ROLES, private_hits
+    if role in PRIVATE_BLIND_ROLES and private is None:
+        raise FlowViolation(f"role {role} must be assembled with a private-scenario guard")
     if role not in ALLOWED:
         raise FlowViolation(f"unknown role {role}")
     for a in artifacts:
@@ -82,6 +91,10 @@ def assemble(role: str, artifacts: list[Artifact], template: str, sealed: Sealed
             if any(rp == r or r in rp.parents for r in sealed.roots):
                 raise FlowViolation(f"artifact {a.name} lies under a sealed directory")
     body = template.format(**{a.name: a.text for a in artifacts})
+    if private is not None and role in PRIVATE_BLIND_ROLES:
+        hits = private_hits(body, private)
+        if hits:
+            raise FlowViolation(f"prompt for {role} contains private information: {hits[:5]}")
     if sealed:
         leaked = [s for s in sealed.shingles if s in body]
         if leaked:

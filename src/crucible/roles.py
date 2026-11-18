@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 from crucible import contract as C
+from crucible import projections as PJ
 from crucible.flow import Artifact, SealedSet, assemble
 from crucible.llm import Provider
 
@@ -34,7 +35,7 @@ negative, a boundary and a private scenario. Use only symbols that exist or that
 ## Instruction
 {instruction}
 
-## Contract
+## Contract (public projection: rules, interfaces, public examples, non-goals)
 {contract}
 
 ## Relevant source
@@ -57,7 +58,7 @@ visibility: private and a new id.
     "twin_generator_discovery": """Write near-miss WRONG implementations of the reference below:
 each must violate exactly one stated requirement while satisfying all others.
 
-## Contract
+## Requirements and public examples
 {contract}
 
 ## Reference patch
@@ -112,10 +113,8 @@ def author_contract(llm: Provider, profile: dict, seed: str, repo: Path, sealed:
 
 
 def add_private_scenarios(llm: Provider, contract: dict, sealed: SealedSet | None = None) -> dict:
-    pub = {k: contract[k] for k in ("summary", "requirements", "non_goals")}
-    pub["scenarios"] = [s for s in contract["scenarios"] if s["visibility"] == "public"]
-    prompt = assemble("test_author", [Artifact("contract", "contract", yaml.safe_dump(pub, sort_keys=False)),
-                                      Artifact("repo_interfaces", "interfaces", yaml.safe_dump(contract["interfaces"]))],
+    prompt = assemble("test_author", [Artifact("contract_tests", "contract", PJ.for_test_author(contract)),
+                                      Artifact("repo_interfaces", "interfaces", PJ.interfaces(contract))],
                       TEMPLATES["test_author"], sealed)
     new = yaml.safe_load(_block(llm.complete("test_author", prompt), "yaml"))
     if not isinstance(new, list) or not all(isinstance(s, dict) and s.get("visibility") == "private" for s in new):
@@ -134,8 +133,9 @@ def implement_reference(llm: Provider, contract: dict, source: str, dest: Path,
                         sealed: SealedSet | None = None) -> tuple[Path, tuple[str, ...]]:
     prompt = assemble("reference_implementer", [
         Artifact("instruction", "instruction", C.render_instruction(contract)),
-        Artifact("contract", "contract", yaml.safe_dump(contract, sort_keys=False)),
-        Artifact("repo_source", "source", source)], TEMPLATES["reference_implementer"], sealed)
+        Artifact("contract_public", "contract", PJ.for_reference(contract)),
+        Artifact("repo_source", "source", source)], TEMPLATES["reference_implementer"], sealed,
+        private=PJ.private_guard(contract))
     d = json.loads(_block(llm.complete("reference_implementer", prompt), "json"))
     return write_files(dest, d.get("files", {})), tuple(_safe_rel(x) for x in d.get("delete", []))
 
@@ -143,8 +143,9 @@ def implement_reference(llm: Provider, contract: dict, source: str, dest: Path,
 def generate_twins(llm: Provider, contract: dict, reference_patch: str, dest: Path,
                    sealed: SealedSet | None = None) -> dict[str, tuple[str, Path, bool]]:
     prompt = assemble("twin_generator_discovery", [
-        Artifact("contract", "contract", yaml.safe_dump(contract, sort_keys=False)),
-        Artifact("reference_patch", "reference", reference_patch)], TEMPLATES["twin_generator_discovery"], sealed)
+        Artifact("contract_twin", "contract", PJ.for_twins(contract)),
+        Artifact("reference_patch", "reference", reference_patch)], TEMPLATES["twin_generator_discovery"], sealed,
+        private=PJ.private_guard(contract))
     items = json.loads(_block(llm.complete("twin_generator_discovery", prompt), "json"))
     reqs = {q["id"] for q in contract["requirements"]}
     out = {}
