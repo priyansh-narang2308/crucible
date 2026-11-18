@@ -27,9 +27,15 @@ class ReviewError(ValueError):
 
 
 class ReviewLog:
-    def __init__(self, path: Path, registry=None):
+    def __init__(self, path: Path, registry=None, authorship_file: Path | None = None,
+                 derived_from: tuple[str, list[str]] | None = None):
+        """`authorship_file` / `derived_from` feed the same authorship calculation that
+        certification uses (team.contract_authors), so an adjudicator is checked against the
+        full author set: team.toml, authorship.json, parent authors and repairers."""
         self.path = Path(path)
         self.registry = registry
+        self.authorship_file = authorship_file
+        self.derived_from = derived_from
 
     def entries(self) -> list[dict]:
         if not self.path.exists():
@@ -61,13 +67,18 @@ class ReviewLog:
         if action == "resolution":
             if payload.get("of") not in ITEMS or "target" not in payload or "decision" not in payload:
                 raise ReviewError("resolution needs of=<action>, target=<item id>, decision=<verdict>")
-            if self.registry is not None:
-                from crucible.team import reviewer_problems
-                authors = self.registry.authors_of(C.sha256_of(contract)) or []
-                probs = reviewer_problems(self.registry, who, authors, contract.get("task_id"),
-                                          role_key="adjudicator_role")
-                if probs:
-                    raise ReviewError(f"{who} may not adjudicate: {probs}")
+            if self.registry is None:
+                raise ReviewError("a resolution needs the team registry to check the adjudicator")
+            from crucible.team import contract_authors, reviewer_problems
+            authors = contract_authors(self.registry, C.sha256_of(contract), self.authorship_file,
+                                       self.derived_from)
+            if authors is None:
+                raise ReviewError(f"{who} may not adjudicate: contract authorship is unknown, so "
+                                  "author exclusion cannot be checked")
+            probs = reviewer_problems(self.registry, who, authors, contract.get("task_id"),
+                                      role_key="adjudicator_role")
+            if probs:
+                raise ReviewError(f"{who} may not adjudicate: {probs}")
         lines = self.path.read_text().splitlines() if self.path.exists() else []
         self.entries()  # verifies the chain before appending
         e = {"prev": hashlib.sha256(lines[-1].encode()).hexdigest() if lines else "",

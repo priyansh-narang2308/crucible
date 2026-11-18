@@ -52,7 +52,7 @@ def test_policy_rejects_unsafe_values(tmp_path, patch, msg):
 
 
 def test_unapproved_policy_caps():
-    assert PO.policy_review_gate(POL).status == PO.WEAK
+    assert PO.policy_review_gate(POL, __import__('crucible.team', fromlist=['x']).load()).status == PO.WEAK
 
 
 # ------------------------------------------------------------------ holdout gate (pure)

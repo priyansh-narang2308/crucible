@@ -8,11 +8,12 @@
 version = 1
 
 [review]
-# While status is "proposed", the policy_review gate is WEAK, so no task can be CERTIFIED
-# under a policy no team member has approved. Approval = list of team.toml member ids.
-status = "proposed"            # proposed | approved
-approved_by = []
-approved_on = ""
+# Approval is NOT declared here. Registered human team members with the "policy_approver" role
+# record approvals with `crucible policy-approve`; each approval is bound to the hash of every
+# rule below this section (Policy.content_sha256), so changing any threshold invalidates it.
+# The log is append-only and hash-chained; history is never rewritten. Without an eligible
+# approval of the current content the policy_review gate is WEAK, so nothing is CERTIFIED.
+approvals_log = "policy_approvals.jsonl"
 
 [decision]
 # Precedence (deterministic, first match wins):

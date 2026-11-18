@@ -103,7 +103,7 @@ def cmd_certify(a) -> int:
     from crucible.review import ReviewLog
     contract = _load_contract(a.contract)
     reg = T.load(Path(a.team) if a.team else None)
-    log = ReviewLog(Path(a.review_log), registry=reg)
+    log = ReviewLog(Path(a.review_log), registry=reg, authorship_file=Path(a.authorship) if a.authorship else None)
     review = log.to_review(contract)
     tw = _twins(a.twins, log.reviewed_twins(contract))
     task = Path(a.task)
@@ -135,8 +135,19 @@ def cmd_certify(a) -> int:
 def cmd_review(a) -> int:
     from crucible.review import ReviewLog
     from crucible import team as T
-    e = ReviewLog(Path(a.log), registry=T.load(Path(a.team) if a.team else None)).record(
+    e = ReviewLog(Path(a.log), registry=T.load(Path(a.team) if a.team else None),
+                  authorship_file=Path(a.authorship) if getattr(a, "authorship", None) else None).record(
         contract=_load_contract(a.contract), who=a.who, action=a.action, **json.loads(a.data or "{}"))
+    print(json.dumps(e))
+    return 0
+
+
+def cmd_policy_approve(a) -> int:
+    from crucible import policy as PO
+    from crucible import team as T
+    pol = PO.load(Path(a.policy) if a.policy else None)
+    reg = T.load(Path(a.team) if a.team else None)
+    e = PO.PolicyApprovals(pol.approvals_path, reg).record(pol, who=a.who, action=a.action, reason=a.reason)
     print(json.dumps(e))
     return 0
 
@@ -195,8 +206,12 @@ def main(argv=None) -> int:
     p = sub.add_parser("review")
     for k in ("--log", "--contract", "--who", "--action"):
         p.add_argument(k, required=True)
-    p.add_argument("--data"); p.add_argument("--team")
+    p.add_argument("--data"); p.add_argument("--team"); p.add_argument("--authorship")
     p.set_defaults(fn=cmd_review)
+    p = sub.add_parser("policy-approve", help="record a policy approval/revocation bound to the policy content hash")
+    p.add_argument("--who", required=True); p.add_argument("--action", choices=["approve", "revoke"], default="approve")
+    p.add_argument("--reason", default=""); p.add_argument("--policy"); p.add_argument("--team")
+    p.set_defaults(fn=cmd_policy_approve)
     p = sub.add_parser("report")
     p.add_argument("--cert", nargs="+", required=True); p.add_argument("--cost"); p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_report)

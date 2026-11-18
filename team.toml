@@ -12,6 +12,7 @@ version = 1
 reviewer_kind = "human"                 # only humans review contracts
 reviewer_role = "contract_reviewer"
 adjudicator_role = "adjudicator"        # resolves conflicting verdicts; must not be a contract author
+policy_approver_role = "policy_approver" # approves certification.toml (bound to its content hash)
 placeholder_prefix = "UNASSIGNED"
 
 [[member]]
@@ -19,7 +20,7 @@ id = "UNASSIGNED-1"
 name = "UNASSIGNED"
 kind = "human"
 team = "crucible"
-roles = ["contract_reviewer", "adjudicator"]
+roles = ["contract_reviewer", "adjudicator", "policy_approver"]
 
 [[member]]
 id = "UNASSIGNED-2"

@@ -73,6 +73,19 @@ def authorship(reg: Registry, contract_sha256: str, authorship_file: Path | None
     return sorted(authors) if known else None
 
 
+def contract_authors(reg: Registry, contract_sha256: str, authorship_file: Path | None = None,
+                     derived_from: tuple[str, list[str]] | None = None) -> list[str] | None:
+    """The single authorship calculation used by certification AND adjudication: team.toml
+    [[contract]] entries, authorship.json, and for a derived (e.g. repaired) contract the
+    parent contract's authors plus the editors. None = unknown."""
+    authors = authorship(reg, contract_sha256, authorship_file)
+    if derived_from is not None:
+        parent = authorship(reg, derived_from[0], authorship_file)
+        if parent is not None:
+            authors = sorted(set(authors or []) | set(parent) | set(derived_from[1]))
+    return authors
+
+
 def reviewer_problems(reg: Registry, ident: str, authors: list[str], task_id: str | None,
                       role_key: str = "reviewer_role") -> list[str]:
     """Why `ident` cannot act as an independent reviewer (empty list = eligible)."""
@@ -100,11 +113,7 @@ def assess_independence(reg: Registry, contract: dict, contract_sha256: str, rev
     """Returns {status: PASS|WEAK|NOT_RUN, independent: bool, reasons, authors, eligible}.
     `derived_from` = (parent contract sha256, added authors) for a contract produced by editing
     a parent (e.g. the repair loop): its authors are the parent's authors plus the editors."""
-    authors = authorship(reg, contract_sha256, authorship_file)
-    if authors is None and derived_from is not None:
-        parent = authorship(reg, derived_from[0], authorship_file)
-        if parent is not None:
-            authors = sorted(set(parent) | set(derived_from[1]))
+    authors = contract_authors(reg, contract_sha256, authorship_file, derived_from)
     rec = {"registry_sha256": reg.sha256, "authors": authors, "reviewers": list(reviewer_ids), "eligible": []}
     if not reviewer_ids:
         return {**rec, "status": "NOT_RUN", "independent": False, "reasons": ["no review recorded"]}

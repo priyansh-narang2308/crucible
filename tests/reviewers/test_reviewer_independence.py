@@ -222,3 +222,74 @@ def test_repaired_contract_inherits_authors_plus_repairer(reg):
     assert r["authors"] == ["dee", "model:claude-sonnet-5-5"] and r["status"] == "PASS"
     r = T.assess_independence(reg, child, sha, ["ana"], derived_from=(H, ["ana"]))       # ana repaired it
     assert r["status"] == "WEAK" and "authored" in r["reasons"][0]
+
+
+# ---------------------------------------------- Phase C pre-flight 2: adjudication authorship
+def _conflict(log, contract):
+    for s in contract["scenarios"]:
+        log.record(contract=contract, who="ana", action="scenario_verdict", scenario=s["id"], verdict="agree")
+    log.record(contract=contract, who="ben", action="scenario_verdict", scenario="S2a", verdict="disagree")
+
+
+def test_authorship_json_author_cannot_adjudicate_original(reg, tmp_path):
+    other = {**CONTRACT, "summary": CONTRACT["summary"] + " (gen)"}
+    a = tmp_path / "authorship.json"
+    a.write_text(json.dumps({"contract_sha256": C.sha256_of(other), "authors": ["ana"]}))
+    log = ReviewLog(tmp_path / "r.jsonl", registry=reg, authorship_file=a)
+    _conflict(log, other)
+    with pytest.raises(ReviewError, match="authored this contract"):
+        log.record(contract=other, who="ana", action="resolution", of="scenario_verdict", target="S2a", decision="agree")
+
+
+def test_unknown_authorship_blocks_adjudication(reg, tmp_path):
+    other = {**CONTRACT, "summary": CONTRACT["summary"] + " (unknown)"}
+    log = ReviewLog(tmp_path / "r.jsonl", registry=reg)
+    _conflict(log, other)
+    with pytest.raises(ReviewError, match="authorship is unknown"):
+        log.record(contract=other, who="ana", action="resolution", of="scenario_verdict", target="S2a", decision="agree")
+
+
+def test_resolution_requires_registry(tmp_path):
+    with pytest.raises(ReviewError, match="registry"):
+        ReviewLog(tmp_path / "r.jsonl").record(contract=CONTRACT, who="x", action="resolution",
+                                               of="scenario_verdict", target="S2a", decision="agree")
+
+
+def _repaired():
+    return {**CONTRACT, "scenarios": CONTRACT["scenarios"] + [{**CONTRACT["scenarios"][3], "id": "S9_rep"}]}
+
+
+def test_parent_author_cannot_adjudicate_repaired_contract(reg, tmp_path):
+    child = _repaired()
+    log = ReviewLog(tmp_path / "r.jsonl", registry=reg, derived_from=(H, ["model:claude-sonnet-5-5"]))
+    _conflict(log, child)
+    with pytest.raises(ReviewError, match="authored this contract"):     # dee authored the parent
+        log.record(contract=child, who="dee", action="resolution", of="scenario_verdict", target="S2a", decision="agree")
+    log.record(contract=child, who="ana", action="resolution", of="scenario_verdict", target="S2a", decision="agree")
+    assert log.to_review(child)["verdicts"]["S2a"]["verdict"] == "agree"
+
+
+def test_repairer_cannot_adjudicate_repaired_contract(reg, tmp_path):
+    child = _repaired()
+    log = ReviewLog(tmp_path / "r.jsonl", registry=reg, derived_from=(H, ["ana"]))       # ana repaired it
+    _conflict(log, child)
+    with pytest.raises(ReviewError, match="authored this contract"):
+        log.record(contract=child, who="ana", action="resolution", of="scenario_verdict", target="S2a", decision="agree")
+
+
+def test_certification_lineage_file_drives_adjudication(reg, tmp_path):
+    """The authorship.json that certify writes for a repaired contract is enough for a later
+    review session to exclude both parent author and repairer."""
+    child = _repaired()
+    lineage = tmp_path / "authorship.json"
+    authors = T.contract_authors(reg, C.sha256_of(child), None, (H, ["ben"]))
+    lineage.write_text(json.dumps({"contract_sha256": C.sha256_of(child), "authors": authors}))
+    assert authors == ["ben", "dee"]
+    log = ReviewLog(tmp_path / "r.jsonl", registry=reg, authorship_file=lineage)
+    for s in child["scenarios"]:
+        log.record(contract=child, who="ana", action="scenario_verdict", scenario=s["id"], verdict="agree")
+    log.record(contract=child, who="dee", action="scenario_verdict", scenario="S2a", verdict="disagree")
+    for who in ("ben", "dee"):
+        with pytest.raises(ReviewError, match="authored"):
+            log.record(contract=child, who=who, action="resolution", of="scenario_verdict", target="S2a",
+                       decision="agree")

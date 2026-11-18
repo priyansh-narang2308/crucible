@@ -6,7 +6,9 @@ FAIL or NOT_RUN with reasons), the requirement statuses, and the status derived 
 """
 from __future__ import annotations
 
+import datetime as _dt
 import hashlib
+import json
 import tomllib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -33,6 +35,17 @@ class Policy:
     def __getitem__(self, k):
         return self.raw[k]
 
+    @property
+    def content_sha256(self) -> str:
+        """Hash of every rule EXCEPT the [review] section. Approvals bind to this value, so
+        changing any threshold, gate or rule invalidates every earlier approval."""
+        body = {k: v for k, v in self.raw.items() if k != "review"}
+        return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    @property
+    def approvals_path(self) -> Path:
+        return (Path(self.path).parent / self.raw["review"]["approvals_log"]).resolve()
+
 
 def load(path: Path | None = None) -> Policy:
     p = Path(path or DEFAULT_POLICY)
@@ -45,7 +58,7 @@ def load(path: Path | None = None) -> Policy:
 
 
 def _validate(r: dict) -> None:
-    need = {"review": {"status"}, "decision": {"mandatory_gates", "missing_evidence"},
+    need = {"review": {"approvals_log"}, "decision": {"mandatory_gates", "missing_evidence"},
             "holdout": {"min_valid", "max_invalid_share", "max_unresolved_share", "min_detection_share",
                         "min_attributed_share", "zero_detection", "min_attributed_per_requirement",
                         "timeout", "invalid_policy"},
@@ -54,6 +67,10 @@ def _validate(r: dict) -> None:
         missing = keys - set(r.get(sec, {}))
         if missing:
             raise PolicyError(f"certification.toml [{sec}] lacks {sorted(missing)}")
+    legacy = {"status", "approved_by", "approved_on"} & set(r["review"])
+    if legacy:
+        raise PolicyError(f"certification.toml [review] {sorted(legacy)}: approval is recorded in the approvals "
+                          "log by registered approvers (crucible policy-approve), never declared in the policy")
     h = r["holdout"]
     if h["timeout"] not in ("invalid", "killed"):
         raise PolicyError("holdout.timeout must be 'invalid' or 'killed'")
@@ -88,12 +105,92 @@ class Gate:
 
 
 # ------------------------------------------------------------------------ gates
-def policy_review_gate(pol: Policy) -> Gate:
-    r = pol["review"]
-    if r.get("status") == "approved" and r.get("approved_by"):
-        return Gate("policy_review", PASS, [], {"approved_by": r["approved_by"], "on": r.get("approved_on")})
-    return Gate("policy_review", WEAK, ["certification.toml has not been approved by a team member "
-                                        f"(status={r.get('status')!r})"])
+class ApprovalError(ValueError):
+    pass
+
+
+def approver_problems(reg, ident: str) -> list[str]:
+    """Why `ident` cannot approve the certification policy (empty = eligible)."""
+    m = reg.get(ident)
+    if m is None:
+        return [f"{ident!r} is not in team.toml"]
+    out = []
+    if reg.is_placeholder(ident):
+        out.append(f"{ident} is a placeholder identity")
+    if m.get("kind") != "human":
+        out.append(f"{ident} is a {m.get('kind')}, not a human")
+    role = reg.rules.get("policy_approver_role", "policy_approver")
+    if role not in m.get("roles", []):
+        out.append(f"{ident} lacks role {role}")
+    return out
+
+
+class PolicyApprovals:
+    """Append-only, hash-chained approval history. Each entry binds an identity, a UTC time and
+    a decision (approve | revoke) to the policy CONTENT hash. Nothing is ever rewritten."""
+
+    def __init__(self, path: Path, registry):
+        self.path, self.registry = Path(path), registry
+
+    def entries(self) -> list[dict]:
+        if not self.path.exists():
+            return []
+        out, prev = [], ""
+        for ln in self.path.read_text().splitlines():
+            e = json.loads(ln)
+            if e.get("prev") != prev:
+                raise ApprovalError("policy approval log chain broken: an entry was edited or removed")
+            prev = hashlib.sha256(ln.encode()).hexdigest()
+            out.append(e)
+        return out
+
+    def record(self, pol: Policy, *, who: str, action: str = "approve", reason: str = "") -> dict:
+        if action not in ("approve", "revoke"):
+            raise ApprovalError(f"unknown approval action {action}")
+        probs = approver_problems(self.registry, who)
+        if probs:
+            raise ApprovalError(f"{who} may not approve the policy: {probs}")
+        lines = self.path.read_text().splitlines() if self.path.exists() else []
+        self.entries()
+        e = {"prev": hashlib.sha256(lines[-1].encode()).hexdigest() if lines else "", "who": who,
+             "when": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), "action": action,
+             "policy_content_sha256": pol.content_sha256, "policy_version": pol.raw.get("version"),
+             "reason": reason}
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a") as f:
+            f.write(json.dumps(e, sort_keys=True) + "\n")
+        return e
+
+
+def policy_review_gate(pol: Policy, registry=None, approvals_path: Path | None = None) -> Gate:
+    """PASS only if a currently eligible approver (registered, non-placeholder human with the
+    policy-approval role) approved THIS policy content hash and has not since revoked it."""
+    if registry is None:
+        from crucible import team as T
+        registry = T.load()
+    log = PolicyApprovals(approvals_path or pol.approvals_path, registry)
+    try:
+        hist = log.entries()
+    except ApprovalError as e:
+        return Gate("policy_review", FAIL, [str(e)], {"approvals_log": str(log.path)})
+    h = pol.content_sha256
+    latest: dict[str, dict] = {}
+    for e in hist:
+        if e["policy_content_sha256"] == h:
+            latest[e["who"]] = e
+    approved = [w for w, e in latest.items() if e["action"] == "approve"]
+    eligible = [w for w in approved if not approver_problems(registry, w)]
+    ev = {"policy_content_sha256": h, "approvals_log": str(log.path), "history_entries": len(hist),
+          "approvals_for_this_hash": approved, "eligible_approvers": eligible,
+          "stale_approvals": sorted({e["who"] for e in hist if e["policy_content_sha256"] != h
+                                     and e["action"] == "approve"})}
+    if eligible:
+        return Gate("policy_review", PASS, [], ev)
+    why = [f"no eligible approval of policy content {h[:12]}"]
+    why += [f"{w}: {p}" for w in approved for p in approver_problems(registry, w)]
+    if ev["stale_approvals"]:
+        why.append(f"approvals of an earlier policy version do not carry over: {ev['stale_approvals']}")
+    return Gate("policy_review", WEAK, why, ev)
 
 
 def apply_timeout_policy(results: list[dict], pol: Policy) -> list[dict]:

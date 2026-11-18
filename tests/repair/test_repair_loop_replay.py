@@ -141,6 +141,9 @@ def test_repaired_contract_invalidates_the_old_review(replayed):
     assert any("different contract version" in e for e in cert["review"]["errors"])
     assert cert["task_status"]["status"] == "NOT_CERTIFIED"
     assert "scripted:repair-fixture" in cert["review"]["independence"]["authors"]   # repairer is an author
+    lin = json.loads((Path(cert["run_dir"]) / "authorship.json").read_text())       # lineage for later review
+    assert lin["authors"] == cert["review"]["independence"]["authors"]
+    assert lin["derived_from"]["added_authors"] == ["scripted:repair-fixture"]
 
 
 def test_bounded_by_policy(pkg, tmp_path):

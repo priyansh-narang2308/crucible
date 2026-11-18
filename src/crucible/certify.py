@@ -102,7 +102,7 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
                   "policy": {"path": pol.path, "sha256": pol.sha256},
                   "team_registry_sha256": reg.sha256,
                   "provenance": json.loads(prov_p.read_text()) if prov_p.exists() else None}
-    gates: list[PO.Gate] = [PO.policy_review_gate(pol)]
+    gates: list[PO.Gate] = [PO.policy_review_gate(pol, reg)]
 
     # 0. generate and SEAL the holdout before any judging or repair
     hold_dir = run / "holdout"
@@ -237,6 +237,12 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
         derived = (cert["contract_sha256_input"], [cert["repair"]["author_id"]])
     ind = T.assess_independence(reg, contract, C.sha256_of(contract), reviewer_ids_of(review), authorship_file,
                                 derived_from=derived)
+    if derived is not None and ind["authors"] is not None:
+        # lineage record so later reviews/adjudications of the repaired contract see the same
+        # author set (`crucible review --authorship <run>/authorship.json`)
+        (run / "authorship.json").write_text(json.dumps(
+            {"contract_sha256": C.sha256_of(contract), "authors": ind["authors"],
+             "derived_from": {"contract_sha256": derived[0], "added_authors": derived[1]}}, indent=1))
     unresolved_conf = [c for c in review.get("conflicts", []) if not c.get("resolved")]
     cert["review"] = {"ok": rv.ok, "errors": rv.errors, "independent": ind["independent"],
                       "independence": ind, "conflicts": review.get("conflicts", []),
