@@ -1,0 +1,6844 @@
+{
+ "scenarios": [
+  {
+   "id": "S1a",
+   "req": [
+    "R1"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "status"
+     ],
+     "bind": "st"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "st"
+      },
+      "value"
+     ],
+     "observe": "status"
+    }
+   ]
+  },
+  {
+   "id": "S1b",
+   "req": [
+    "R1"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "$l.returned_on.isoformat",
+     "observe": "ret"
+    }
+   ]
+  },
+  {
+   "id": "S1c",
+   "req": [
+    "R1"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "adm",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "$repo.get_loan",
+     "args": [
+      1
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "status"
+     ],
+     "bind": "st"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "st"
+      },
+      "value"
+     ],
+     "observe": "status"
+    },
+    {
+     "call": "$l.returned_on.isoformat",
+     "observe": "ret"
+    }
+   ]
+  },
+  {
+   "id": "S1d",
+   "req": [
+    "R1"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.renew",
+     "args": [
+      "ann",
+      1,
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "$l.due_on.isoformat",
+     "observe": "due"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "renewals"
+     ],
+     "observe": "renewals"
+    }
+   ]
+  },
+  {
+   "id": "S2a",
+   "req": [
+    "R2"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "$repo.get_copy",
+     "args": [
+      "c1"
+     ],
+     "bind": "cp"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "cp"
+      },
+      "available"
+     ],
+     "observe": "available"
+    }
+   ]
+  },
+  {
+   "id": "S2b",
+   "req": [
+    "R2"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "$repo.events",
+     "args": [
+      "c1"
+     ],
+     "bind": "ev"
+    },
+    {
+     "call": "builtins:len",
+     "args": [
+      {
+       "$var": "ev"
+      }
+     ],
+     "observe": "n_events"
+    }
+   ]
+  },
+  {
+   "id": "S2c",
+   "req": [
+    "R2"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "adm",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "$repo.events",
+     "args": [
+      "c1"
+     ],
+     "bind": "ev"
+    },
+    {
+     "call": "builtins:max",
+     "args": [
+      {
+       "$var": "ev"
+      }
+     ],
+     "observe": "last"
+    }
+   ]
+  },
+  {
+   "id": "S2d",
+   "req": [
+    "R2"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "bob",
+      "c1",
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l2"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l2"
+      },
+      "member_id"
+     ],
+     "observe": "who"
+    }
+   ]
+  },
+  {
+   "id": "S3a",
+   "req": [
+    "R3"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "ann",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S3b",
+   "req": [
+    "R3"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "adm",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "loan_id"
+     ],
+     "observe": "lid"
+    }
+   ]
+  },
+  {
+   "id": "S3c",
+   "req": [
+    "R3"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.deactivate_member",
+     "args": [
+      "adm",
+      "lib",
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S3d",
+   "req": [
+    "R3"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "bob",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    },
+    {
+     "call": "$repo.get_loan",
+     "args": [
+      1
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "status"
+     ],
+     "bind": "st"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "st"
+      },
+      "value"
+     ],
+     "observe": "status"
+    }
+   ]
+  },
+  {
+   "id": "S4a",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S4b",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      42,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S4c",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S4d",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.return_copy",
+     "args": [
+      "ann",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    },
+    {
+     "call": "$repo.get_loan",
+     "args": [
+      1
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "$l.returned_on.isoformat",
+     "observe": "ret"
+    }
+   ]
+  },
+  {
+   "id": "S4e",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "ann",
+      42,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S4f",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "bob",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "rec"
+    }
+   ]
+  },
+  {
+   "id": "S1e",
+   "req": [
+    "R1"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ]
+    },
+    {
+     "call": "lendlib.models:LoanStatus",
+     "args": [
+      "active"
+     ],
+     "bind": "ACTIVE"
+    },
+    {
+     "call": "$repo.loans_for_member",
+     "args": [
+      "ann",
+      {
+       "$var": "ACTIVE"
+      }
+     ],
+     "bind": "act"
+    },
+    {
+     "call": "builtins:len",
+     "args": [
+      {
+       "$var": "act"
+      }
+     ],
+     "observe": "n_active"
+    }
+   ]
+  },
+  {
+   "id": "S1f",
+   "req": [
+    "R1"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "$l.returned_on.isoformat",
+     "observe": "ret"
+    }
+   ]
+  },
+  {
+   "id": "S2e",
+   "req": [
+    "R2"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "bob",
+      "c1",
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "observe": "b"
+    }
+   ]
+  },
+  {
+   "id": "S2f",
+   "req": [
+    "R2"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$repo.events",
+     "args": [
+      "c1"
+     ],
+     "bind": "ev"
+    },
+    {
+     "call": "builtins:max",
+     "args": [
+      {
+       "$var": "ev"
+      }
+     ],
+     "observe": "last"
+    }
+   ]
+  },
+  {
+   "id": "S3e",
+   "req": [
+    "R3"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "loan_id"
+     ],
+     "observe": "lid"
+    }
+   ]
+  },
+  {
+   "id": "S4g",
+   "req": [
+    "R4"
+   ],
+   "steps": [
+    {
+     "call": "lendlib.repository:Repository",
+     "bind": "repo",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.service:LendingService",
+     "args": [
+      {
+       "$var": "repo"
+      }
+     ],
+     "bind": "svc",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "librarian"
+     ],
+     "bind": "r_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Role",
+     "args": [
+      "admin"
+     ],
+     "bind": "r_adm",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "ann",
+      "Ann"
+     ],
+     "bind": "m_ann",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "bob",
+      "Bob"
+     ],
+     "bind": "m_bob",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "lib",
+      "Lia",
+      {
+       "$var": "r_lib"
+      }
+     ],
+     "bind": "m_lib",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Member",
+     "args": [
+      "adm",
+      "Ada",
+      {
+       "$var": "r_adm"
+      }
+     ],
+     "bind": "m_adm",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_ann"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_bob"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_lib"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_member",
+     "args": [
+      {
+       "$var": "m_adm"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-1",
+      "Dune",
+      "Herbert"
+     ],
+     "bind": "b1",
+     "_setup": true
+    },
+    {
+     "call": "lendlib.models:Book",
+     "args": [
+      "978-2",
+      "Emma",
+      "Austen"
+     ],
+     "bind": "b2",
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b1"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$repo.add_book",
+     "args": [
+      {
+       "$var": "b2"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      2
+     ],
+     "bind": "d0",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      3,
+      10
+     ],
+     "bind": "d_lost",
+     "_setup": true
+    },
+    {
+     "call": "datetime:date",
+     "args": [
+      2026,
+      4,
+      2
+     ],
+     "bind": "d_rec",
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c1",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c2",
+      "978-1",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c3",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c4",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.add_copy",
+     "args": [
+      "lib",
+      "c5",
+      "978-2",
+      {
+       "$var": "d0"
+      }
+     ],
+     "_setup": true
+    },
+    {
+     "call": "$svc.borrow",
+     "args": [
+      "ann",
+      "c1",
+      {
+       "$var": "d0"
+      }
+     ]
+    },
+    {
+     "call": "$svc.mark_lost",
+     "args": [
+      "lib",
+      1,
+      {
+       "$var": "d_lost"
+      }
+     ]
+    },
+    {
+     "call": "$svc.recover_lost",
+     "args": [
+      "adm",
+      1,
+      {
+       "$var": "d_rec"
+      }
+     ],
+     "bind": "l"
+    },
+    {
+     "call": "builtins:getattr",
+     "args": [
+      {
+       "$var": "l"
+      },
+      "copy_id"
+     ],
+     "observe": "cid"
+    }
+   ]
+  }
+ ]
+}

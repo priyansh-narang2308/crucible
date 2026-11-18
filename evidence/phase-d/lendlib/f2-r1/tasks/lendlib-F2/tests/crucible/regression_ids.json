@@ -1,0 +1,13 @@
+[
+ "tests/test_service.py::test_borrow_sets_due_date_and_unavailable",
+ "tests/test_service.py::test_cannot_borrow_unavailable_copy",
+ "tests/test_service.py::test_events_logged",
+ "tests/test_service.py::test_inactive_member_cannot_borrow",
+ "tests/test_service.py::test_max_active_loans",
+ "tests/test_service.py::test_member_cannot_mark_lost",
+ "tests/test_service.py::test_other_member_cannot_return",
+ "tests/test_service.py::test_overdue_loans",
+ "tests/test_service.py::test_renew_extends_and_is_bounded",
+ "tests/test_service.py::test_return_frees_copy",
+ "tests/test_service.py::test_unknown_copy"
+]

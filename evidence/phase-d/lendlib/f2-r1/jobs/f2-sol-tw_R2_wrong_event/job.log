@@ -1,0 +1,7 @@
+Agent 'oracle' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__59162b331562ecc40be93fb52621a093: docker inspect returned 1
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Running collect hook in service 'main': '/opt/crucible/export_patch.sh'
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__cba4c247198e0cb9f2ccb63d87f94f56: docker inspect returned 1

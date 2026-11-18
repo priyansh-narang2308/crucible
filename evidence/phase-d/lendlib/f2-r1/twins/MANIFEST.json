@@ -1,0 +1,82 @@
+[
+  {
+    "twin_id": "tw_R1_reopen_active",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "loan.status, loan.returned_on = LoanStatus.RETURNED, today\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "new": "loan.status, loan.returned_on = LoanStatus.ACTIVE, today\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "rationale": "reopens the loan as ACTIVE instead of RETURNED",
+    "population": "discovery",
+    "sha256": "73cc1051540796bd2dfbc0af49e2fc3551b7e0b46c4993fa2b1612feb4b769a0"
+  },
+  {
+    "twin_id": "tw_R1_no_returned_on",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "loan.status, loan.returned_on = LoanStatus.RETURNED, today\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "new": "loan.status = LoanStatus.RETURNED\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "rationale": "returned_on never set",
+    "population": "holdout",
+    "sha256": "445d71f65589fb9a128f236665cfd88a81948a67d9b295bb493e24aa0f80d91d"
+  },
+  {
+    "twin_id": "tw_R2_copy_unavailable",
+    "target": "R2",
+    "file": "src/lendlib/service.py",
+    "old": "        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "new": "        self.repo.log(\"recover_lost\"",
+    "rationale": "copy stays unavailable after recovery",
+    "population": "discovery",
+    "sha256": "038bc8a44301f43dd5e140766eac1f294f7b78ed27921fcd90ed7a14c75a50bb"
+  },
+  {
+    "twin_id": "tw_R2_wrong_event",
+    "target": "R2",
+    "file": "src/lendlib/service.py",
+    "old": "self.repo.log(\"recover_lost\", loan.copy_id, actor_id, today)",
+    "new": "self.repo.log(\"return\", loan.copy_id, actor_id, today)",
+    "rationale": "audit event logged with the wrong kind",
+    "population": "holdout",
+    "sha256": "09f954960de7c9140465bda2fe95264f67f41e289bba008f1a3b4ba7ed79608f"
+  },
+  {
+    "twin_id": "tw_R3_members_allowed",
+    "target": "R3",
+    "file": "src/lendlib/policy.py",
+    "old": "    \"recover_lost\": {Role.LIBRARIAN, Role.ADMIN},",
+    "new": "    \"recover_lost\": {Role.MEMBER, Role.LIBRARIAN, Role.ADMIN},",
+    "rationale": "member role may recover",
+    "population": "discovery",
+    "sha256": "851cf5a61cec05095e4b6b8d7373d3e299a62d62a87eaf97881f68bd4e35ac26"
+  },
+  {
+    "twin_id": "tw_R3_ignores_inactive",
+    "target": "R3",
+    "file": "src/lendlib/service.py",
+    "old": "        self._actor(actor_id, \"recover_lost\")\n        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST",
+    "new": "        if not policy.allowed(\"recover_lost\", self.repo.get_member(actor_id).role):\n            raise PermissionDenied(f\"{actor_id} may not recover_lost\")\n        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST",
+    "rationale": "role checked but an inactive actor is not rejected",
+    "population": "holdout",
+    "sha256": "408e5214c7d8e5cb66e9612b22550e7899bd9a1ed09823a5a5de06b7e80ced9a"
+  },
+  {
+    "twin_id": "tw_R4_accept_active",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "if loan.status is not LoanStatus.LOST:\n            raise InvalidState(f\"loan {loan_id} is {loan.status.value}\")\n        loan.status, loan.returned_on = LoanStatus.RETURNED",
+    "new": "if loan.status is LoanStatus.RETURNED:\n            raise InvalidState(f\"loan {loan_id} is {loan.status.value}\")\n        loan.status, loan.returned_on = LoanStatus.RETURNED",
+    "rationale": "ACTIVE loans accepted (only RETURNED rejected)",
+    "population": "discovery",
+    "sha256": "876060cea86af38b6ae70e4ad20358ad256d5e00c8622da690cc807ecdfac0ff"
+  },
+  {
+    "twin_id": "tw_R4_lookup_first",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "        self._actor(actor_id, \"recover_lost\")\n        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST",
+    "new": "        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST:\n            raise InvalidState(f\"loan {loan_id} is {loan.status.value}\")\n        self._actor(actor_id, \"recover_lost\")\n        if loan.status is not LoanStatus.LOST",
+    "rationale": "loan lookup and state check before the permission check",
+    "population": "holdout",
+    "sha256": "944c1d171264ef14301c3664ef57eb399d1ca20e50f08a3fc80ef64adbd6e641"
+  }
+]

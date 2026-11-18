@@ -1,0 +1,144 @@
+{
+ "S1a": {
+  "status": {
+   "value": "returned"
+  }
+ },
+ "S1b": {
+  "ret": {
+   "value": "2026-04-02"
+  }
+ },
+ "S1c": {
+  "status": {
+   "value": "returned"
+  },
+  "ret": {
+   "value": "2026-04-02"
+  }
+ },
+ "S1d": {
+  "due": {
+   "value": "2026-03-23"
+  },
+  "renewals": {
+   "value": 1
+  }
+ },
+ "S2a": {
+  "available": {
+   "value": true
+  }
+ },
+ "S2b": {
+  "n_events": {
+   "value": 4
+  }
+ },
+ "S2c": {
+  "last": {
+   "value": [
+    "recover_lost",
+    "c1",
+    "adm",
+    "2026-04-02"
+   ]
+  }
+ },
+ "S2d": {
+  "who": {
+   "value": "bob"
+  }
+ },
+ "S3a": {
+  "rec": {
+   "exc": "lendlib.errors.PermissionDenied"
+  }
+ },
+ "S3b": {
+  "lid": {
+   "value": 1
+  }
+ },
+ "S3c": {
+  "rec": {
+   "exc": "lendlib.errors.PermissionDenied"
+  }
+ },
+ "S3d": {
+  "rec": {
+   "exc": "lendlib.errors.PermissionDenied"
+  },
+  "status": {
+   "value": "lost"
+  }
+ },
+ "S4a": {
+  "rec": {
+   "exc": "lendlib.errors.InvalidState"
+  }
+ },
+ "S4b": {
+  "rec": {
+   "exc": "lendlib.errors.NotFound"
+  }
+ },
+ "S4c": {
+  "rec": {
+   "exc": "lendlib.errors.InvalidState"
+  }
+ },
+ "S4d": {
+  "rec": {
+   "exc": "lendlib.errors.InvalidState"
+  },
+  "ret": {
+   "value": "2026-03-10"
+  }
+ },
+ "S4e": {
+  "rec": {
+   "exc": "lendlib.errors.PermissionDenied"
+  }
+ },
+ "S4f": {
+  "rec": {
+   "exc": "lendlib.errors.PermissionDenied"
+  }
+ },
+ "S1e": {
+  "n_active": {
+   "value": 0
+  }
+ },
+ "S1f": {
+  "ret": {
+   "value": "2026-03-10"
+  }
+ },
+ "S2e": {
+  "b": {
+   "exc": "lendlib.errors.InvalidState"
+  }
+ },
+ "S2f": {
+  "last": {
+   "value": [
+    "recover_lost",
+    "c1",
+    "lib",
+    "2026-03-10"
+   ]
+  }
+ },
+ "S3e": {
+  "lid": {
+   "value": 1
+  }
+ },
+ "S4g": {
+  "cid": {
+   "value": "c1"
+  }
+ }
+}

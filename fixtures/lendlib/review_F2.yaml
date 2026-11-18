@@ -1,0 +1,59 @@
+# NON-INDEPENDENT SYNTHETIC fixture review: the reviewer identity also wrote the contract (scripted, $0).
+contract_sha256: 66dcdcc1d29b62c14eb4c2ad62bdefcb80b203e7b79969bf2c6a7ba36a627f69
+reviewer:
+  id: agent:claude-opus-5-5-session
+  note: independence is computed from team.toml; this review is not independent
+verdicts:
+  S1a:
+    verdict: agree
+  S1b:
+    verdict: agree
+  S1c:
+    verdict: agree
+  S1d:
+    verdict: agree
+  S2a:
+    verdict: agree
+  S2b:
+    verdict: agree
+  S2c:
+    verdict: agree
+  S2d:
+    verdict: agree
+  S3a:
+    verdict: agree
+  S3b:
+    verdict: agree
+  S3c:
+    verdict: agree
+  S3d:
+    verdict: agree
+  S4a:
+    verdict: agree
+  S4b:
+    verdict: agree
+  S4c:
+    verdict: agree
+  S4d:
+    verdict: agree
+  S4e:
+    verdict: agree
+  S4f:
+    verdict: agree
+  S1e:
+    verdict: agree
+  S1f:
+    verdict: agree
+  S2e:
+    verdict: agree
+  S2f:
+    verdict: agree
+  S3e:
+    verdict: agree
+  S4g:
+    verdict: agree
+alt_readings:
+  - {req: R1, reading: "recovery reopens the loan as ACTIVE for the borrower", resolution: "refuted_by:S1e"}
+  - {req: R3, reading: "the borrower may recover their own lost loan", resolution: "refuted_by:S3a"}
+  - {req: R4, reading: "an unknown loan id is reported before the permission check", resolution: "refuted_by:S4e"}
+human: []

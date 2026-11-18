@@ -1,0 +1,112 @@
+{
+    "schema_version": 1,
+    "id": "ce5cba82-0159-4941-9c96-ddca36541baf",
+    "started_at": "2026-11-18T23:30:24.774323",
+    "updated_at": "2026-11-18T23:31:00.635153",
+    "finished_at": "2026-11-18T23:31:00.635153",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "export_ok": 1.0,
+                        "harness_refs": 0.0,
+                        "patch_ok": 1.0,
+                        "reg_pass": 11.0,
+                        "reg_total": 11.0,
+                        "req_R1": 1.0,
+                        "req_R2": 1.0,
+                        "req_R3": 0.0,
+                        "req_R4": 1.0,
+                        "reward": 0.0,
+                        "scen_pass": 23.0,
+                        "scen_total": 24.0,
+                        "tamper": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "export_ok": {
+                        "1": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "harness_refs": {
+                        "0": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "patch_ok": {
+                        "1": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "reg_pass": {
+                        "11": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "reg_total": {
+                        "11": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "req_R1": {
+                        "1": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "req_R2": {
+                        "1": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "req_R3": {
+                        "0": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "req_R4": {
+                        "1": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "reward": {
+                        "0": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "scen_pass": {
+                        "23": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "scen_total": {
+                        "24": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    },
+                    "tamper": {
+                        "0": [
+                            "lendlib-F2__XU5Y5CM"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

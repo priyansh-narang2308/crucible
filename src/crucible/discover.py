@@ -251,3 +251,12 @@ def approved(path: Path, discovery: dict) -> str | None:
         if e["discovery_sha256"] == discovery["discovery_sha256"]:
             return e["candidate"]
     return None
+
+
+def approvals(path: Path, discovery: dict) -> set[str]:
+    """Every candidate a human approved for this exact discovery record. Approving one
+    candidate never revokes another."""
+    if not Path(path).exists():
+        return set()
+    return {json.loads(ln)["candidate"] for ln in Path(path).read_text().strip().splitlines()
+            if json.loads(ln)["discovery_sha256"] == discovery["discovery_sha256"]}

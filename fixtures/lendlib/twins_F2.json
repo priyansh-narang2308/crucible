@@ -1,0 +1,74 @@
+[
+  {
+    "twin_id": "tw_R1_reopen_active",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "loan.status, loan.returned_on = LoanStatus.RETURNED, today\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "new": "loan.status, loan.returned_on = LoanStatus.ACTIVE, today\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "rationale": "reopens the loan as ACTIVE instead of RETURNED",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R1_no_returned_on",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "loan.status, loan.returned_on = LoanStatus.RETURNED, today\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "new": "loan.status = LoanStatus.RETURNED\n        self.repo.update_loan(loan)\n        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "rationale": "returned_on never set",
+    "population": "holdout"
+  },
+  {
+    "twin_id": "tw_R2_copy_unavailable",
+    "target": "R2",
+    "file": "src/lendlib/service.py",
+    "old": "        self.repo.set_copy_available(loan.copy_id, True)\n        self.repo.log(\"recover_lost\"",
+    "new": "        self.repo.log(\"recover_lost\"",
+    "rationale": "copy stays unavailable after recovery",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R2_wrong_event",
+    "target": "R2",
+    "file": "src/lendlib/service.py",
+    "old": "self.repo.log(\"recover_lost\", loan.copy_id, actor_id, today)",
+    "new": "self.repo.log(\"return\", loan.copy_id, actor_id, today)",
+    "rationale": "audit event logged with the wrong kind",
+    "population": "holdout"
+  },
+  {
+    "twin_id": "tw_R3_members_allowed",
+    "target": "R3",
+    "file": "src/lendlib/policy.py",
+    "old": "    \"recover_lost\": {Role.LIBRARIAN, Role.ADMIN},",
+    "new": "    \"recover_lost\": {Role.MEMBER, Role.LIBRARIAN, Role.ADMIN},",
+    "rationale": "member role may recover",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R3_ignores_inactive",
+    "target": "R3",
+    "file": "src/lendlib/service.py",
+    "old": "        self._actor(actor_id, \"recover_lost\")\n        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST",
+    "new": "        if not policy.allowed(\"recover_lost\", self.repo.get_member(actor_id).role):\n            raise PermissionDenied(f\"{actor_id} may not recover_lost\")\n        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST",
+    "rationale": "role checked but an inactive actor is not rejected",
+    "population": "holdout"
+  },
+  {
+    "twin_id": "tw_R4_accept_active",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "if loan.status is not LoanStatus.LOST:\n            raise InvalidState(f\"loan {loan_id} is {loan.status.value}\")\n        loan.status, loan.returned_on = LoanStatus.RETURNED",
+    "new": "if loan.status is LoanStatus.RETURNED:\n            raise InvalidState(f\"loan {loan_id} is {loan.status.value}\")\n        loan.status, loan.returned_on = LoanStatus.RETURNED",
+    "rationale": "ACTIVE loans accepted (only RETURNED rejected)",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R4_lookup_first",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "        self._actor(actor_id, \"recover_lost\")\n        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST",
+    "new": "        loan = self.repo.get_loan(loan_id)\n        if loan.status is not LoanStatus.LOST:\n            raise InvalidState(f\"loan {loan_id} is {loan.status.value}\")\n        self._actor(actor_id, \"recover_lost\")\n        if loan.status is not LoanStatus.LOST",
+    "rationale": "loan lookup and state check before the permission check",
+    "population": "holdout"
+  }
+]

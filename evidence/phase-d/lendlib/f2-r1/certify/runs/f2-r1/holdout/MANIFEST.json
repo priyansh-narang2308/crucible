@@ -1,0 +1,25 @@
+{
+ "dir": "<REPO>/build/phase-d/lendlib/f2-r1/certify/runs/f2-r1/holdout",
+ "files": {
+  "h-service-raise_to_pass-000.json": "0ca75adac7534fd3ea8c4f1c3553d5e102d271c1f92b62957a33293beb9fba60"
+ },
+ "meta": {
+  "discovery_operators": [
+   "bool_negate",
+   "const_perturb",
+   "relop_swap",
+   "return_none"
+  ],
+  "files": [
+   "src/lendlib/policy.py",
+   "src/lendlib/service.py"
+  ],
+  "generator": "crucible.mutate/2",
+  "operators": [
+   "arith_swap",
+   "membership_invert",
+   "raise_to_pass"
+  ],
+  "seed": 20261118
+ }
+}

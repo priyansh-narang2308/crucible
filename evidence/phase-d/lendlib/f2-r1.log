@@ -1,0 +1,199 @@
+{
+ "validate_extended": {
+  "errors": [],
+  "warnings": []
+ },
+ "harbor_gates": [
+  {
+   "name": "harbor_task_package",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_lint",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_environment_build",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_oracle_success",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_nop_rejection",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_separate_verifier",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_artifact_collection",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_reward_validity",
+   "status": "PASS",
+   "reasons": []
+  },
+  {
+   "name": "harbor_reproducibility",
+   "status": "NOT_RUN",
+   "reasons": [
+    "repeat runs missing"
+   ]
+  }
+ ],
+ "twins": [
+  {
+   "twin_id": "tw_R1_reopen_active",
+   "target": "R1",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S1a",
+    "S1c",
+    "S1e"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R1_no_returned_on",
+   "target": "R1",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S1b",
+    "S1c",
+    "S1f"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R2_copy_unavailable",
+   "target": "R2",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S2a",
+    "S2d"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R2_wrong_event",
+   "target": "R2",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S2c",
+    "S2f"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R3_members_allowed",
+   "target": "R3",
+   "classification": "collateral",
+   "failing_target_only": [
+    "S3a",
+    "S3d"
+   ],
+   "failing_shared": [],
+   "failing_other": [
+    "S4e",
+    "S4f"
+   ],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R3_ignores_inactive",
+   "target": "R3",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S3c"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R4_accept_active",
+   "target": "R4",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S4a"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  },
+  {
+   "twin_id": "tw_R4_lookup_first",
+   "target": "R4",
+   "classification": "attributed",
+   "failing_target_only": [
+    "S4e",
+    "S4f"
+   ],
+   "failing_shared": [],
+   "failing_other": [],
+   "failing_regression": [],
+   "invalid_reason": null,
+   "reviewed": false
+  }
+ ],
+ "task_status": {
+  "status": "NOT_RUN",
+  "blockers": [
+   "gate review_independence NOT_RUN: contract authorship is not recorded (team.toml [[contract]] or authorship.json)",
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 1 < min_valid 5",
+   "gate harbor_reproducibility NOT_RUN: repeat runs missing",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK",
+   "requirement R3: WEAK",
+   "requirement R4: WEAK"
+  ],
+  "reasons": [
+   "gate review_independence NOT_RUN: contract authorship is not recorded (team.toml [[contract]] or authorship.json)",
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 1 < min_valid 5",
+   "gate harbor_reproducibility NOT_RUN: repeat runs missing",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK",
+   "requirement R3: WEAK",
+   "requirement R4: WEAK"
+  ],
+  "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED"
+ }
+}
+.venv/bin/python scripts/run_phase_d.py factory --repo fixtures/lendlib/repo   35.84s user 22.89s system 14% cpu 6:44.80 total

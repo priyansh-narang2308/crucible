@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/crucible_out"]
+
+[task]
+name = "crucible/lendlib-f2-fixture"
+description = "Add LendingService.recover_lost, the missing transition out of LoanStatus.LOST."
+keywords = ["kind:ordering-precedence", "kind:state-transition", "kind:validation-rule"]
+
+[metadata]
+crucible_version = "0.1.0"
+contract_sha256 = "66dcdcc1d29b62c14eb4c2ad62bdefcb80b203e7b79969bf2c6a7ba36a627f69"
+repo_name = "crucible"
+repo_subpath = "fixtures/lendlib/repo"
+repo_commit = "b8c67bf208c68c5258b37b17fc8b520aa0822cf1"
+repo_dirty = false
+repo_tree_sha256 = "9cbf5daf119788f7e47e9a6821875b3aeed5c15d4cf9577450f585ee253fafd9"
+lockfiles_sha256 = "{\"pyproject.toml\": \"250c6cc4a34284d2e53cfca185ea0e26f29210fc0216414573c9e3d3bc641856\"}"
+base_image = "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+harbor_version = "0.26.0"
+crucible_commit = "b8c67bf208c68c5258b37b17fc8b520aa0822cf1"
+
+[environment]
+network_mode = "public"
+cpus = 1
+memory_mb = 1024
+
+[agent]
+timeout_sec = 600
+network_mode = "allowlist"
+allowed_hosts = []
+user = "agent"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 300
+
+[[verifier.collect]]
+command = "/opt/crucible/export_patch.sh"
+timeout_sec = 60
+user = "root"
+
+[verifier.environment]
+network_mode = "no-network"

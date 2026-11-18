@@ -1,0 +1,35 @@
+diff --git a/src/lendlib/policy.py b/src/lendlib/policy.py
+index e83dfa7..ed75de6 100644
+--- a/src/lendlib/policy.py
++++ b/src/lendlib/policy.py
+@@ -11,6 +11,7 @@ PERMISSIONS: dict[str, set[Role]] = {
+     "return": {Role.MEMBER, Role.LIBRARIAN, Role.ADMIN},
+     "renew": {Role.MEMBER, Role.LIBRARIAN, Role.ADMIN},
+     "mark_lost": {Role.LIBRARIAN, Role.ADMIN},
++    "recover_lost": {Role.LIBRARIAN, Role.ADMIN},
+     "add_copy": {Role.LIBRARIAN, Role.ADMIN},
+     "deactivate_member": {Role.ADMIN},
+ }
+diff --git a/src/lendlib/service.py b/src/lendlib/service.py
+index cda2fd8..f433220 100644
+--- a/src/lendlib/service.py
++++ b/src/lendlib/service.py
+@@ -85,6 +85,18 @@ class LendingService:
+         self.repo.log("mark_lost", loan.copy_id, actor_id, today)
+         return loan
+ 
++    def recover_lost(self, actor_id: str, loan_id: int, today: dt.date) -> Loan:
++        """Staff close a LOST loan as returned on the day the copy turns up again."""
++        self._actor(actor_id, "recover_lost")
++        loan = self.repo.get_loan(loan_id)
++        if loan.status is LoanStatus.RETURNED:
++            raise InvalidState(f"loan {loan_id} is {loan.status.value}")
++        loan.status, loan.returned_on = LoanStatus.RETURNED, today
++        self.repo.update_loan(loan)
++        self.repo.set_copy_available(loan.copy_id, True)
++        self.repo.log("recover_lost", loan.copy_id, actor_id, today)
++        return loan
++
+     def deactivate_member(self, actor_id: str, member_id: str, today: dt.date) -> None:
+         self._actor(actor_id, "deactivate_member")
+         self.repo.get_member(member_id)

@@ -132,3 +132,25 @@ def test_private_guard_still_catches_private_line():
     g = PJ.private_guard(c)
     assert g["lines"], "F3 has private-only step lines"
     assert PJ.private_hits("prompt ... " + g["lines"][0], g)
+
+
+def test_multiple_approvals_coexist(tmp_path, disc):
+    log = tmp_path / "a.jsonl"
+    D.record_approval(log, disc, "F3", "human:x", "first")
+    D.record_approval(log, disc, "F2", "human:x", "second")
+    assert D.approvals(log, disc) == {"F2", "F3"}
+    assert D.approvals(log, dict(disc, discovery_sha256="0" * 64)) == set()
+
+
+@pytest.mark.parametrize("feature", ["F2", "F3"])
+def test_feature_contracts_valid_and_grounded(feature):
+    c = C.load(FX / f"contract_{feature}.yaml")
+    assert C.validate(c).errors == []
+    assert C.grounding(c, FX / "repo" / "src").errors == []
+    assert C.validate_extended(c, approved_candidate=feature).errors == []
+
+
+def test_f2_twins_generate(tmp_path):
+    specs = TG.load_specs(FX / "twins_F2.json")
+    assert TG.generate(FX / "variants_F2" / "reference", specs, tmp_path)["n"] == 8
+    assert {s.target for s in specs} == {"R1", "R2", "R3", "R4"}

@@ -71,11 +71,10 @@ def stage_factory(repo: Path, feature: str, run_id: str) -> dict:
     w = work_for(repo)
     fx = repo.parent
     disc = json.loads((w / "discovery.json").read_text())
-    appr = D.approved(w / "feature_approvals.jsonl", disc)
-    if appr != feature:
+    if feature not in D.approvals(w / "feature_approvals.jsonl", disc):
         raise SystemExit(f"no recorded human approval for {feature}")
     c = C.load(fx / f"contract_{feature}.yaml")
-    rep = C.validate_extended(c, intel_sha256=disc["intel_sha256"], discovery=disc, approved_candidate=appr)
+    rep = C.validate_extended(c, intel_sha256=disc["intel_sha256"], discovery=disc, approved_candidate=feature)
     if rep.errors:
         raise SystemExit(f"contract invalid: {rep.errors}")
     ref = fx / f"variants_{feature}" / "reference"
@@ -94,7 +93,7 @@ def stage_factory(repo: Path, feature: str, run_id: str) -> dict:
     twins = {s.twin_id: (s.target, tw_dir / s.twin_id, False) for s in specs}
     cert = certify(task_dir=task, contract=c, review=yaml.safe_load((fx / f"review_{feature}.yaml").read_text()),
                    repo=task / "environment" / "repo", reference_overlay=ref, twins=twins,
-                   mutation_files=["src/lendlib/service.py", "src/lendlib/errors.py"],
+                   mutation_files=sorted(str(p.relative_to(ref)) for p in ref.rglob("*.py")),
                    judge=DockerJudge(img["tag"], timeout_env=60, kind="fixture"), workdir=w / run_id / "certify",
                    seed=20261118, label="SYNTHETIC FIXTURE", run_id=run_id, harbor_evidence=ev)
     out = {"validate_extended": {"errors": rep.errors, "warnings": rep.warnings},

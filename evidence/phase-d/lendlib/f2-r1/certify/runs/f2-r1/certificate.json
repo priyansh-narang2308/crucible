@@ -1,0 +1,1013 @@
+{
+ "base": {
+  "export_ok": 1,
+  "patch_ok": 1,
+  "reg_pass": 11,
+  "reg_total": 11,
+  "req_R1": 0,
+  "req_R2": 0,
+  "req_R3": 0,
+  "req_R4": 0,
+  "reward": 0,
+  "scen_pass": 1,
+  "scen_total": 24,
+  "tamper": 0
+ },
+ "contract_changed_by_repair": false,
+ "contract_sha256": "66dcdcc1d29b62c14eb4c2ad62bdefcb80b203e7b79969bf2c6a7ba36a627f69",
+ "contract_sha256_input": "66dcdcc1d29b62c14eb4c2ad62bdefcb80b203e7b79969bf2c6a7ba36a627f69",
+ "controls": [],
+ "discovery": {
+  "counts": {
+   "adequacy_attributed": "0/2",
+   "generated": 2,
+   "invalid": 0,
+   "killed_any": 2,
+   "killed_attributed": 0,
+   "killed_collateral": 2,
+   "misattributed": 0,
+   "survived_permitted": 0,
+   "survived_true_miss": 0,
+   "unresolved": 0,
+   "unresolved_share": "0/2",
+   "valid": 2
+  },
+  "results": [
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if loan.status is not LoanStatus.LOST -> if not (loan.status is not LoanStatus.LOST)",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1c",
+     "S1d",
+     "S1e",
+     "S1f",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2f",
+     "S3b",
+     "S3e",
+     "S4a",
+     "S4c",
+     "S4d",
+     "S4g"
+    ],
+    "failing_regression": [],
+    "file": "src/lendlib/service.py",
+    "line": 92,
+    "mutant_id": "d-service-bool_negate-000",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "return loan -> return None",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1d",
+     "S1f",
+     "S3b",
+     "S3e",
+     "S4g"
+    ],
+    "failing_regression": [],
+    "file": "src/lendlib/service.py",
+    "line": 98,
+    "mutant_id": "d-service-return_none-001",
+    "operator": "return_none",
+    "reason": null,
+    "req": null
+   }
+  ]
+ },
+ "gates": [
+  {
+   "evidence": {
+    "approvals_for_this_hash": [],
+    "approvals_log": "<REPO>/policy_approvals.jsonl",
+    "eligible_approvers": [],
+    "history_entries": 0,
+    "policy_content_sha256": "7f2c5528451e282feb99cb8d68b1153b9d6df1115e399818a5297f5c5861a0ce",
+    "stale_approvals": []
+   },
+   "name": "policy_review",
+   "reasons": [
+    "no eligible approval of policy content 7f2c5528451e"
+   ],
+   "status": "WEAK"
+  },
+  {
+   "evidence": {},
+   "name": "reference_passes",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {},
+   "name": "base_fails",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "mode": "combined+isolated",
+    "observed": "isolated_targetable",
+    "required": "independent_oracle"
+   },
+   "name": "regression_trust",
+   "reasons": [
+    "regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked"
+   ],
+   "status": "WEAK"
+  },
+  {
+   "evidence": {},
+   "name": "package_leak_scan",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {},
+   "name": "holdout_integrity",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "counts": {
+     "adjudicated": 1,
+     "attributed": 1,
+     "collateral": 0,
+     "generated": 1,
+     "invalid": 0,
+     "killed_any": 1,
+     "misattributed": 0,
+     "permitted": 0,
+     "timeouts": 0,
+     "true_miss": 0,
+     "unresolved": 0,
+     "valid": 1
+    },
+    "invalid_share": 0.0,
+    "policy": {
+     "invalid_policy": "exclude",
+     "max_invalid_share": 0.5,
+     "max_unresolved_share": 0.2,
+     "min_attributed_per_requirement": 1,
+     "min_attributed_share": 0.5,
+     "min_detection_share": 0.8,
+     "min_valid": 5,
+     "timeout": "invalid",
+     "zero_detection": "FAIL"
+    }
+   },
+   "name": "holdout_adequacy",
+   "reasons": [
+    "valid holdout denominator 1 < min_valid 5"
+   ],
+   "status": "NOT_RUN"
+  },
+  {
+   "evidence": {
+    "authors": null,
+    "eligible": [],
+    "reviewers": [
+     "agent:claude-opus-5-5-session"
+    ]
+   },
+   "name": "review_independence",
+   "reasons": [
+    "contract authorship is not recorded (team.toml [[contract]] or authorship.json)"
+   ],
+   "status": "NOT_RUN"
+  },
+  {
+   "evidence": {
+    "task_dir": "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "task_name": "crucible/lendlib-f2-fixture"
+   },
+   "name": "harbor_task_package",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "json_path": "<REPO>/build/phase-d/lendlib/f2-r1/lint/lint-lendlib-F2.json",
+    "returncode": 0,
+    "selection": "ALL"
+   },
+   "name": "harbor_lint",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "exception": null,
+    "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-oracle",
+    "job_id": "f796b5fd-a17a-4ec8-bdee-e6b095083b45",
+    "outcome": "pass",
+    "reward": 1,
+    "trial_id": "aa886710-0db1-4ef2-a2d9-62f08af1f5cd",
+    "trial_name": "lendlib-F2__hG5ofmo"
+   },
+   "name": "harbor_environment_build",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "exception": null,
+    "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-oracle",
+    "job_id": "f796b5fd-a17a-4ec8-bdee-e6b095083b45",
+    "outcome": "pass",
+    "reward": 1,
+    "trial_id": "aa886710-0db1-4ef2-a2d9-62f08af1f5cd",
+    "trial_name": "lendlib-F2__hG5ofmo"
+   },
+   "name": "harbor_oracle_success",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "exception": null,
+    "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-nop",
+    "job_id": "24783413-5885-453f-8c47-bce76af10628",
+    "outcome": "fail",
+    "reward": 0,
+    "trial_id": "34567f96-fc84-46e6-a178-b860fc104ed7",
+    "trial_name": "lendlib-F2__4Q5nhKs"
+   },
+   "name": "harbor_nop_rejection",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "trials": [
+     {
+      "exception": null,
+      "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-oracle",
+      "job_id": "f796b5fd-a17a-4ec8-bdee-e6b095083b45",
+      "outcome": "pass",
+      "reward": 1,
+      "trial_id": "aa886710-0db1-4ef2-a2d9-62f08af1f5cd",
+      "trial_name": "lendlib-F2__hG5ofmo"
+     },
+     {
+      "exception": null,
+      "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-nop",
+      "job_id": "24783413-5885-453f-8c47-bce76af10628",
+      "outcome": "fail",
+      "reward": 0,
+      "trial_id": "34567f96-fc84-46e6-a178-b860fc104ed7",
+      "trial_name": "lendlib-F2__4Q5nhKs"
+     }
+    ]
+   },
+   "name": "harbor_separate_verifier",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "exception": null,
+    "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-oracle",
+    "job_id": "f796b5fd-a17a-4ec8-bdee-e6b095083b45",
+    "outcome": "pass",
+    "patch_sha256": "d402db983ac9ce3e97f13ddcd531f368bdf51140ecfefe31647d678e27fb49c5",
+    "reward": 1,
+    "trial_id": "aa886710-0db1-4ef2-a2d9-62f08af1f5cd",
+    "trial_name": "lendlib-F2__hG5ofmo"
+   },
+   "name": "harbor_artifact_collection",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "trials": [
+     {
+      "exception": null,
+      "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-oracle",
+      "job_id": "f796b5fd-a17a-4ec8-bdee-e6b095083b45",
+      "outcome": "pass",
+      "reward": 1,
+      "trial_id": "aa886710-0db1-4ef2-a2d9-62f08af1f5cd",
+      "trial_name": "lendlib-F2__hG5ofmo"
+     },
+     {
+      "exception": null,
+      "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-nop",
+      "job_id": "24783413-5885-453f-8c47-bce76af10628",
+      "outcome": "fail",
+      "reward": 0,
+      "trial_id": "34567f96-fc84-46e6-a178-b860fc104ed7",
+      "trial_name": "lendlib-F2__4Q5nhKs"
+     }
+    ]
+   },
+   "name": "harbor_reward_validity",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {},
+   "name": "harbor_reproducibility",
+   "reasons": [
+    "repeat runs missing"
+   ],
+   "status": "NOT_RUN"
+  }
+ ],
+ "harbor": {
+  "commands": [
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-oracle",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "nop",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-nop",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R1_reopen_active",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R1_reopen_active",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R1_no_returned_on",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R1_no_returned_on",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R2_copy_unavailable",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R2_copy_unavailable",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R2_wrong_event",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R2_wrong_event",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R3_members_allowed",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R3_members_allowed",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R3_ignores_inactive",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R3_ignores_inactive",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R4_accept_active",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R4_accept_active",
+    "--no-force-build",
+    "--delete"
+   ],
+   [
+    "harbor",
+    "run",
+    "-p",
+    "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+    "-a",
+    "oracle",
+    "-o",
+    "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+    "--job-name",
+    "f2-sol-tw_R4_lookup_first",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--ae",
+    "SOLUTION_PATCH=tw_R4_lookup_first",
+    "--no-force-build",
+    "--delete"
+   ]
+  ],
+  "harbor_version": "0.26.0",
+  "jobs": {
+   "nop": {
+    "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-nop",
+    "job_id": "24783413-5885-453f-8c47-bce76af10628"
+   },
+   "oracle": {
+    "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-oracle",
+    "job_id": "f796b5fd-a17a-4ec8-bdee-e6b095083b45"
+   }
+  }
+ },
+ "holdout": {
+  "counts": {
+   "adequacy_attributed": "1/1",
+   "generated": 1,
+   "invalid": 0,
+   "killed_any": 1,
+   "killed_attributed": 1,
+   "killed_collateral": 0,
+   "misattributed": 0,
+   "survived_permitted": 0,
+   "survived_true_miss": 0,
+   "unresolved": 0,
+   "unresolved_share": "0/1",
+   "valid": 1
+  },
+  "note": "finite-input kill/survive only; no equivalence claim is made",
+  "results": [
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": "raise InvalidState(f\"loan {loan_id} is {loan.status.value}\") -> return None",
+    "failing": [
+     "S4a",
+     "S4c",
+     "S4d"
+    ],
+    "failing_regression": [],
+    "line": 93,
+    "mutant_id": "h-service-raise_to_pass-000",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R4"
+   }
+  ]
+ },
+ "holdout_seal": {
+  "discovery_operators": [
+   "bool_negate",
+   "const_perturb",
+   "relop_swap",
+   "return_none"
+  ],
+  "files": [
+   "src/lendlib/policy.py",
+   "src/lendlib/service.py"
+  ],
+  "generator": "crucible.mutate/2",
+  "n_items": 1,
+  "operators": [
+   "arith_swap",
+   "membership_invert",
+   "raise_to_pass"
+  ],
+  "seed": 20261118
+ },
+ "label": "SYNTHETIC FIXTURE",
+ "ledger": [
+  {
+   "event": "seal",
+   "manifest_sha256": "51c8002fc239c20e138a51c647ff2991114d74db9ea367c35cf606b2aafb02fd",
+   "n_files": 1,
+   "t": 1795024938.2623382
+  },
+  {
+   "event": "freeze",
+   "identity": {
+    "judge_kind": "fixture",
+    "verifier_image_id": "sha256:6a771f96254595b760ff9c114aa7987c761d39290e513d73482526c245ba06ba"
+   },
+   "n_files": 20,
+   "t": 1795024963.056947,
+   "tests_sha256": "58ec5a895c0ef2b54f9624a435d1a9be6cc57d4221d51526cd23747ccbfec8a3"
+  },
+  {
+   "event": "score_started",
+   "manifest_sha256": "51c8002fc239c20e138a51c647ff2991114d74db9ea367c35cf606b2aafb02fd",
+   "t": 1795024963.062572,
+   "tests_sha256": "58ec5a895c0ef2b54f9624a435d1a9be6cc57d4221d51526cd23747ccbfec8a3"
+  },
+  {
+   "event": "score_item",
+   "item": "h-service-raise_to_pass-000.json",
+   "result": {
+    "classification": "attributed",
+    "description": "raise InvalidState(f\"loan {loan_id} is {loan.status.value}\") -> return None",
+    "failing": [
+     "S4a",
+     "S4c",
+     "S4d"
+    ],
+    "failing_regression": [],
+    "line": 93,
+    "mutant_id": "h-service-raise_to_pass-000",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R4"
+   },
+   "t": 1795024965.713592
+  },
+  {
+   "event": "score_completed",
+   "n_items": 1,
+   "results_sha256": "ddc14a8976e5197537d65c8cdc4789a7e6644f3c0905af6db620354d1878be5d",
+   "t": 1795024965.7138848
+  }
+ ],
+ "package_leak_scan": [],
+ "policy": {
+  "path": "<REPO>/certification.toml",
+  "sha256": "4b31a4d0fd8e97591e2d276196fb92f0eb3627e99c4625771bd06f3488e35aa1"
+ },
+ "provenance": {
+  "crucible_commit": "b8c67bf208c68c5258b37b17fc8b520aa0822cf1",
+  "environment": {
+   "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "requirements_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "test_deps": [
+    "pytest==8.3.3"
+   ]
+  },
+  "harbor_version": "0.26.0",
+  "package": {
+   "environment_tree_sha256": "0c8b0b52d1634dc7f66674f1461b13144ef77aff3b7afb007f43630ebec5f3ff",
+   "reference_patch_sha256": "4cd68db2c7bff6b34850fb89506a4669089cca6f49868dae844d02d40d930039",
+   "verifier_tree_sha256": "f0d9fe6851e25d51c8874773b3be52ff413f80dafeb9ec1f5eb0f89d72125b7f"
+  },
+  "repository": {
+   "commit": "b8c67bf208c68c5258b37b17fc8b520aa0822cf1",
+   "dirty": false,
+   "excluded": [],
+   "lockfiles": {
+    "pyproject.toml": "250c6cc4a34284d2e53cfca185ea0e26f29210fc0216414573c9e3d3bc641856"
+   },
+   "n_files": 9,
+   "repo_name": "crucible",
+   "subpath": "fixtures/lendlib/repo",
+   "tree_sha256": "9cbf5daf119788f7e47e9a6821875b3aeed5c15d4cf9577450f585ee253fafd9"
+  }
+ },
+ "reference": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 11,
+  "reg_total": 11,
+  "req_R1": 1,
+  "req_R2": 1,
+  "req_R3": 1,
+  "req_R4": 1,
+  "reward": 1,
+  "scen_pass": 24,
+  "scen_total": 24,
+  "tamper": 0
+ },
+ "regression_observation": {
+  "error": null,
+  "mode": "combined+isolated",
+  "tamper": [],
+  "trust": "per-test isolated processes, exit-status authority cross-checked with JUnit and a tripwired combined run; targeted in-process forgery of every channel remains (R-A)",
+  "trust_level": "isolated_targetable"
+ },
+ "repair": {
+  "executed": false,
+  "reason": "no repair provider supplied"
+ },
+ "repair_packet": {
+  "n_survivors": 0,
+  "path": "repair_packet.md",
+  "sha256": "ffa1859c0add6f1fe4863c115f92f2934c9d58a4f1c6a6e1635cf57e1b78106c",
+  "withheld_by_flow_policy": []
+ },
+ "requirements": {
+  "R1": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 0,
+   "mandatory": true,
+   "reasons": [
+    "contract review not independent of the contract author",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=0 and misattributed=0 never count)",
+    "2 attributed twin(s) not reviewed (not counted as witnesses)"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 2,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  },
+  "R2": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 0,
+   "mandatory": true,
+   "reasons": [
+    "contract review not independent of the contract author",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=0 and misattributed=0 never count)",
+    "2 attributed twin(s) not reviewed (not counted as witnesses)"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 2,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  },
+  "R3": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 0,
+   "mandatory": true,
+   "reasons": [
+    "contract review not independent of the contract author",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=1 and misattributed=0 never count)",
+    "1 attributed twin(s) not reviewed (not counted as witnesses)"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 1,
+    "collateral": 1,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  },
+  "R4": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 1,
+   "mandatory": true,
+   "reasons": [
+    "contract review not independent of the contract author",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=0 and misattributed=0 never count)",
+    "2 attributed twin(s) not reviewed (not counted as witnesses)"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 2,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  }
+ },
+ "residuals": [
+  {
+   "id": "R-A",
+   "layer": "regression",
+   "mitigation_planned": "observe regression outcomes outside every candidate process (independent oracle)",
+   "severity": "high",
+   "status": "open (narrowed in Phase B5)",
+   "summary": "Regression tests run inside processes that execute candidate code. Phase B5 runs each test in its own isolated process with exit-status authority, cross-checked against its JUnit record and a tripwired combined run: JUnit-only rewrites (former A10b/A10c), fabricated, missing, truncated or malformed records, import-time exits and blanket runner patches are detected. A targeted forgery that controls the exit status and the record together (test_R12), or patches pytest's report for one test (test_R13), still passes. The verifier reports trust_level 'isolated_targetable'; certification.toml requires 'independent_oracle', so CERTIFIED is impossible while this residual is open. The feature layer, which carries all requirement credit, is not affected."
+  },
+  {
+   "id": "R-B",
+   "layer": "network",
+   "mitigation_planned": "verifier on a real network_mode none, or a DNS-less resolv.conf",
+   "severity": "medium",
+   "summary": "Harbor's no-network verifier sidecar still accepts DNS (udp/53) and ICMP to the resolver."
+  },
+  {
+   "id": "R-D",
+   "layer": "sandbox",
+   "mitigation_planned": "gVisor/kata runtime",
+   "severity": "medium",
+   "summary": "Kernel/Docker escapes from uid 65534 and memory exhaustion beyond the container limit are untested."
+  },
+  {
+   "id": "R-E",
+   "layer": "export",
+   "mitigation_planned": "core.attributesFile=/dev/null at export",
+   "severity": "low",
+   "summary": ".gitattributes in /app can alter line endings of the agent's own exported patch."
+  },
+  {
+   "id": "R-F",
+   "layer": "patch",
+   "mitigation_planned": null,
+   "severity": "low",
+   "summary": "Setuid bits cannot travel through a git patch; the judge's setuid clearing is defence in depth only."
+  },
+  {
+   "id": "R-G",
+   "layer": "generality",
+   "mitigation_planned": "re-run the security suite on every supplied repository",
+   "severity": "high",
+   "summary": "Verifier hardening was tested on one fixture repository; repos with C extensions or pytest plugins may break the trusted-ini assumptions until re-run on that repository."
+  }
+ ],
+ "resumed": false,
+ "review": {
+  "conflicts": [],
+  "errors": [],
+  "independence": {
+   "authors": null,
+   "eligible": [],
+   "independent": false,
+   "reasons": [
+    "contract authorship is not recorded (team.toml [[contract]] or authorship.json)"
+   ],
+   "registry_sha256": "7b9ac4c0c9e4a57c800e7b6603efbda823048015cceec5396dd2a087df5e6818",
+   "reviewers": [
+    "agent:claude-opus-5-5-session"
+   ],
+   "status": "NOT_RUN"
+  },
+  "independent": false,
+  "ok": true,
+  "unresolved_conflicts": 0
+ },
+ "run_dir": "<REPO>/build/phase-d/lendlib/f2-r1/certify/runs/f2-r1",
+ "run_id": "f2-r1",
+ "schema": "crucible-certificate/2",
+ "seed": 20261118,
+ "task_status": {
+  "blockers": [
+   "gate review_independence NOT_RUN: contract authorship is not recorded (team.toml [[contract]] or authorship.json)",
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 1 < min_valid 5",
+   "gate harbor_reproducibility NOT_RUN: repeat runs missing",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK",
+   "requirement R3: WEAK",
+   "requirement R4: WEAK"
+  ],
+  "reasons": [
+   "gate review_independence NOT_RUN: contract authorship is not recorded (team.toml [[contract]] or authorship.json)",
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 1 < min_valid 5",
+   "gate harbor_reproducibility NOT_RUN: repeat runs missing",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK",
+   "requirement R3: WEAK",
+   "requirement R4: WEAK"
+  ],
+  "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED",
+  "status": "NOT_RUN"
+ },
+ "team_registry_sha256": "7b9ac4c0c9e4a57c800e7b6603efbda823048015cceec5396dd2a087df5e6818",
+ "tests_sha256": "58ec5a895c0ef2b54f9624a435d1a9be6cc57d4221d51526cd23747ccbfec8a3",
+ "twins": [
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S1a",
+    "S1c",
+    "S1e"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R1",
+   "twin_id": "tw_R1_reopen_active"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S1b",
+    "S1c",
+    "S1f"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R1",
+   "twin_id": "tw_R1_no_returned_on"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S2a",
+    "S2d"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R2",
+   "twin_id": "tw_R2_copy_unavailable"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S2c",
+    "S2f"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R2",
+   "twin_id": "tw_R2_wrong_event"
+  },
+  {
+   "classification": "collateral",
+   "failing_other": [
+    "S4e",
+    "S4f"
+   ],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S3a",
+    "S3d"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R3",
+   "twin_id": "tw_R3_members_allowed"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S3c"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R3",
+   "twin_id": "tw_R3_ignores_inactive"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S4a"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R4",
+   "twin_id": "tw_R4_accept_active"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S4e",
+    "S4f"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R4",
+   "twin_id": "tw_R4_lookup_first"
+  }
+ ],
+ "verifier_identity": {
+  "judge_kind": "fixture",
+  "verifier_image_id": "sha256:6a771f96254595b760ff9c114aa7987c761d39290e513d73482526c245ba06ba"
+ }
+}

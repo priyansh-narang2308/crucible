@@ -1,0 +1,391 @@
+# Phase D contract for lendlib candidate F2 (SYNTHETIC fixture).
+# Author: scripted:claude-code-session (this coding session; no model API call, $0).
+# Derived from the approved discovery candidate F2; see provenance.
+contract_version: 1
+task_id: lendlib-lost-recovery
+contract_id: lendlib-F2-lost-recovery
+summary: Add LendingService.recover_lost, the missing transition out of LoanStatus.LOST.
+provenance:
+  repository: fixtures/lendlib/repo (SYNTHETIC)
+  intel_sha256: 8ebd801b5aecb87bd0c5c71a9332bbebfa385a99d8c5072af85167debab2ea7d
+  discovery_sha256: 8bb13edd8942a45e4696712691895353673016126f7a7fa705f336302c694538
+  candidate: F2
+  approval_entry_sha256: 98cafcaf3bd900f6b13ff08e4e3a607909e92102fbb3df01dee54c05edf42298
+  source_refs: ["src/lendlib/models.py:14 LoanStatus", "src/lendlib/service.py:78 mark_lost",
+                "src/lendlib/policy.py:9 PERMISSIONS"]
+feature: >-
+  LoanStatus.LOST is entered by mark_lost but no operation leaves it, so a copy that turns up
+  again can never circulate. Add recover_lost(actor_id, loan_id, today): staff close a LOST loan
+  as returned on the day the copy is found, make the copy available again and write an audit
+  event, with the same permission style as mark_lost.
+non_goals:
+  - Fines, replacement charges or any monetary amount.
+  - Reopening a LOST loan as ACTIVE (the borrower does not get the copy back).
+  - Changing borrow, return_copy, renew, mark_lost, add_copy or deactivate_member behaviour.
+  - Changing LOAN_DAYS, MAX_ACTIVE_LOANS, MAX_RENEWALS or RENEWAL_DAYS.
+interfaces:
+  - {symbol: "lendlib.repository:Repository", status: existing}
+  - {symbol: "lendlib.repository:Repository.add_member", status: existing}
+  - {symbol: "lendlib.repository:Repository.add_book", status: existing}
+  - {symbol: "lendlib.repository:Repository.get_copy", status: existing}
+  - {symbol: "lendlib.repository:Repository.get_loan", status: existing}
+  - {symbol: "lendlib.repository:Repository.events", status: existing}
+  - {symbol: "lendlib.service:LendingService", status: existing}
+  - {symbol: "lendlib.service:LendingService.add_copy", status: existing}
+  - {symbol: "lendlib.service:LendingService.borrow", status: existing}
+  - {symbol: "lendlib.service:LendingService.renew", status: existing}
+  - {symbol: "lendlib.repository:Repository.loans_for_member", status: existing}
+  - {symbol: "lendlib.service:LendingService.return_copy", status: existing}
+  - {symbol: "lendlib.service:LendingService.mark_lost", status: existing}
+  - {symbol: "lendlib.service:LendingService.deactivate_member", status: existing}
+  - {symbol: "lendlib.service:LendingService.recover_lost", status: new, signature: "recover_lost(self, actor_id: str, loan_id: int, today: datetime.date) -> Loan"}
+  - {symbol: "lendlib.models:Member", status: existing}
+  - {symbol: "lendlib.models:Book", status: existing}
+  - {symbol: "lendlib.models:Role", status: existing}
+  - {symbol: "lendlib.models:LoanStatus", status: existing}
+  - {symbol: "lendlib.errors:NotFound", status: existing}
+  - {symbol: "lendlib.errors:PermissionDenied", status: existing}
+  - {symbol: "lendlib.errors:InvalidState", status: existing}
+  - {symbol: "datetime:date", status: stdlib}
+  - {symbol: "datetime:date.isoformat", status: stdlib}
+  - {symbol: "builtins:len", status: stdlib}
+  - {symbol: "builtins:getattr", status: stdlib}
+  - {symbol: "builtins:max", status: stdlib}
+requirements:
+  - id: R1
+    kind: state-transition
+    rule: >-
+      recover_lost(actor_id, loan_id, today) moves a LOST loan to RETURNED and sets returned_on to
+      today. due_on, renewals, member_id and copy_id are unchanged. It returns the updated Loan, and
+      the stored loan (repo.get_loan) shows the same values.
+    inputs: [actor_id, loan_id, today]
+    outputs: [Loan]
+    preconditions: [loan status is LOST, actor permitted]
+    state_transitions: ["LOST -> RETURNED"]
+  - id: R2
+    kind: state-transition
+    rule: >-
+      A successful recovery makes the copy available again (Copy.available is true, so any member
+      may borrow it) and appends exactly one audit event with kind "recover_lost", subject the
+      copy id, actor the actor id and at today.isoformat().
+    outputs: [copy availability, audit event]
+    state_transitions: ["copy unavailable -> available"]
+  - id: R3
+    kind: validation-rule
+    rule: >-
+      Only active members whose role is librarian or admin may recover a loan. Any other actor
+      (a member role, or an inactive librarian or admin) gets lendlib.errors.PermissionDenied, and
+      the loan stays LOST.
+    errors: {PermissionDenied: "role not librarian/admin, or actor inactive"}
+  - id: R4
+    kind: ordering-precedence
+    rule: >-
+      Checks happen in this order: actor checks (unknown actor -> NotFound; inactive or not
+      permitted -> PermissionDenied), then the loan lookup (unknown loan id -> NotFound), then the
+      state check (a loan that is not LOST, including one already recovered -> InvalidState). A
+      rejected call changes nothing.
+    errors: {PermissionDenied: "before NotFound for the loan and before InvalidState", NotFound: "before InvalidState", InvalidState: "loan not LOST"}
+invariants:
+  - "A rejected call has no side effects (loan, copy and events unchanged)."
+  - "Loans that never become LOST behave exactly as before."
+interactions:
+  - {between: [R1, R4], note: "after a recovery the loan is RETURNED, so a second recovery is InvalidState"}
+  - {between: [R2, R3], note: "a denied recovery leaves the copy unavailable"}
+regression_obligations: baseline_stable_pass
+regression:
+  existing_tests: from-baseline
+  protected_paths: ["tests/**/*", "**/conftest.py", "pytest.ini", "tox.ini", "setup.cfg", "pyproject.toml"]
+setup:
+  - {call: "lendlib.repository:Repository", bind: repo}
+  - {call: "lendlib.service:LendingService", args: [{$var: repo}], bind: svc}
+  - {call: "lendlib.models:Role", args: ["librarian"], bind: r_lib}
+  - {call: "lendlib.models:Role", args: ["admin"], bind: r_adm}
+  - {call: "lendlib.models:Member", args: ["ann", "Ann"], bind: m_ann}
+  - {call: "lendlib.models:Member", args: ["bob", "Bob"], bind: m_bob}
+  - {call: "lendlib.models:Member", args: ["lib", "Lia", {$var: r_lib}], bind: m_lib}
+  - {call: "lendlib.models:Member", args: ["adm", "Ada", {$var: r_adm}], bind: m_adm}
+  - {call: "$repo.add_member", args: [{$var: m_ann}]}
+  - {call: "$repo.add_member", args: [{$var: m_bob}]}
+  - {call: "$repo.add_member", args: [{$var: m_lib}]}
+  - {call: "$repo.add_member", args: [{$var: m_adm}]}
+  - {call: "lendlib.models:Book", args: ["978-1", "Dune", "Herbert"], bind: b1}
+  - {call: "lendlib.models:Book", args: ["978-2", "Emma", "Austen"], bind: b2}
+  - {call: "$repo.add_book", args: [{$var: b1}]}
+  - {call: "$repo.add_book", args: [{$var: b2}]}
+  - {call: "datetime:date", args: [2026, 3, 2], bind: d0}
+  - {call: "datetime:date", args: [2026, 3, 10], bind: d_lost}
+  - {call: "datetime:date", args: [2026, 4, 2], bind: d_rec}
+  - {call: "$svc.add_copy", args: ["lib", "c1", "978-1", {$var: d0}]}
+  - {call: "$svc.add_copy", args: ["lib", "c2", "978-1", {$var: d0}]}
+  - {call: "$svc.add_copy", args: ["lib", "c3", "978-2", {$var: d0}]}
+  - {call: "$svc.add_copy", args: ["lib", "c4", "978-2", {$var: d0}]}
+  - {call: "$svc.add_copy", args: ["lib", "c5", "978-2", {$var: d0}]}
+scenarios:
+  - id: S1a
+    req: [R1]
+    visibility: public
+    kind: positive
+    note: a librarian recovers a LOST loan; it becomes RETURNED
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], bind: l}
+      - {call: "builtins:getattr", args: [{$var: l}, "status"], bind: st}
+      - {call: "builtins:getattr", args: [{$var: st}, "value"], observe: status}
+    expect: {status: {value: "returned"}}
+  - id: S1b
+    req: [R1]
+    visibility: public
+    kind: positive
+    note: returned_on is the recovery date
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], bind: l}
+      - {call: "$l.returned_on.isoformat", observe: ret}
+    expect: {ret: {value: "2026-04-02"}}
+  - id: S1c
+    req: [R1]
+    visibility: private
+    kind: positive
+    note: the stored loan shows the new state
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["adm", 1, {$var: d_rec}]}
+      - {call: "$repo.get_loan", args: [1], bind: l}
+      - {call: "builtins:getattr", args: [{$var: l}, "status"], bind: st}
+      - {call: "builtins:getattr", args: [{$var: st}, "value"], observe: status}
+      - {call: "$l.returned_on.isoformat", observe: ret}
+    expect: {status: {value: "returned"}, ret: {value: "2026-04-02"}}
+  - id: S1d
+    req: [R1]
+    visibility: private
+    kind: positive
+    note: due_on and renewals are kept
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.renew", args: ["ann", 1, {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], bind: l}
+      - {call: "$l.due_on.isoformat", observe: due}
+      - {call: "builtins:getattr", args: [{$var: l}, "renewals"], observe: renewals}
+    expect: {due: {value: "2026-03-23"}, renewals: {value: 1}}
+  - id: S2a
+    req: [R2]
+    visibility: public
+    kind: positive
+    note: the copy is available again
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}]}
+      - {call: "$repo.get_copy", args: ["c1"], bind: cp}
+      - {call: "builtins:getattr", args: [{$var: cp}, "available"], observe: available}
+    expect: {available: {value: true}}
+  - id: S2b
+    req: [R2]
+    visibility: public
+    kind: positive
+    note: exactly one new event for the copy (add_copy, borrow, mark_lost, then recover_lost)
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}]}
+      - {call: "$repo.events", args: ["c1"], bind: ev}
+      - {call: "builtins:len", args: [{$var: ev}], observe: n_events}
+    expect: {n_events: {value: 4}}
+  - id: S2c
+    req: [R2]
+    visibility: private
+    kind: positive
+    note: the event records kind, subject, actor and date (max() picks it, 'recover_lost' sorts after 'add_copy', 'borrow' and 'mark_lost')
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["adm", 1, {$var: d_rec}]}
+      - {call: "$repo.events", args: ["c1"], bind: ev}
+      - {call: "builtins:max", args: [{$var: ev}], observe: last}
+    expect: {last: {value: ["recover_lost", "c1", "adm", "2026-04-02"]}}
+  - id: S2d
+    req: [R2]
+    visibility: private
+    kind: positive
+    note: another member can borrow the recovered copy
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}]}
+      - {call: "$svc.borrow", args: ["bob", "c1", {$var: d_rec}], bind: l2}
+      - {call: "builtins:getattr", args: [{$var: l2}, "member_id"], observe: who}
+    expect: {who: {value: "bob"}}
+  - id: S3a
+    req: [R3]
+    visibility: public
+    kind: negative
+    note: a member-role actor may not recover
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["ann", 1, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.PermissionDenied"}}
+  - id: S3b
+    req: [R3]
+    visibility: public
+    kind: positive
+    note: an admin may recover
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["adm", 1, {$var: d_rec}], bind: l}
+      - {call: "builtins:getattr", args: [{$var: l}, "loan_id"], observe: lid}
+    expect: {lid: {value: 1}}
+  - id: S3c
+    req: [R3]
+    visibility: private
+    kind: negative
+    note: an inactive librarian may not recover
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.deactivate_member", args: ["adm", "lib", {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.PermissionDenied"}}
+  - id: S3d
+    req: [R3]
+    visibility: private
+    kind: negative
+    note: a denied recovery leaves the loan LOST
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["bob", 1, {$var: d_rec}], observe: rec}
+      - {call: "$repo.get_loan", args: [1], bind: l}
+      - {call: "builtins:getattr", args: [{$var: l}, "status"], bind: st}
+      - {call: "builtins:getattr", args: [{$var: st}, "value"], observe: status}
+    expect: {rec: {exc: "lendlib.errors.PermissionDenied"}, status: {value: "lost"}}
+  - id: S4a
+    req: [R4]
+    visibility: public
+    kind: negative
+    note: an ACTIVE loan cannot be recovered
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.InvalidState"}}
+  - id: S4b
+    req: [R4]
+    visibility: public
+    kind: negative
+    note: an unknown loan id is NotFound
+    steps:
+      - {call: "$svc.recover_lost", args: ["lib", 42, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.NotFound"}}
+  - id: S4c
+    req: [R4]
+    visibility: private
+    kind: boundary
+    note: a second recovery is InvalidState (the loan left LOST one call earlier)
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.InvalidState"}}
+  - id: S4d
+    req: [R4]
+    visibility: private
+    kind: negative
+    note: a RETURNED loan cannot be recovered; it stays unchanged
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.return_copy", args: ["ann", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], observe: rec}
+      - {call: "$repo.get_loan", args: [1], bind: l}
+      - {call: "$l.returned_on.isoformat", observe: ret}
+    expect: {rec: {exc: "lendlib.errors.InvalidState"}, ret: {value: "2026-03-10"}}
+  - id: S4e
+    req: [R4]
+    visibility: private
+    kind: negative
+    note: permission is checked before the loan lookup
+    steps:
+      - {call: "$svc.recover_lost", args: ["ann", 42, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.PermissionDenied"}}
+  - id: S4f
+    req: [R4]
+    visibility: private
+    kind: negative
+    note: permission is checked before the state check
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.recover_lost", args: ["bob", 1, {$var: d_rec}], observe: rec}
+    expect: {rec: {exc: "lendlib.errors.PermissionDenied"}}
+  - id: S1e
+    req: [R1]
+    visibility: public
+    kind: negative
+    note: "a recovered loan is not reopened: the borrower has no ACTIVE loan"
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}]}
+      - {call: "lendlib.models:LoanStatus", args: ["active"], bind: ACTIVE}
+      - {call: "$repo.loans_for_member", args: ["ann", {$var: ACTIVE}], bind: act}
+      - {call: "builtins:len", args: [{$var: act}], observe: n_active}
+    expect: {n_active: {value: 0}}
+  - id: S1f
+    req: [R1]
+    visibility: private
+    kind: boundary
+    note: "recovered on the same day it was marked lost: returned_on is that day"
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_lost}], bind: l}
+      - {call: "$l.returned_on.isoformat", observe: ret}
+    expect: {ret: {value: "2026-03-10"}}
+  - id: S2e
+    req: [R2]
+    visibility: public
+    kind: negative
+    note: before recovery the LOST copy cannot be borrowed
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.borrow", args: ["bob", "c1", {$var: d_rec}], observe: b}
+    expect: {b: {exc: "lendlib.errors.InvalidState"}}
+  - id: S2f
+    req: [R2]
+    visibility: private
+    kind: boundary
+    note: "same-day recovery: the event date is the mark_lost date"
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$repo.events", args: ["c1"], bind: ev}
+      - {call: "builtins:max", args: [{$var: ev}], observe: last}
+    expect: {last: {value: ["recover_lost", "c1", "lib", "2026-03-10"]}}
+  - id: S3e
+    req: [R3]
+    visibility: private
+    kind: boundary
+    note: librarian is the lowest permitted role
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["lib", 1, {$var: d_rec}], bind: l}
+      - {call: "builtins:getattr", args: [{$var: l}, "loan_id"], observe: lid}
+    expect: {lid: {value: 1}}
+  - id: S4g
+    req: [R4]
+    visibility: public
+    kind: positive
+    note: a LOST loan with a valid id passes every check
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.mark_lost", args: ["lib", 1, {$var: d_lost}]}
+      - {call: "$svc.recover_lost", args: ["adm", 1, {$var: d_rec}], bind: l}
+      - {call: "builtins:getattr", args: [{$var: l}, "copy_id"], observe: cid}
+    expect: {cid: {value: "c1"}}

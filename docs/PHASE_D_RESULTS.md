@@ -71,16 +71,66 @@ This is the correct outcome, not a failure of the pipeline. The thresholds were 
 
 ## Tests
 
-* New: `tests/phase_d`, 15 tests. They cover intel determinism, the state machine, discovery
+* New: `tests/phase_d`, 19 tests (15 for F3, plus 4 added with F2). They cover intel determinism, the state machine, discovery
   scoring and rejection, approval binding, contract validity, contradiction detection,
   refusal without approval or with the wrong candidate, twin generation and anchor
   uniqueness, repair being add-only, and the private-guard fix.
 * Non-Docker suites: **279 passed**.
 
-## Tasks 2–3 (F2 LOST recovery, F4 deactivation): NOT RUN
+## Task 2: F2 "LOST recovery": done end to end
 
-The pipeline supports them (`run_phase_d.py factory --feature F2`). Each still needs its own
-contract, reference and twin specs, and those were not written in this phase.
+### Approval and contract
+
+* Approval: the human approved F2 in chat ("Yes, do F2"). Approval entry `98cafcaf…`,
+  chained after F3's entry.
+* New operation: `recover_lost(actor_id, loan_id, today)`.
+* 4 requirements:
+  * R1: LOST → RETURNED, with returned_on = today.
+  * R2: the copy becomes available, plus one `recover_lost` audit event.
+  * R3: librarian or admin only, and the actor must be active.
+  * R4: precedence. Actor checks, then loan lookup, then state check.
+* 24 scenarios (12 public). Validation, grounding and extended validation: 0 errors.
+* One contract error was caught by the reference run and fixed before any twin existed: S2b
+  expected 3 events for the copy, but the setup's `add_copy` event makes it 4.
+
+### Design lesson from F3
+
+Each requirement got its own observable: R1 status/returned_on, R2 availability/events, R3
+denial, R4 error kind. The aim was to let twins be attributed to one requirement.
+
+### Base and reference
+
+* Reference: 24/24.
+* Base: fails 23/24. S2e ("a LOST copy can't be borrowed") is pre-existing behaviour.
+
+### Twins (8; 4 discovery, 4 holdout; Harbor-backed verifier)
+
+* **Attributed: 7 of 8.**
+* **Collateral: `tw_R3_members_allowed`.** The R4 precedence scenarios S4e and S4f also use a
+  member-role actor. I did not tune the tests to the twins after seeing this result.
+* **No twin survived**, so the repair loop had nothing to fix.
+
+### Harbor (0.26.0, real Docker)
+
+* Same 8 gates PASS as for F3; reproducibility NOT_RUN.
+* Runtime: about 7 minutes.
+
+### Certificate: **NOT_RUN**
+
+* All 4 requirements are WEAK. None is NOT_CERTIFIED, an improvement on F3's two.
+* The overall status is NOT_RUN because of three gates:
+  * review independence;
+  * holdout adequacy (1 < 5);
+  * reproducibility.
+* Also blocking: policy review WEAK and regression trust WEAK (R-A).
+
+### Fix found while doing F2
+
+`discover.approved()` returned only the latest approval, so approving F2 silently
+de-approved F3. The factory now uses `discover.approvals()`, the set of every candidate
+approved for that discovery record. This is covered by a test.
+
+## Task 3 (F4 deactivation vs loans): NOT RUN
 
 ## What would make F3 CERTIFIED
 

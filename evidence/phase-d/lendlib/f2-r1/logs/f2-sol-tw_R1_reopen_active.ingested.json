@@ -1,0 +1,289 @@
+{
+ "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-sol-tw_R1_reopen_active",
+ "job_id": "85285927-3e59-4ebb-b77b-d4b8f4c6c6c5",
+ "job_name": "f2-sol-tw_R1_reopen_active",
+ "harbor_stats": {
+  "n_completed_trials": 1,
+  "n_errored_trials": 0,
+  "n_running_trials": 0,
+  "n_pending_trials": 0,
+  "n_cancelled_trials": 0,
+  "n_retries": 0,
+  "evals": {
+   "oracle__adhoc": {
+    "n_trials": 1,
+    "n_errors": 0,
+    "metrics": [
+     {
+      "export_ok": 1.0,
+      "harness_refs": 0.0,
+      "patch_ok": 1.0,
+      "reg_pass": 11.0,
+      "reg_total": 11.0,
+      "req_R1": 0.0,
+      "req_R2": 1.0,
+      "req_R3": 1.0,
+      "req_R4": 1.0,
+      "reward": 0.0,
+      "scen_pass": 21.0,
+      "scen_total": 24.0,
+      "tamper": 0.0
+     }
+    ],
+    "pass_at_k": {},
+    "reward_stats": {
+     "export_ok": {
+      "1": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "harness_refs": {
+      "0": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "patch_ok": {
+      "1": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "reg_pass": {
+      "11": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "reg_total": {
+      "11": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "req_R1": {
+      "0": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "req_R2": {
+      "1": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "req_R3": {
+      "1": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "req_R4": {
+      "1": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "reward": {
+      "0": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "scen_pass": {
+      "21": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "scen_total": {
+      "24": [
+       "lendlib-F2__UDE72qi"
+      ]
+     },
+     "tamper": {
+      "0": [
+       "lendlib-F2__UDE72qi"
+      ]
+     }
+    },
+    "exception_stats": {}
+   }
+  },
+  "n_input_tokens": null,
+  "n_cache_tokens": null,
+  "n_output_tokens": null,
+  "cost_usd": null
+ },
+ "trials": [
+  {
+   "job_id": "85285927-3e59-4ebb-b77b-d4b8f4c6c6c5",
+   "job_dir": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-sol-tw_R1_reopen_active",
+   "trial_id": "ff787e03-2ea0-471a-9057-ddcf1ed63098",
+   "trial_name": "lendlib-F2__UDE72qi",
+   "task_name": "crucible/lendlib-f2-fixture",
+   "task_checksum": "5f4b3996bd24fef7d0524fc6e58b4532da23e3d80779b345648ecafe49485cec",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "verifier_mode": "separate",
+   "exception_type": null,
+   "error_category": "none",
+   "rewards": {
+    "export_ok": 1,
+    "harness_refs": 0,
+    "patch_ok": 1,
+    "reg_pass": 11,
+    "reg_total": 11,
+    "req_R1": 0,
+    "req_R2": 1,
+    "req_R3": 1,
+    "req_R4": 1,
+    "reward": 0,
+    "scen_pass": 21,
+    "scen_total": 24,
+    "tamper": 0
+   },
+   "reward": 0,
+   "harbor_reward_valid": true,
+   "reward_valid": true,
+   "invalid_reasons": [],
+   "outcome": "fail",
+   "agent_ran": true,
+   "timings": {
+    "environment_setup": {
+     "started_at": "2026-11-18T17:57:17.717934Z",
+     "finished_at": "2026-11-18T17:57:21.065601Z"
+    },
+    "agent_setup": {
+     "started_at": "2026-11-18T17:57:21.065674Z",
+     "finished_at": "2026-11-18T17:57:21.065735Z"
+    },
+    "agent_execution": {
+     "started_at": "2026-11-18T17:57:21.065814Z",
+     "finished_at": "2026-11-18T17:57:31.640143Z"
+    },
+    "verifier": {
+     "started_at": "2026-11-18T17:57:35.368783Z",
+     "finished_at": "2026-11-18T17:57:53.255620Z"
+    }
+   },
+   "runtime_sec": 35.707,
+   "artifacts": [
+    {
+     "path": "artifacts/crucible_out/agent.patch",
+     "bytes": 1603,
+     "sha256": "4a8be3153cd3d641cb15a4bff9276ea4f57299dca8cb957cb5cec19f19938933"
+    },
+    {
+     "path": "artifacts/crucible_out/agent.patch.sha256",
+     "bytes": 65,
+     "sha256": "9630342258c12b28f9a0f4c31d44d5e919948d6d66967e6cb35e6a2f39fab9d5"
+    },
+    {
+     "path": "artifacts/crucible_out/export.ok",
+     "bytes": 3,
+     "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    {
+     "path": "artifacts/crucible_out/ignored_untracked.txt",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/manifest.json",
+     "bytes": 344,
+     "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+    }
+   ],
+   "artifact_manifest": [
+    {
+     "source": "/logs/artifacts",
+     "destination": "artifacts/logs/artifacts",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    },
+    {
+     "source": "/crucible_out",
+     "destination": "artifacts/crucible_out",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    }
+   ],
+   "verifier_files": {
+    "crucible_result.json": {
+     "bytes": 7037,
+     "sha256": "4a17ffde97dececb7e0a9ad756897f873b6cc721d84f929649fa622996ff66b6"
+    },
+    "reward.json": {
+     "bytes": 211,
+     "sha256": "9f639438da0c08b154e487774848ed80bd5174e8e4f11ee60098b39db2060855"
+    },
+    "test-stdout.txt": {
+     "bytes": 197,
+     "sha256": "05b7f30de4ed3da00178fa98352cdda2bdd5d5803f1ceb4e3712e2ec6bd9ec60"
+    }
+   },
+   "logs": {
+    "trial_log": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-sol-tw_R1_reopen_active/lendlib-F2__UDE72qi/trial.log",
+    "verifier_stdout": "<REPO>/build/phase-d/lendlib/f2-r1/jobs/f2-sol-tw_R1_reopen_active/lendlib-F2__UDE72qi/verifier/test-stdout.txt"
+   },
+   "regraded_from": null
+  }
+ ],
+ "invocation": {
+  "argv": [
+   "harbor",
+   "run",
+   "-p",
+   "<REPO>/build/phase-d/lendlib/f2-r1/tasks/lendlib-F2",
+   "-a",
+   "oracle",
+   "-o",
+   "<REPO>/build/phase-d/lendlib/f2-r1/jobs",
+   "--job-name",
+   "f2-sol-tw_R1_reopen_active",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--ae",
+   "SOLUTION_PATCH=tw_R1_reopen_active",
+   "--no-force-build",
+   "--delete"
+  ],
+  "cwd": "<REPO>/build/phase-d/lendlib/f2-r1/logs",
+  "returncode": 0,
+  "seconds": 37.66,
+  "stdout_path": "<REPO>/build/phase-d/lendlib/f2-r1/logs/f2-sol-tw_R1_reopen_active.stdout.txt",
+  "stderr_path": "<REPO>/build/phase-d/lendlib/f2-r1/logs/f2-sol-tw_R1_reopen_active.stderr.txt",
+  "started_at": "2026-11-18T17:57:15+00:00",
+  "scrubbed_env_keys": [
+   "ANTHROPIC_API_KEY",
+   "ANTHROPIC_BASE_URL",
+   "ANTHROPIC_MODEL",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_OAUTH_SCOPES",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL"
+  ]
+ },
+ "missing_result": false
+}

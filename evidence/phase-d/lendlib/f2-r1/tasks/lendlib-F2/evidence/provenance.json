@@ -1,0 +1,28 @@
+{
+ "crucible_commit": "b8c67bf208c68c5258b37b17fc8b520aa0822cf1",
+ "environment": {
+  "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "requirements_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test_deps": [
+   "pytest==8.3.3"
+  ]
+ },
+ "harbor_version": "0.26.0",
+ "package": {
+  "environment_tree_sha256": "0c8b0b52d1634dc7f66674f1461b13144ef77aff3b7afb007f43630ebec5f3ff",
+  "reference_patch_sha256": "4cd68db2c7bff6b34850fb89506a4669089cca6f49868dae844d02d40d930039",
+  "verifier_tree_sha256": "f0d9fe6851e25d51c8874773b3be52ff413f80dafeb9ec1f5eb0f89d72125b7f"
+ },
+ "repository": {
+  "commit": "b8c67bf208c68c5258b37b17fc8b520aa0822cf1",
+  "dirty": false,
+  "excluded": [],
+  "lockfiles": {
+   "pyproject.toml": "250c6cc4a34284d2e53cfca185ea0e26f29210fc0216414573c9e3d3bc641856"
+  },
+  "n_files": 9,
+  "repo_name": "crucible",
+  "subpath": "fixtures/lendlib/repo",
+  "tree_sha256": "9cbf5daf119788f7e47e9a6821875b3aeed5c15d4cf9577450f585ee253fafd9"
+ }
+}

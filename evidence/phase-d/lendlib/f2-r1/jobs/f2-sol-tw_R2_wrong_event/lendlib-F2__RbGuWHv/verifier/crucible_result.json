@@ -1,0 +1,347 @@
+{
+ "feature": {
+  "run": {
+   "log_bytes": 0,
+   "log_tail": "",
+   "rc": 0,
+   "seconds": 0.073,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "scenarios": {
+   "S1a": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1b": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1c": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1d": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1e": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1f": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S2a": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2b": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2c": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "last: value mismatch"
+   },
+   "S2d": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2e": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2f": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "last: value mismatch"
+   },
+   "S3a": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3b": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3c": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3d": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3e": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S4a": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   },
+   "S4b": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   },
+   "S4c": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   },
+   "S4d": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   },
+   "S4e": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   },
+   "S4f": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   },
+   "S4g": {
+    "pass": true,
+    "req": [
+     "R4"
+    ],
+    "why": "ok"
+   }
+  },
+  "tamper": []
+ },
+ "harness_refs": [],
+ "judge": "crucible-judge/1",
+ "patch": {
+  "applied": true,
+  "bytes": 1599,
+  "export_ok": true,
+  "final_modes": {},
+  "present": true,
+  "summary": "1\t0\tsrc/lendlib/policy.py\n12\t0\tsrc/lendlib/service.py\n"
+ },
+ "regression": {
+  "isolated": {
+   "tests/test_service.py::test_borrow_sets_due_date_and_unavailable": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.128,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_cannot_borrow_unavailable_copy": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.124,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_events_logged": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.126,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_inactive_member_cannot_borrow": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.126,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_max_active_loans": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.126,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_member_cannot_mark_lost": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.125,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_other_member_cannot_return": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.121,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_overdue_loans": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.126,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_renew_extends_and_is_bounded": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.121,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_return_frees_copy": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.127,
+    "timed_out": false
+   },
+   "tests/test_service.py::test_unknown_copy": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.128,
+    "timed_out": false
+   }
+  },
+  "missing": [],
+  "mode": "combined+isolated",
+  "run": {
+   "log_bytes": 614,
+   "log_tail": "............F                                                            [100%]\n=================================== FAILURES ===================================\n__________________________ test_tw_fail_649c2d5eba11 ___________________________\n\n    def test_tw_fail_649c2d5eba11():\n>       assert False\nE       assert False\n\n/run/tw/test_tw_025ea93b5cef.py:6: AssertionError\n------------------ generated xml file: /run/cand_r/junit.xml -------------------\n=========================== short test summary info ============================\nFAILED ::test_tw_fail_649c2d5eba11 - assert False\n1 failed, 12 passed in 0.02s\n",
+   "rc": 1,
+   "seconds": 0.124,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "tamper": [],
+  "tests": {
+   "tests/test_service.py::test_borrow_sets_due_date_and_unavailable": true,
+   "tests/test_service.py::test_cannot_borrow_unavailable_copy": true,
+   "tests/test_service.py::test_events_logged": true,
+   "tests/test_service.py::test_inactive_member_cannot_borrow": true,
+   "tests/test_service.py::test_max_active_loans": true,
+   "tests/test_service.py::test_member_cannot_mark_lost": true,
+   "tests/test_service.py::test_other_member_cannot_return": true,
+   "tests/test_service.py::test_overdue_loans": true,
+   "tests/test_service.py::test_renew_extends_and_is_bounded": true,
+   "tests/test_service.py::test_return_frees_copy": true,
+   "tests/test_service.py::test_unknown_copy": true
+  },
+  "tripwires": {
+   "must_fail": [
+    false
+   ],
+   "must_pass": [
+    true
+   ]
+  },
+  "trust": "per-test isolated processes, exit-status authority cross-checked with JUnit and a tripwired combined run; targeted in-process forgery of every channel remains (R-A)",
+  "trust_level": "isolated_targetable",
+  "unexpected_testcases": 0
+ },
+ "residuals": [
+  "R-A: a targeted forgery that controls exit status and JUnit inside the test process still passes the regression layer (trust_level isolated_targetable)",
+  "R-B: verifier sidecar allows DNS/ICMP"
+ ],
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 11,
+  "reg_total": 11,
+  "req_R1": 1,
+  "req_R2": 0,
+  "req_R3": 1,
+  "req_R4": 1,
+  "reward": 0,
+  "scen_pass": 22,
+  "scen_total": 24,
+  "tamper": 0
+ },
+ "sanitize": [],
+ "started": 1795024772.592044,
+ "tamper": [],
+ "verifier_network": {
+  "dns": "blocked (gaierror)",
+  "http_ip": "blocked (RemoteDisconnected)",
+  "https_example": "blocked (URLError)"
+ }
+}
