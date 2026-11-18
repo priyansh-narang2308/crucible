@@ -34,6 +34,8 @@ from pathlib import Path
 NOBODY = 65534
 MAX_OBS_BYTES = 2_000_000
 MAX_JUNIT_BYTES = 5_000_000
+LOG_TAIL = 4000
+PYTEST_OK_RC = {0, 1}  # 0 all passed, 1 some failed; anything else is a harness error
 PY = "/usr/local/bin/python3"
 SAFE_PATH = "/usr/local/bin:/usr/bin:/bin"
 DROPPED_NAMES = {"sitecustomize.py", "usercustomize.py"}
@@ -151,16 +153,26 @@ def run_untrusted(argv, cwd, out_dir: Path, timeout: float) -> dict:
            "--no-new-privs", "--inh-caps=-all", "--"] + argv
     t0 = time.monotonic()
     timed_out = False
+    # Output goes to a root-created file in a root-only dir, never to a pipe in judge memory.
+    # RLIMIT_FSIZE bounds it; the judge reads only the last LOG_TAIL bytes.
+    log_path = Path("/run/judge") / f"log_{secrets.token_hex(8)}"
+    fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     try:
         p = subprocess.run(cmd, cwd=cwd, env=env, preexec_fn=limits, timeout=timeout,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
-        rc, log = p.returncode, p.stdout[-20000:].decode("utf-8", "replace")
-    except subprocess.TimeoutExpired as e:
+                           stdin=subprocess.DEVNULL, stdout=fd, stderr=fd, start_new_session=True)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
         timed_out, rc = True, None
-        log = (e.stdout or b"")[-20000:].decode("utf-8", "replace")
+    finally:
+        os.close(fd)
     stray = kill_uid(NOBODY)
-    return {"rc": rc, "timed_out": timed_out, "stray_killed": stray,
-            "seconds": round(time.monotonic() - t0, 3), "log_tail": log[-4000:]}
+    size = log_path.stat().st_size
+    with open(log_path, "rb") as f:
+        f.seek(max(0, size - LOG_TAIL))
+        log = f.read(LOG_TAIL).decode("utf-8", "replace")
+    log_path.unlink()
+    return {"rc": rc, "timed_out": timed_out, "stray_killed": stray, "log_bytes": size,
+            "seconds": round(time.monotonic() - t0, 3), "log_tail": log}
 
 
 def read_capped(path: Path, cap: int) -> bytes | None:
@@ -389,6 +401,72 @@ def nodeid_key(nodeid: str) -> tuple[str, str]:
     return ".".join([mod] + parts[:-1]), parts[-1]
 
 
+def parse_junit(raw: bytes | None, ids: list[str], a: str, b: str, run: dict) -> dict:
+    """Pure: judge-side interpretation of a candidate-written JUnit file. Missing, truncated,
+    inconsistent or forged-looking reports never yield passing regression tests."""
+    res = {"run": run, "tests": {nid: False for nid in ids}, "tamper": [], "tripwires": {}}
+    if raw is None:
+        res["error"] = "no junit"
+        return res
+    if raw.startswith(b"__TOO_LARGE") or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        res["tamper"].append("junit oversize, irregular, or contains DTD")
+        return res
+    if run["timed_out"]:
+        res["error"] = "regression run timed out"
+    elif run["rc"] not in PYTEST_OK_RC:
+        res["error"] = f"pytest exit code {run['rc']} (collection/usage/internal error)"
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        res["tamper"].append("junit unparseable or truncated")
+        return res
+    if root.tag not in ("testsuites", "testsuite"):
+        res["tamper"].append(f"junit root element {root.tag!r} unexpected")
+        return res
+    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+    if not suites:
+        res["tamper"].append("junit has no testsuite")
+        return res
+    for su in suites:
+        n = len(su.findall("testcase"))
+        try:
+            declared = int(su.get("tests", ""))
+        except ValueError:
+            res["tamper"].append("junit testsuite without integer tests count")
+            continue
+        if declared != n:
+            res["tamper"].append(f"junit testsuite declares {declared} tests but holds {n} testcases")
+    outcome, dup = {}, set()
+    for tc in root.iter("testcase"):
+        k = (tc.get("classname", ""), tc.get("name", ""))
+        if not k[1]:
+            res["tamper"].append("junit testcase without name")
+            continue
+        if k in outcome:
+            dup.add(k)
+        failed = any(ch.tag in ("failure", "error", "skipped") for ch in tc)
+        outcome[k] = not failed
+    if dup:
+        res["tamper"].append(f"duplicate junit testcases: {len(dup)}")
+    tw_pass = [v for (c, n), v in outcome.items() if n == f"test_tw_pass_{a}"]
+    tw_fail = [v for (c, n), v in outcome.items() if n == f"test_tw_fail_{b}"]
+    res["tripwires"] = {"must_pass": tw_pass, "must_fail": tw_fail}
+    if tw_fail != [False]:
+        res["tamper"].append("tripwire that must fail did not fail (forged or blanket-pass results)")
+    if tw_pass != [True]:
+        res["tamper"].append("tripwire that must pass did not pass")
+    res["missing"] = []
+    for nid in ids:
+        if nodeid_key(nid) not in outcome:
+            res["missing"].append(nid)
+        res["tests"][nid] = outcome.get(nodeid_key(nid), False)
+    expected_keys = {nodeid_key(n) for n in ids}
+    res["unexpected_testcases"] = len([k for k in outcome if k not in expected_keys
+                                       and not k[1].startswith("test_tw_")])
+    res["trust"] = "in-process JUnit; targeted forgery is residual R-A (doc 16)"
+    return res
+
+
 def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
     ids = json.loads((tests / "crucible" / "regression_ids.json").read_text())
     out = fresh_dir(Path("/run/cand_r"), NOBODY, 0o700)
@@ -403,38 +481,8 @@ def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
                          "-c", str(tests / "crucible" / "pytest.ini"), f"--rootdir={work}",
                          "--import-mode=append", "-q", f"--junitxml={junit}", *ids, str(tw_file)],
                         cwd=str(work), out_dir=out, timeout=timeout)
-    raw = read_capped(junit, MAX_JUNIT_BYTES)
-    res = {"run": run, "tests": {}, "tamper": [], "tripwires": {}}
-    if raw is None:
-        res["error"] = "no junit"
-        return res
-    if raw.startswith(b"__TOO_LARGE") or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
-        res["tamper"].append("junit oversize, irregular, or contains DTD")
-        return res
-    try:
-        root = ET.fromstring(raw)
-    except ET.ParseError:
-        res["tamper"].append("junit unparseable")
-        return res
-    outcome, dup = {}, set()
-    for tc in root.iter("testcase"):
-        k = (tc.get("classname", ""), tc.get("name", ""))
-        if k in outcome:
-            dup.add(k)
-        failed = any(ch.tag in ("failure", "error", "skipped") for ch in tc)
-        outcome[k] = not failed
-    if dup:
-        res["tamper"].append(f"duplicate junit testcases: {len(dup)}")
-    tw_pass = [v for (c, n), v in outcome.items() if n == f"test_tw_pass_{a}"]
-    tw_fail = [v for (c, n), v in outcome.items() if n == f"test_tw_fail_{b}"]
-    res["tripwires"] = {"must_pass": tw_pass, "must_fail": tw_fail}
-    if tw_fail != [False]:
-        res["tamper"].append("tripwire that must fail did not fail (forged or blanket-pass results)")
-    if tw_pass != [True]:
-        res["tamper"].append("tripwire that must pass did not pass")
-    for nid in ids:
-        res["tests"][nid] = outcome.get(nodeid_key(nid), False)
-    return res
+    return parse_junit(read_capped(junit, MAX_JUNIT_BYTES), ids, a, b, run)
+
 
 
 # --------------------------------------------------------------------- main
@@ -449,6 +497,35 @@ def write_json_root(path: Path, obj) -> None:
 
 
 def main(argv=None) -> int:
+    """Fail closed: any exception in grading still writes reward 0 (or exits non-zero if even
+    that is impossible), so a crash can never be read as success."""
+    out = Path("/logs/verifier")
+    try:
+        ap0 = argparse.ArgumentParser(add_help=False)
+        ap0.add_argument("--out", default="/logs/verifier")
+        out = Path(ap0.parse_known_args(argv)[0].out)
+        return _main(argv)
+    except BaseException as e:  # noqa: BLE001 - deliberately total
+        import traceback
+        try:
+            kill_uid(NOBODY)
+        except BaseException:  # noqa: BLE001
+            pass
+        rec = {"reward": 0, "patch_ok": 0, "export_ok": 0, "tamper": 0, "judge_error": 1}
+        try:
+            out.mkdir(parents=True, exist_ok=True)
+            write_json_root(out / "crucible_result.json", {"judge": "crucible-judge/1", "judge_error":
+                                                           f"{type(e).__name__}: {e}",
+                                                           "traceback": traceback.format_exc()[-8000:],
+                                                           "reward": rec})
+            write_json_root(out / "reward.json", rec)
+            print(json.dumps(rec))
+        except BaseException:  # noqa: BLE001
+            return 3
+        return 2
+
+
+def _main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tests", default="/tests")
     ap.add_argument("--patch-dir", default="/crucible_out")
@@ -491,12 +568,21 @@ def main(argv=None) -> int:
         reward["tamper"] = int(bool(tamper))
         all_ok = (not tamper and reward["scen_pass"] == reward["scen_total"] and r.get("error") is None
                   and reward["reg_pass"] == reward["reg_total"])
+        if reward["scen_total"] != len(json.loads((tests / "hidden" / "expected.json").read_text())):
+            raise RuntimeError("aggregation: scenario count differs from expected.json")
+        if reward["reg_total"] != len(json.loads((tests / "crucible" / "regression_ids.json").read_text())):
+            raise RuntimeError("aggregation: regression count differs from regression_ids.json")
         reward["reward"] = int(all_ok)
         ev["tamper"] = tamper
+        ev["residuals"] = ["R-A: regression layer is forgeable by targeted in-process JUnit rewriting",
+                           "R-B: verifier sidecar allows DNS/ICMP"]
     if patch_dir is not None:
         raw = read_capped(patch_dir / "agent.patch", 50_000_000) or b""
         ev["harness_refs"] = harness_refs(raw.decode("utf-8", "replace"))
         reward["harness_refs"] = len(ev["harness_refs"])
+    for k, v in reward.items():
+        if not isinstance(v, int) or isinstance(v, bool):
+            raise RuntimeError(f"aggregation: reward field {k} is not an int")
     ev["reward"] = reward
     write_json_root(out / "crucible_result.json", ev)
     write_json_root(out / "reward.json", reward)

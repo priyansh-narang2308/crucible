@@ -89,3 +89,38 @@ def test_permitted_survivor_does_not_count_as_wrong_twin():
 def test_status_rejected_when_reference_fails():
     ref = _d({"S2a": False, "S2b": True, "S2c": True, "S2d": True})
     assert requirement_status("R2", CONTRACT, ref, BASE, [_twin(1, "attributed"), _twin(2, "attributed")], {}, True).status == "REJECTED"
+
+
+# ---------------------------------------------------------------- P0 witness minimum and task status
+def test_collateral_and_misattributed_never_satisfy_minimum():
+    tw = [_twin(1, "attributed"), _twin(2, "collateral"), _twin(3, "collateral")]
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True)
+    assert s.status == "WEAK" and s.counts["witnesses"] == 1
+    assert any("have 1" in r for r in s.reasons)
+
+
+def test_unreviewed_attributed_is_not_a_witness():
+    tw = [_twin(1, "attributed"), _twin(2, "attributed", reviewed=False)]
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True)
+    assert s.status == "WEAK" and s.counts["witnesses"] == 1
+
+
+def test_misattributed_twin_rejects_requirement():
+    tw = [_twin(1, "attributed"), _twin(2, "attributed"), _twin(3, "misattributed")]
+    assert requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True).status == "REJECTED"
+
+
+def test_judge_error_is_invalid():
+    assert classify("m", "R1", {**OK, "judge_error": 1}, detail()).classification == "invalid"
+
+
+def test_task_status_rules():
+    from crucible.attribution import task_status
+    c = {"requirements": [{"id": "R1"}, {"id": "R2"}, {"id": "R3", "mandatory": False}]}
+    ok = dict(reference_reward=1, base_reward=0)
+    assert task_status({"R1": "CERTIFIED", "R2": "CERTIFIED", "R3": "WEAK"}, c, **ok)[0] == "CERTIFIED"
+    assert task_status({"R1": "CERTIFIED", "R2": "WEAK"}, c, **ok)[0] == "WEAK"
+    assert task_status({"R1": "REJECTED", "R2": "WEAK"}, c, **ok)[0] == "NOT_CERTIFIED"
+    assert task_status({"R1": "CERTIFIED"}, c, **ok)[0] == "NOT_CERTIFIED"           # R2 missing
+    assert task_status({"R1": "CERTIFIED", "R2": "CERTIFIED"}, c, reference_reward=0, base_reward=0)[0] == "NOT_CERTIFIED"
+    assert task_status({"R1": "CERTIFIED", "R2": "CERTIFIED"}, c, task_blockers=["leak"], **ok)[0] == "NOT_CERTIFIED"

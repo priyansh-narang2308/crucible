@@ -22,7 +22,8 @@ class PatchError(RuntimeError):
 
 
 _G = ["git", "-c", "user.email=c@c", "-c", "user.name=c", "-c", "core.hooksPath=/dev/null",
-      "-c", "core.fileMode=true", "-c", "core.autocrlf=false", "-c", "core.symlinks=true"]
+      "-c", "core.fileMode=true", "-c", "core.autocrlf=false", "-c", "core.symlinks=true",
+      "-c", "core.quotePath=false", "-c", "diff.noprefix=false", "-c", "core.attributesFile=/dev/null"]
 _IGNORE = shutil.ignore_patterns(".git", *R.CACHE_DIRS, "*.pyc", "*.pyo")
 
 
@@ -92,6 +93,10 @@ def make_patch(base: Path, overlay: Path | None = None, extra_ops=None, deletion
         if extra_ops:
             extra_ops(target)
         patch = diff_trees(base, target)
+        from crucible.verifier.judge import check_patch_paths
+        bad = check_patch_paths(patch)
+        if bad:
+            raise PatchError(f"patch would be rejected by the verifier's path checks: {bad[:5]}")
         if verify:
             check = Path(td) / "check"
             check.mkdir()

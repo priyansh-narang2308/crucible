@@ -34,6 +34,8 @@ class TwinResult:
 
 def classify(twin_id: str, target: str, reward: dict, detail: dict, reviewed: bool = False) -> TwinResult:
     """`reward`/`detail` are the judge's reward.json / crucible_result.json for this twin."""
+    if reward.get("judge_error"):
+        return TwinResult(twin_id, target, "invalid", [], [], [], [], "judge_error", reviewed)
     if not reward.get("patch_ok") or not reward.get("export_ok", 1):
         why = "patch_rejected_or_not_applied"
         return TwinResult(twin_id, target, "invalid", [], [], [], [], why, reviewed)
