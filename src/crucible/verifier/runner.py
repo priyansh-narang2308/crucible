@@ -9,6 +9,7 @@ Usage: python -I runner.py SCENARIOS_JSON WORK_DIR OUT_JSONL
 """
 import importlib
 import json
+import os
 import sys
 from decimal import Decimal
 
@@ -87,7 +88,9 @@ def run_scenario(sc):
 
 def main():
     scen_path, work, out_path = sys.argv[1:4]
-    sys.path.append(work)  # APPEND: candidate files cannot shadow stdlib or site-packages
+    roots = sys.argv[4].split(",") if len(sys.argv) > 4 else ["."]
+    for root in roots:  # APPEND: candidate files cannot shadow stdlib or site-packages
+        sys.path.append(os.path.normpath(os.path.join(work, root)))
     with open(scen_path) as f:
         scenarios = json.load(f)["scenarios"]
     with open(out_path, "a") as out:

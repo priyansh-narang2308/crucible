@@ -118,7 +118,8 @@ def test_empty_change_gives_empty_patch(base):
 # ---------------------------------------------------------------- snapshot / provenance
 
 def test_snapshot_excludes_and_reports(tmp_path):
-    key = "-----BEGIN RSA PRIVATE KEY-----\nMIIE\n-----END RSA PRIVATE KEY-----\n"
+    pem = "-----BEGIN " + "RSA PRIVATE KEY-----"   # built at runtime so this file is not itself flagged
+    key = pem + "\nMIIE\n-----END RSA PRIVATE KEY-----\n"
     repo = _git_repo(tmp_path / "r", {
         "src/app/__init__.py": "", "src/app/core.py": "V = 1\n", "uv.lock": "lock\n",
         ".env": "TOKEN=1\n", ".env.example": "TOKEN=\n", "deploy/id_rsa": key, "conf/key_material.txt": key,

@@ -15,6 +15,8 @@ from crucible import repo as R
 
 PY_IMAGE = "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"  # index digest, resolved 2026-11-18
 TEST_DEPS = "pytest==8.3.3"
+# identical system layer for the agent image, the verifier image and the profiler baseline image
+SYSTEM_SETUP = "RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*\n"
 
 
 class PatchError(RuntimeError):
@@ -150,11 +152,13 @@ def build_task(out: Path, *, name: str, repo: Path, reference_overlay: Path, con
                agent_user: str | None = "agent", agent_allowed_hosts: list[str] | None = None,
                layer_timeout: int = 120, reference_deletions: tuple[str, ...] = (),
                allow_dirty: bool = False, allow_excluded: tuple[str, ...] = (),
-               env_setup: str = "", test_deps: tuple[str, ...] = (TEST_DEPS,)) -> Path:
+               requirements: str = "", import_roots: tuple[str, ...] = (".",),
+               test_deps: tuple[str, ...] = (TEST_DEPS,)) -> Path:
     """`repo` must be inside a Git work tree; the package is built from its committed state.
-    `env_setup` is extra Dockerfile text (dependency installation only, never the project
-    itself) produced by the profiler; it goes into BOTH images so reference and verifier
-    run in the same environment."""
+    `requirements` (from crucible.profile.resolve_requirements) lists the project's
+    dependencies, never the project itself; they are installed identically into BOTH images
+    so reference and verifier run in the same environment. `import_roots` (e.g. "src") are
+    appended to sys.path by the verifier's runner and pytest launcher."""
     out = prepare_output_dir(out, protect=(repo,))
     (out / "environment").mkdir(parents=True)
     (out / "solution").mkdir()
@@ -164,6 +168,11 @@ def build_task(out: Path, *, name: str, repo: Path, reference_overlay: Path, con
     snap = R.snapshot(repo, out / "environment" / "repo", allow_dirty=allow_dirty, allow_excluded=allow_excluded)
     base = out / "environment" / "repo"
     deps = " ".join(test_deps)
+    from crucible.profile import env_setup_snippet
+    env_setup = env_setup_snippet() if requirements.strip() else ""
+    for ctx in ("environment", "tests"):
+        if env_setup:
+            (out / ctx / "requirements.crucible.txt").write_text(requirements)
 
     rep = C.validate(contract)
     if not rep.ok:
@@ -178,8 +187,7 @@ def build_task(out: Path, *, name: str, repo: Path, reference_overlay: Path, con
     if agent_user:
         user_lines = f"RUN useradd -m -u 1000 {agent_user} && chown -R {agent_user}:{agent_user} /app\n"
     (out / "environment" / "Dockerfile").write_text(f"""FROM {base_image}
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir {deps}
+{SYSTEM_SETUP}RUN pip install --no-cache-dir {deps}
 {env_setup}COPY repo /opt/crucible/base
 COPY repo /app
 COPY export_patch.sh /opt/crucible/export_patch.sh
@@ -229,11 +237,11 @@ if [ -s "$P" ]; then git apply --binary --whitespace=nowarn "$P"; fi
     (out / "tests" / "hidden" / "scenarios.json").write_text(json.dumps(scen, indent=1))
     (out / "tests" / "hidden" / "expected.json").write_text(json.dumps(expected, indent=1))
     (out / "tests" / "crucible" / "regression_ids.json").write_text(json.dumps(regression_ids, indent=1))
+    (out / "tests" / "crucible" / "import_roots.json").write_text(json.dumps(list(import_roots)))
     (out / "tests" / "crucible" / "protected_paths.json").write_text(
         json.dumps(contract["regression"]["protected_paths"], indent=1))
     (out / "tests" / "Dockerfile").write_text(f"""FROM {base_image}
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir {deps}
+{SYSTEM_SETUP}RUN pip install --no-cache-dir {deps}
 {env_setup}COPY . /tests/
 RUN chown -R root:root /tests && chmod -R a+rX,go-w /tests \\
  && chmod 0600 /tests/hidden/expected.json && chmod 0755 /tests/test.sh \\
@@ -246,7 +254,7 @@ ENV CRUCIBLE_LAYER_TIMEOUT={layer_timeout}
     (out / "evidence" / "contract.yaml").write_text(yaml.safe_dump(contract, sort_keys=False))
 
     prov = R.provenance(snap, base_image=base_image, test_deps=list(test_deps),
-                        requirements_sha256=hashlib.sha256(env_setup.encode()).hexdigest())
+                        requirements_sha256=hashlib.sha256(requirements.encode()).hexdigest())
     prov["package"] = {"verifier_tree_sha256": R.dir_digest(out / "tests"),
                        "environment_tree_sha256": R.dir_digest(out / "environment"),
                        "reference_patch_sha256": hashlib.sha256(

@@ -17,4 +17,5 @@ testpaths = ["tests"]
 markers = [
   "docker: needs a running Docker daemon (builds the fixture verifier image)",
   "harbor: runs Harbor 0.26.0 trials (slow, no API cost)",
+  "realrepo: profiles and baselines a real repository (this repo itself; not the organiser repo)",
 ]

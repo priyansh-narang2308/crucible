@@ -362,10 +362,21 @@ def scenario_passes(expected: dict, obs: dict) -> tuple[bool, str]:
 
 
 # ------------------------------------------------------------------- layers
+def import_roots(tests: Path) -> list[str]:
+    """Import roots (e.g. 'src') relative to the work tree, fixed at packaging time."""
+    p = tests / "crucible" / "import_roots.json"
+    roots = json.loads(p.read_text()) if p.exists() else ["."]
+    for r in roots:
+        if not isinstance(r, str) or r.startswith("/") or ".." in Path(r).parts or "," in r:
+            raise RuntimeError(f"unsafe import root {r!r}")
+    return roots or ["."]
+
+
 def feature_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
     out = fresh_dir(Path("/run/cand_f"), NOBODY, 0o700)
     run = run_untrusted([PY, "-I", str(tests / "crucible" / "runner.py"),
-                         str(tests / "hidden" / "scenarios.json"), str(work), str(out / "obs.jsonl")],
+                         str(tests / "hidden" / "scenarios.json"), str(work), str(out / "obs.jsonl"),
+                         ",".join(import_roots(tests))],
                         cwd=str(work), out_dir=out, timeout=timeout)
     expected = json.loads((tests / "hidden" / "expected.json").read_text())
     scen_meta = {s["id"]: s for s in json.loads((tests / "hidden" / "scenarios.json").read_text())["scenarios"]}
@@ -478,7 +489,7 @@ def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
     os.chmod(tw_file, 0o644)
     junit = out / "junit.xml"
     run = run_untrusted([PY, "-I", str(tests / "crucible" / "launch_pytest.py"), str(work),
-                         "-c", str(tests / "crucible" / "pytest.ini"), f"--rootdir={work}",
+                         "--crucible-roots=" + ",".join(import_roots(tests)), "-c", str(tests / "crucible" / "pytest.ini"), f"--rootdir={work}",
                          "--import-mode=append", "-q", f"--junitxml={junit}", *ids, str(tw_file)],
                         cwd=str(work), out_dir=out, timeout=timeout)
     return parse_junit(read_capped(junit, MAX_JUNIT_BYTES), ids, a, b, run)
