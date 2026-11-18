@@ -1,7 +1,7 @@
 """END-TO-END through the CLI on the FIXTURE: profile (+3x Docker baseline) -> package (regression
 ids from the baseline) -> review log -> certify (real verifier image) -> report. The review is
 re-recorded from fixtures/minishop/review.yaml and stays NON-INDEPENDENT, so the expected
-outcome is WEAK, never CERTIFIED."""
+outcome is never CERTIFIED (NOT_RUN without Harbor evidence)."""
 import json
 
 import pytest
@@ -74,11 +74,12 @@ def test_profile_baseline_feeds_regression_ids(e2e):
     assert ids == b["stable_pass"] and len(ids) == 4
 
 
-def test_certify_through_cli_is_weak_not_certified(e2e):
+def test_certify_through_cli_is_not_certified(e2e):
     c = e2e["cert"]
     assert e2e["rc"] == 1                                    # non-zero unless CERTIFIED
     assert c["reference"]["reward"] == 1 and c["base"]["reward"] == 0
-    assert c["task_status"]["status"] == "WEAK"
+    assert c["task_status"]["status"] == "NOT_RUN"          # no --harbor-evidence: Harbor gates missing
+    assert c["harbor"] is None
     assert c["review"]["ok"] and c["review"]["independent"] is False
     assert c["provenance"]["repository"]["commit"] and c["verifier_identity"]["judge_kind"] == "fixture"
 

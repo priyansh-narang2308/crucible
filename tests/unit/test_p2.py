@@ -176,7 +176,7 @@ def _latest_cert():
 def test_report_from_fixture_certificate(tmp_path):
     from crucible import report as RP
     rep = RP.build([_latest_cert()], {"calls": 0, "live_usd": 0})
-    assert rep["tasks"][0]["task_status"] == "WEAK" and rep["caveat"]
+    assert rep["tasks"][0]["task_status"] in ("WEAK", "NOT_RUN") and rep["caveat"]   # never CERTIFIED
     j, m = RP.write(rep, tmp_path)
     assert "R-A" in m.read_text() and json.loads(j.read_text())["n_tasks"] == 1
 

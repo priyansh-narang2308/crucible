@@ -70,7 +70,10 @@ def test_expected_statuses_on_fixture(cert):
     assert any(r.startswith("fewer than 2 reviewed, isolated attributed witnesses (have 1")
                for r in cert["requirements"]["R2"]["reasons"])
     assert st == {"R1": "WEAK", "R2": "WEAK", "R3": "WEAK"}
-    assert cert["task_status"]["status"] == "WEAK"   # never CERTIFIED while a mandatory req is WEAK
+    # Phase C: no Harbor evidence is supplied on this Docker-judge path, so the mandatory Harbor
+    # gates are missing -> NOT_RUN (never CERTIFIED, never silently WEAK)
+    assert cert["task_status"]["status"] == "NOT_RUN"
+    assert "gate harbor_oracle_success: missing (never executed)" in cert["task_status"]["blockers"]
 
 
 def test_collateral_twin_is_not_a_witness(cert):
