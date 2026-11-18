@@ -22,6 +22,7 @@ every in-process channel at once (residual R-A). The layer therefore reports tru
 Stdlib only. Python 3.12.
 """
 import argparse
+import ast
 import json
 import os
 import re
@@ -539,8 +540,62 @@ def _pytest_argv(tests: Path, work: Path, junit: Path, targets: list[str]) -> li
             f"--rootdir={work}", "--import-mode=append", "-q", f"--junitxml={junit}", *targets]
 
 
+def shadow_source(src: str, func: str, new_name: str) -> str | None:
+    """Pure: the test module with only `func` kept, renamed to `new_name`. Other tests and
+    test classes are dropped so nothing else runs twice. None if `func` is not a plain
+    module-level test function (class methods and parametrised ids get no shadow)."""
+    try:
+        mod = ast.parse(src)
+    except SyntaxError:
+        return None
+    found, body = False, []
+    for n in mod.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == func:
+            n.name, found = new_name, True
+            body.append(n)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test"):
+            continue
+        elif isinstance(n, ast.ClassDef) and n.name.startswith("Test"):
+            continue
+        else:
+            body.append(n)
+    if not found:
+        return None
+    mod.body = body
+    return ast.unparse(mod) + "\n"
+
+
+def make_shadows(work: Path, ids: list[str]) -> dict[str, str]:
+    """Judge-side: one hidden, randomly named copy per regression test, written next to the
+    original (same conftest and imports). Returns {original_id: shadow_id}. A forgery keyed
+    on the test's name, file or node id cannot know the shadow's name, so the shadow's honest
+    outcome disagrees with the forged original. Residual: a forgery keyed on the test's code
+    or source content can follow the copy (test_R14)."""
+    out = {}
+    for nid in ids:
+        path, _, rest = nid.partition("::")
+        if not rest or "::" in rest or "[" in rest or not path.endswith(".py"):
+            continue
+        src_p = work / path
+        try:
+            src = src_p.read_text()
+        except OSError:
+            continue
+        tag = secrets.token_hex(6)
+        code = shadow_source(src, rest, f"test_s{tag}")
+        if code is None:
+            continue
+        sp = src_p.parent / f"test_s{secrets.token_hex(6)}.py"
+        sp.write_text(code)
+        os.chmod(sp, 0o644)
+        out[nid] = f"{sp.relative_to(work).as_posix()}::test_s{tag}"
+    return out
+
+
 def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
     ids = json.loads((tests / "crucible" / "regression_ids.json").read_text())
+    shadows = make_shadows(work, ids)
+    all_ids = ids + list(shadows.values())
     # (1) combined run with judge-held random tripwires (detects blanket forgery)
     out = fresh_dir(Path("/run/cand_r"), NOBODY, 0o700)
     tw_dir = fresh_dir(Path("/run/tw"), None, 0o755)
@@ -549,14 +604,14 @@ def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
     tw_file.write_text(f"def test_tw_pass_{a}():\n    assert True\n\n\ndef test_tw_fail_{b}():\n    assert False\n")
     os.chmod(tw_file, 0o644)
     junit = out / "junit.xml"
-    run = run_untrusted(_pytest_argv(tests, work, junit, [*ids, str(tw_file)]), cwd=str(work), out_dir=out,
+    run = run_untrusted(_pytest_argv(tests, work, junit, [*all_ids, str(tw_file)]), cwd=str(work), out_dir=out,
                         timeout=timeout)
-    res = parse_junit(read_capped(junit, MAX_JUNIT_BYTES), ids, a, b, run)
+    res = parse_junit(read_capped(junit, MAX_JUNIT_BYTES), all_ids, a, b, run)
     if run["rc"] == 0 and not run["timed_out"]:
         res["tamper"].append("combined run exited 0 although it contains a must-fail tripwire")
     combined = dict(res["tests"])
     # (2) one isolated process per test, in a judge-chosen random order, fresh output dir each
-    order = list(ids)
+    order = list(all_ids)
     secrets.SystemRandom().shuffle(order)
     iso, t0 = {}, time.monotonic()
     budget = max(timeout * 2, 30.0)
@@ -570,7 +625,7 @@ def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
         iso[nid] = parse_single(read_capped(j, MAX_JUNIT_BYTES), nid, r1)
         iso[nid]["seconds"] = r1["seconds"]
         shutil.rmtree(o, ignore_errors=True)
-    for nid in ids:
+    for nid in all_ids:
         x = iso[nid]
         bad = [q for q in x["problems"] if is_forgery_signal(q, x.get("rc"))]
         if bad:
@@ -578,11 +633,21 @@ def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
         if not x["problems"] and combined.get(nid) != x["pass"]:
             res["tamper"].append(f"{nid}: combined run says {combined.get(nid)}, isolated run says {x['pass']}")
         res["tests"][nid] = bool(combined.get(nid)) and x["pass"]   # fail closed: both must pass
+    # hidden shadow canaries: the original and its randomly named copy must agree in every channel
+    for nid, sid in shadows.items():
+        if (combined.get(nid), iso[nid]["pass"]) != (combined.get(sid), iso[sid]["pass"]):
+            res["tamper"].append(f"{nid}: outcome differs from its hidden shadow copy (targeted forgery)")
+            res["tests"][nid] = False
+    for sid in shadows.values():
+        res["tests"].pop(sid, None)
+        combined.pop(sid, None)
+    res["shadows"] = {"covered": sorted(shadows), "uncovered": sorted(set(ids) - set(shadows))}
     res["isolated"] = iso
     res["mode"] = "combined+isolated"
     res["trust_level"] = "isolated_targetable"
-    res["trust"] = ("per-test isolated processes, exit-status authority cross-checked with JUnit and a "
-                    "tripwired combined run; targeted in-process forgery of every channel remains (R-A)")
+    res["trust"] = ("per-test isolated processes, exit-status authority cross-checked with JUnit, a "
+                    "tripwired combined run and hidden randomly named shadow copies; forgery keyed on test "
+                    "code/content rather than identity remains (R-A)")
     return res
 
 

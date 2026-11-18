@@ -72,3 +72,15 @@ task_id = "depquota-limit-and-usage-line"
 sha256 = "2845bca763469f36e825d8e521eeb9dd758c6820962708ba8b2dcb5492273df6"
 authors = ["agent:claude-opus-5-5-session"]
 note = "SYNTHETIC FIXTURE contract (Phase C dependency-bearing task)"
+
+[[contract]]
+task_id = "lendlib-overdue-block"
+sha256 = "9c0f6ff3731a1ebdd03d3e85b7dc72ae89efa6437ba7b3b55d93c3c4b2063941"
+authors = ["agent:claude-opus-5-5-session"]
+note = "SYNTHETIC FIXTURE contract (Phase D, lendlib F3); scripted:claude-code-session, $0. Recorded after the run (Phase E prep)"
+
+[[contract]]
+task_id = "lendlib-lost-recovery"
+sha256 = "66dcdcc1d29b62c14eb4c2ad62bdefcb80b203e7b79969bf2c6a7ba36a627f69"
+authors = ["agent:claude-opus-5-5-session"]
+note = "SYNTHETIC FIXTURE contract (Phase D, lendlib F2); scripted:claude-code-session, $0. Recorded after the run (Phase E prep)"
