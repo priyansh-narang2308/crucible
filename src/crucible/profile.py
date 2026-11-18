@@ -267,8 +267,14 @@ def profile_static(root: Path) -> Profile:
             if cp.has_section(section):
                 pytest_cfg = True
                 test_paths = test_paths or cp.get(section, "testpaths", fallback="").split()
-    has_test_files = any(re.match(r"test_.*\.py$|.*_test\.py$", p.name) for p in py_files)
-    uses_unittest_only = has_test_files and not pytest_cfg and "pytest" not in names
+    test_files = [p for p in py_files if re.match(r"test_.*\.py$|.*_test\.py$", p.name)]
+    has_test_files = bool(test_files)
+    ttext = "\n".join(p.read_text(errors="replace") for p in test_files)
+    # unittest only when tests are TestCase-based and nothing points at pytest; plain
+    # `def test_*` functions or `import pytest` mean pytest.
+    uses_unittest_only = (has_test_files and not pytest_cfg and "pytest" not in names
+                          and re.search(r"unittest", ttext) is not None
+                          and re.search(r"^\s*import pytest|^\s*from pytest|^def test_", ttext, re.M) is None)
     if uses_unittest_only:
         test_framework, cmd = "unittest", ["python", "-m", "unittest", "discover"]
     elif has_test_files or pytest_cfg:
