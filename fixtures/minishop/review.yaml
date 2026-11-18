@@ -1,0 +1,67 @@
+# NON-INDEPENDENT fixture review (see reviewer.independent)
+contract_sha256: a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307
+reviewer:
+  id: claude-opus-5-5 (session agent that also wrote the contract)
+  independent: false
+  scope: FIXTURE demo only; Tier 1 requires a reviewer that did not author the contract
+verdicts:
+  S1a:
+    verdict: agree
+  S1b:
+    verdict: agree
+  S1c:
+    verdict: agree
+  S1d:
+    verdict: agree
+  S1e:
+    verdict: agree
+  S2a:
+    verdict: agree
+  S2b:
+    verdict: agree
+  S2e:
+    verdict: agree
+  S2c:
+    verdict: agree
+  S2d:
+    verdict: agree
+  S3a:
+    verdict: agree
+  S3b:
+    verdict: agree
+  S3c:
+    verdict: agree
+  S3d:
+    verdict: agree
+alt_readings:
+- req: R1
+  reading: codes are case-insensitive (save10 == SAVE10)
+  resolution: refuted_by:S1c
+- req: R1
+  reading: an invalid code clears a previously applied code
+  resolution: refuted_by:S1d
+- req: R1
+  reading: banker's rounding / truncation of the discounted total
+  resolution: refuted_by:S1e
+- req: R2
+  reading: threshold is strict (> 50.00)
+  resolution: refuted_by:S2a
+- req: R2
+  reading: ineligible code is silently ignored rather than raising
+  resolution: refuted_by:S2b
+- req: R3
+  reading: codes stack multiplicatively
+  resolution: refuted_by:S3b
+- req: R3
+  reading: re-applying the same code applies it twice
+  resolution: refuted_by:S3c
+- req: R2
+  reading: threshold is evaluated on the discounted total, not the subtotal
+  resolution: 'non_goal: contract states eligibility uses subtotal(); no scenario
+    distinguishes yet'
+  follow_up: add a scenario if a code with both rate and minimum is ever stacked;
+    not reachable under R3
+human:
+- who: claude-opus-5-5 (session agent)
+  when: '2026-11-18'
+  action: added public positive scenario S2e after validator reported R2 had none
