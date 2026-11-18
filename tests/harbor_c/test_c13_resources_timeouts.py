@@ -38,3 +38,9 @@ def test_agent_timeout_is_graded_agent_failure(tos):
 def test_verifier_timeout_is_invalid_not_failure(tos):
     r = tos["verifier-timeout-15s"]
     assert r["exception_type"] == "VerifierTimeoutError" and r["outcome"] == "invalid" and not r["reward_valid"]
+
+
+def test_two_concurrent_jobs_are_isolated(res):
+    c = res["concurrent-2-jobs"]
+    assert c["oracle"]["outcome"] == "pass" and c["oracle"]["reward"] == 1
+    assert c["nop"]["outcome"] == "fail" and c["nop"]["reward"] == 0

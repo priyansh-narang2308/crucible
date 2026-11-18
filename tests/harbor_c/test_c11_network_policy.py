@@ -41,3 +41,10 @@ def test_dns_residual_recorded_not_claimed_closed(net):
     """RESIDUAL R-B (documented): names resolve in every mode, including no-network, for both the
     agent and the verifier. This test records the observation; it is not a security pass."""
     assert {v["agent_netprobe"]["dns"] for k, v in net.items() if not k.startswith("_")} == {"resolves"}
+
+
+def test_icmp_observation_recorded_per_mode(net):
+    """R-B2: ICMP from the agent uid is OBSERVED and recorded per mode (no claim either way)."""
+    for k, v in net.items():
+        if not k.startswith("_"):
+            assert v["agent_icmp"] and v["agent_icmp"].startswith("icmp:")

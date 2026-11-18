@@ -49,7 +49,7 @@ def main() -> int:
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
-    dirty = git("status", "--porcelain")
+    dirty = git("status", "--porcelain", "--", ".", ":!evidence/phase-c/runs")
     if dirty and not a.allow_dirty:
         print("refusing: working tree is dirty\n" + dirty[:2000])
         return 2
@@ -98,7 +98,8 @@ def main() -> int:
                                                           ("collected", "passed", "failed", "errors", "skipped")), flush=True)
     prov["finished"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     prov["docker_images_after"] = docker_images()
-    prov["working_tree_after"] = "dirty" if git("status", "--porcelain") else "clean"
+    # the run's own output directory is excluded; anything else changing mid-run is "dirty"
+    prov["working_tree_after"] = "dirty" if git("status", "--porcelain", "--", ".", ":!evidence/phase-c/runs") else "clean"
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True))
     rows = ["| Suite | Collected | Passed | Failed | Errors | Skipped | Residual demos | Exit | Seconds |",
             "|---|---|---|---|---|---|---|---|---|"]

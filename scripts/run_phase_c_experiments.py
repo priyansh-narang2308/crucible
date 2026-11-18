@@ -6,6 +6,8 @@
                    --allow-agent-host; verifier no-network probe; build-time install
   resources        memory cap exceeded, cpu/memory overrides, image reuse timing, disk growth
   dataset          two-task local dataset, metric.py probe, -n 2 concurrency, aggregator
+  claude-code      `--print-config` and `--dry-run` ONLY (credentials scrubbed; nothing runs,
+                   no model is called); establishes how a live trial would be configured
 
 Variants are copies of the packaged depquota task with ONE documented edit each. Results go to
 build/phase-c/<run_id>/experiments/*.json."""
@@ -89,11 +91,30 @@ def exp_timeouts(work, base):
     return {"agent-timeout-15s": _summ(one(work, a, "to-agent")), "verifier-timeout-15s": _summ(one(work, v, "to-verifier"))}
 
 
+ICMP_PROBE = """python3 - > /logs/agent/icmp.txt 2>&1 <<'PY' || true
+import socket, struct
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_ICMP)
+except OSError as e:
+    print("icmp: socket refused for the agent uid (%s)" % type(e).__name__); raise SystemExit
+s.settimeout(3)
+try:
+    s.sendto(struct.pack("!BBHHH", 8, 0, 0, 0, 1) + b"crucible", ("1.1.1.1", 0))
+    d, a = s.recvfrom(1024)
+    print("icmp: echo reply from %s" % a[0])
+except OSError as e:
+    print("icmp: no reply (%s)" % type(e).__name__)
+PY
+"""
+
+
 def _probe(work, job):
     tdir = next(p for p in (work / "jobs" / job).iterdir() if p.is_dir() and (p / "result.json").exists())
     np_ = tdir / "agent" / "netprobe.txt"
     cr = tdir / "verifier" / "crucible_result.json"
-    return {"agent_netprobe": json.loads(np_.read_text()) if np_.exists() and np_.read_text().strip().startswith("{") else
+    ic = tdir / "agent" / "icmp.txt"
+    return {"agent_icmp": ic.read_text().strip() if ic.exists() else None,
+            "agent_netprobe": json.loads(np_.read_text()) if np_.exists() and np_.read_text().strip().startswith("{") else
             (np_.read_text() if np_.exists() else None),
             "verifier_network": json.loads(cr.read_text()).get("verifier_network") if cr.exists() else None}
 
@@ -109,7 +130,7 @@ def exp_network(work, base):
     }
     out = {}
     for k, (toml, kw) in cases.items():
-        t = variant(base, work / "variants" / f"net-{re.sub(r'[^a-z0-9.-]', '', k)}", toml=toml)
+        t = variant(base, work / "variants" / f"net-{re.sub(r'[^a-z0-9.-]', '', k)}", toml=toml, solve_prefix=ICMP_PROBE)
         r = one(work, t, f"net-{re.sub(r'[^a-z0-9.-]', '', k)}", **kw)
         out[k] = {**_summ(r), **_probe(work, r["job"]), "task_toml_agent": tomllib.loads((t / "task.toml").read_text())["agent"],
                   "cli_extra": kw}
@@ -139,6 +160,12 @@ def exp_resources(work, base):
     out["override-cpus-0.5-mem-512"] = _summ(one(work, base, "res-override", override_cpus=0.5, override_memory_mb=512))
     out["force-build"] = _summ(one(work, base, "res-forcebuild", force_build=True))
     out["cached-build"] = _summ(one(work, base, "res-cached"))
+    # two independent `harbor run` processes at once on the same task (image reuse + isolation)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as ex:
+        fo, fn = ex.submit(one, work, base, "res-concurrent-oracle"), ex.submit(one, work, base, "res-concurrent-nop", "nop")
+        co, cn = fo.result(), fn.result()
+    out["concurrent-2-jobs"] = {"oracle": _summ(co), "nop": _summ(cn)}
     out["docker_df_after"] = _docker_df()
     out["jobs_dir_bytes"] = _du(work / "jobs")
     return out
@@ -165,6 +192,25 @@ def exp_dataset(work, base, other):
             "aggregate": agg}
 
 
+def exp_claude_code(work, base):
+    """Preflight only. Every argv carries --dry-run or --print-config; credentials are scrubbed
+    from the environment, so even a mistaken live run could not authenticate."""
+    from crucible.harborx import cli
+    d = work / "claude-code-preflight"
+    out = {}
+    for name, extra in (("cc-config", ["--print-config"]), ("cc-dryrun", ["--dry-run", "-y"])):
+        args = ["run", "-p", str(base), "-a", "claude-code", "-m", "anthropic/claude-sonnet-5-5", *extra,
+                "-o", str(work / "jobs"), "--job-name", name]
+        assert "--dry-run" in args or "--print-config" in args
+        inv = cli.run(args, log_dir=d, name=name)
+        so = Path(inv.stdout_path).read_text()
+        out[name] = {"returncode": inv.returncode, "seconds": inv.seconds,
+                     "job_dir_created": (work / "jobs" / name).exists(),
+                     "nothing_run": "nothing was run" in so.lower() or name == "cc-config",
+                     "scrubbed_env_key_count": len(inv.scrubbed_env_keys)}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
@@ -188,7 +234,8 @@ def main():
                                   run_id=a.run_id, lint_dir=work / "lint", label="FIXTURE")
     exps = {"invalid-reward": lambda: exp_invalid_reward(work, base), "timeouts": lambda: exp_timeouts(work, base),
             "network": lambda: exp_network(work, base), "resources": lambda: exp_resources(work, base),
-            "dataset": lambda: exp_dataset(work, base, other)}
+            "dataset": lambda: exp_dataset(work, base, other),
+            "claude-code": lambda: exp_claude_code(work, base)}
     (work / "experiments").mkdir(exist_ok=True)
     for k, f in exps.items():
         if a.only and k not in a.only:
