@@ -197,6 +197,8 @@ class RunSpec:
     override_cpus: float | None = None
     override_memory_mb: int | None = None
     allow_agent_hosts: list = field(default_factory=list)
+    cpu_policy: str | None = None       # harbor --cpus  auto|limit|request|guarantee|ignore
+    memory_policy: str | None = None    # harbor --memory auto|limit|request|guarantee|ignore
     force_build: bool = False
     delete: bool = True
     disable_verification: bool = False
@@ -221,6 +223,10 @@ class RunSpec:
             a += ["--override-cpus", str(self.override_cpus)]
         if self.override_memory_mb is not None:
             a += ["--override-memory-mb", str(int(self.override_memory_mb))]
+        if self.cpu_policy:
+            a += ["--cpus", self.cpu_policy]
+        if self.memory_policy:
+            a += ["--memory", self.memory_policy]
         for h in self.allow_agent_hosts:
             a += ["--allow-agent-host", h]
         a += ["--force-build" if self.force_build else "--no-force-build"]
