@@ -1,0 +1,52 @@
+      Agents       
+┏━━━━━━━━━━━━━━━━━┓
+┃ Name            ┃
+┡━━━━━━━━━━━━━━━━━┩
+│ acp             │
+│ aider           │
+│ antigravity-cli │
+│ antigravity-sdk │
+│ claude-code     │
+│ cline-cli       │
+│ code-puppy      │
+│ codex           │
+│ computer-1      │
+│ copilot-cli     │
+│ cortex-code     │
+│ cursor-cli      │
+│ deerflow        │
+│ devin           │
+│ dspy-rlm        │
+│ eve             │
+│ fabric          │
+│ fx              │
+│ fx-dev          │
+│ gemini-cli      │
+│ goose           │
+│ grok-build      │
+│ hermes          │
+│ junie           │
+│ kimi-cli        │
+│ kimi-code       │
+│ langgraph       │
+│ mcode           │
+│ mimo            │
+│ mini-swe-agent  │
+│ muse-code       │
+│ nemo-agent      │
+│ nop             │
+│ openclaw        │
+│ opencode        │
+│ opencode-v2     │
+│ openhands       │
+│ openhands-sdk   │
+│ oracle          │
+│ pi              │
+│ qwen-coder      │
+│ rovodev-cli     │
+│ strands         │
+│ swe-agent       │
+│ terminus-2      │
+│ trae-agent      │
+│ vibe            │
+└─────────────────┘

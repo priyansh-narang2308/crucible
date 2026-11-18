@@ -1,0 +1,20 @@
+                                                                                                                                                                
+ Usage: harbor dataset [OPTIONS] COMMAND [ARGS]...                                                                                                              
+                                                                                                                                                                
+ Manage datasets.                                                                                                                                               
+                                                                                                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ access      Show effective access and grant provenance.                                                                                                      │
+│ share       Share a package with one or more organizations.                                                                                                  │
+│ unshare     Stop directly sharing a package with one or more organizations.                                                                                  │
+│ add         Add tasks or datasets to a dataset.toml.                                                                                                         │
+│ remove      Remove tasks from a dataset.toml.                                                                                                                │
+│ list        List all datasets available in a registry.                                                                                                       │
+│ init        Initialize a new dataset directory.                                                                                                              │
+│ download    Download a dataset from a registry.                                                                                                              │
+│ visibility  Get, set, or toggle the visibility of a published dataset.                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

@@ -1,0 +1,18 @@
+                                                                                                                                                                
+ Usage: harbor lint [OPTIONS] {TASK_DIR...}...                                                                                                                  
+                                                                                                                                                                
+ Statically check task files. Available rules: invalid-task-config, unknown-config-field, invalid-task-files, unused-harborignore, root-agent, shared-verifier, 
+ overlapping-artifacts, artifact-log-overlap, compose-privileged, compose-additional-capabilities, compose-writable-bind-mount, compose-external-bind-mount,    
+ compose-symlink-bind-mount, unpinned-image, unpinned-python-dependency, verifier-runtime-install, verifier-network-download, agent-image-test-leak.            
+                                                                                                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ *    TASK_DIR...      <list[Path]>  Explicit task directories to lint. [required]                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --ignore                 <list[str]>  Ignore an exact rule name; repeatable.                                                                                 │
+│ --select                 <list[str]>  Select an exact rule name or ALL instead of the defaults; repeatable.                                                  │
+│ --extend-select          <list[str]>  Add an exact rule name or ALL to the selected rules; repeatable.                                                       │
+│ --json                   <bool>       Emit a JSON array of findings.                                                                                         │
+│ --help           -h      <bool>       Show this message and exit.                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

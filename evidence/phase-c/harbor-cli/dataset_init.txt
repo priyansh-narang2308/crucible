@@ -1,0 +1,17 @@
+                                                                                                                                                                
+ Usage: harbor dataset init [OPTIONS] [name]                                                                                                                    
+                                                                                                                                                                
+ Initialize a new dataset directory.                                                                                                                            
+                                                                                                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│   name      <str>  Dataset name (org/name).                                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --output-dir   -o      <path>       Output directory. [default: .]                                                                                           │
+│ --org                  <str>        Organization name.                                                                                                       │
+│ --description          <str>        Description.                                                                                                             │
+│ --with-metric          <bool>       Create metric.py template.                                                                                               │
+│ --author               <list[str]>  Author in 'Name <email>' or 'Name' format. Can be used multiple times.                                                   │
+│ --help         -h      <bool>       Show this message and exit.                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

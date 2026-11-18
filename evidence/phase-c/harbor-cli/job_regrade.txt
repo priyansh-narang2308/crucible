@@ -1,0 +1,53 @@
+                                                                                                                                                                
+ Usage: harbor job regrade [OPTIONS] {source}                                                                                                                   
+                                                                                                                                                                
+ Re-run verification for every trial of a recorded job.                                                                                                         
+                                                                                                                                                                
+ SOURCE is a local job directory or a Hub job UUID. Local execution downloads                                                                                   
+ Hub sources and creates a new job directory seeded with source agent logs                                                                                      
+ and artifacts. With --launch, SOURCE must be an existing Hub job UUID;                                                                                         
+ the new job runs remotely using the recorded artifacts.                                                                                                        
+                                                                                                                                                                
+ Local regrade supports multi-step tasks when every step uses a separate                                                                                        
+ verifier and each source contains the same completed step sequence.                                                                                            
+ Hosted regrade currently supports single-step tasks with separate verifiers.                                                                                   
+                                                                                                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ *    source      <str>  Source job directory, or a Harbor Hub job UUID to download and re-score. Never modified. [required]                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --task-path          -p      <list[Path]>                                                    Task directory (or a directory of task directories) providing   │
+│                                                                                              the verifiers to regrade with; matched to trials by task name.  │
+│                                                                                              Can be used multiple times.                                     │
+│ --task               -t      <list[str]>                                                     Registry task providing a verifier (org/name). Can be used      │
+│                                                                                              multiple times.                                                 │
+│ --dataset            -d      <list[str]>                                                     Dataset providing verifier tasks: a registry name@version (e.g. │
+│                                                                                              'dataset@1.0') or a package org/name. Can be used multiple      │
+│                                                                                              times.                                                          │
+│ --env                -e      [aca-sandbox|ack|apple-container|beam|blaxel|boxd|cua-cloud|cw  Environment type for the verifier environments (default:        │
+│                              sandbox|daytona|docker|e2b|ec2|gke|hf-sandbox|hyperbrowser|isl  docker) or a custom environment import path                     │
+│                              o|kata|kernel|langsmith|modal|mosaic|novita|opensandbox|opensh  (module.path:ClassName).                                        │
+│                              ift|podman|prime|runloop|runta|sail|sbx|singularity|skypilot|s                                                                  │
+│                              mol|snowflake|superserve|tensorlake|use-computer|vercel]                                                                        │
+│ --ve,--verifier-env          <list[str]>                                                     Environment variable for the verifier in the format KEY=VALUE.  │
+│                                                                                              Can be used multiple times.                                     │
+│ --verifier                   <str>                                                           Custom verifier import path (module.path:ClassName). Replaces   │
+│                                                                                              the tasks' test-script verifiers.                               │
+│ --verifier-kwarg             <list[str]>                                                     Additional verifier kwarg in the format 'key=value'. Requires   │
+│                                                                                              --verifier. Can be used multiple times.                         │
+│ --n-concurrent       -n      <int>                                                           Number of concurrent regrades to run (default: 4)               │
+│ --job-name                   <str>                                                           Name of the new job (default: current timestamp)                │
+│ --jobs-dir           -o      <path>                                                          Directory to store the new job (default: jobs)                  │
+│ --help               -h      <bool>                                                          Show this message and exit.                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Harbor Hub ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --launch                   <bool>           Create one hosted regrade job for selected trials.                                                               │
+│ --org                      <str>            Source organization; required with --launch.                                                                     │
+│ --stored-secret            <list[str]>      Stored verifier credential name. Repeatable.                                                                     │
+│ --one-off-secret           <list[str]>      Verifier credential from the local environment. Repeatable.                                                      │
+│ --registry-secret          HOST=NAME_OR_ID  Select a stored image-pull secret when multiple credentials match a host. Requires --launch. Repeatable.         │
+│ --use-static-ip            <bool>           Use a static outbound IP. Requires --launch.                                                                     │
+│ --yes              -y      <bool>           Accept hosted launch and local task upload.                                                                      │
+│ --dry-run                  <bool>           Validate without queuing work.                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

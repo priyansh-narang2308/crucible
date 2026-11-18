@@ -1,0 +1,80 @@
+                                                                                                                                                                
+ Usage: harbor exec [OPTIONS]                                                                                                                                   
+                                                                                                                                                                
+ Compile paths into tasks and run a job.                                                                                                                        
+                                                                                                                                                                
+ Experimental: flags and behavior may change.                                                                                                                   
+                                                                                                                                                                
+ Verification: use --print-config to inspect auto-inferred artifacts, --artifact to override them, or --disable-verification to skip existence-only checks.     
+                                                                                                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Config ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --config        -c      <path>  ExecConfig YAML, JSON, or TOML path. Cannot be combined with flags mode.                                                     │
+│ --print-config          <bool>  Print resolved ExecConfig JSON, including auto-inferred artifacts, and exit.                                                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Task Compilation ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --path                  -p               <list[str]>         File, directory, or glob pattern to copy into the task environment. Repeatable.                 │
+│ --scan                      --no-scan    <bool>              Fan out paths into tasks. Globs produce one task per match; directories produce one task per    │
+│                                                              immediate subdirectory.                                                                         │
+│ --limit                 -l               <int range> [x>=1]  Maximum number of scanned path matches to include.                                              │
+│ --instruction,--prompt  -i               <str>               Inline task instruction. If --artifact is not set, artifacts are auto-inferred from file paths  │
+│                                                              mentioned in the instruction.                                                                   │
+│ --instruction-path                       <path>              Markdown or text path containing the task instruction.                                          │
+│ --task-template                          <path>              Optional Harbor task template directory.                                                        │
+│ --image                                  <str>               Task Docker image. Defaults to ubuntu:latest in flags mode.                                     │
+│ --workdir                                <str>               Task working directory. Defaults to /app in flags mode.                                         │
+│ --artifact              -f               <list[str]>         Artifact path to collect after each trial. Repeatable. Overrides auto-inferred artifacts. If    │
+│                                                              unset, artifacts are auto-inferred from file paths mentioned in the instruction; use            │
+│                                                              --print-config to inspect them.                                                                 │
+│ --reward-artifact                        <str>               Artifact path to promote to reward.json after verification. The file must be a JSON object      │
+│                                                              mapping string keys to numbers; those keys become reward labels. Also collected as an artifact. │
+│ --disable-verification                   <bool>              Disable existence-only artifact verification and task-template verification.                    │
+│ --tasks-dir                              <path>              Directory to save compiled tasks after task compilation. If omitted, compiled tasks are         │
+│                                                              ephemeral and cleaned up after execution.                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Jobs ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --env           -e      <str>               Execution environment type, e.g. docker or daytona.                                                              │
+│ --n-concurrent  -n      <int>               Maximum concurrent trials.                                                                                       │
+│ --max-retries   -r      <int range> [x>=0]  Maximum number of retry attempts.                                                                                │
+│ --jobs-dir              <path>              Directory to store map and reduce job results. Defaults to jobs.                                                 │
+│ --quiet         -q      <bool>              Suppress trial progress.                                                                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Map Job ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --agent             -a      <str>        Agent to run.                                                                                                       │
+│ --model             -m      <list[str]>  Model name for the agent. Repeatable.                                                                               │
+│ --ak,--agent-kwarg          <list[str]>  Agent kwarg key=value. Repeatable.                                                                                  │
+│ --ae,--agent-env            <list[str]>  Agent env var KEY=VALUE. Repeatable.                                                                                │
+│ --agent-timeout             <float>      Agent execution timeout in seconds (overrides task default).                                                        │
+│ --n-attempts        -k      <int>        Attempts per task.                                                                                                  │
+│ --job-name                  <str>        Map job name.                                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Reduce Task ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --ri,--reduce-instruction,--reduce-prompt        <str>        Inline reducer task instruction. If --reduce-artifact is not set, reducer artifacts are        │
+│                                                               auto-inferred from file paths mentioned in the reducer instruction.                            │
+│ --reduce-instruction-path                        <path>       Markdown or text path containing the reducer instruction.                                      │
+│ --reduce-task-template                           <path>       Optional Harbor task template directory for the reducer.                                       │
+│ --reduce-image                                   <str>        Reducer Docker image. Defaults to ubuntu:latest.                                               │
+│ --reduce-workdir                                 <str>        Reducer working directory. Defaults to /app.                                                   │
+│ --reduce-artifact                                <list[str]>  Reducer artifact path to collect. Repeatable. Overrides auto-inferred reducer artifacts. If    │
+│                                                               unset, reducer artifacts are auto-inferred from file paths mentioned in the reducer            │
+│                                                               instruction; use --print-config to inspect them.                                               │
+│ --reduce-reward-artifact                         <str>        Reducer artifact path to promote to reward.json after verification. The file must be a JSON    │
+│                                                               object mapping string keys to numbers; those keys become reward labels. Also collected as a    │
+│                                                               reducer artifact.                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Reduce Job ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --reduce-agent                          <str>               Reducer agent to run. Defaults to the map job.                                                   │
+│ --reduce-model                          <list[str]>         Reducer model name. Repeatable. Defaults to the map job.                                         │
+│ --reduce-ak,--reduce-agent-kwarg        <list[str]>         Reducer agent kwarg key=value. Repeatable. Defaults to the map job.                              │
+│ --reduce-ae,--reduce-agent-env          <list[str]>         Reducer agent env var KEY=VALUE. Repeatable. Defaults to the map job.                            │
+│ --reduce-job-name                       <str>               Reducer job name.                                                                                │
+│ --rk,--n-reduce-attempts                <int range> [x>=1]  Attempts for the reducer task.                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Integrations ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --plugin                   <list[str]>  Import path for a job plugin class (module:ClassName). Attached to the map job and, if present, the reduce job.      │
+│                                         Repeatable.                                                                                                          │
+│ --pk,--plugin-kwarg        <list[str]>  key=value for one plugin, or PLUGIN.key=value to target a --plugin import path. Repeatable.                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

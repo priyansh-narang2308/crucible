@@ -1,0 +1,18 @@
+                                                                                                                                                                
+ Usage: harbor trial [OPTIONS] COMMAND [ARGS]...                                                                                                                
+                                                                                                                                                                
+ Manage trials.                                                                                                                                                 
+                                                                                                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ schema     Print the trial config JSON Schema.                                                                                                               │
+│ start      Start a single trial.                                                                                                                             │
+│ summarize  Removed command shim.                                                                                                                             │
+│ download   Download a single trial from the Harbor platform.                                                                                                 │
+│ handoff    Resume a finished trial's agent session in the local agent CLI.                                                                                   │
+│ regrade    Re-run verification for a recorded trial with a new verifier.                                                                                     │
+│ init       Scaffold a trial config (the inverse of `harbor trial start`): write a config file instead of running.                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

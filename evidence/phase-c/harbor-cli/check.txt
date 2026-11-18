@@ -1,0 +1,36 @@
+                                                                                                                                                                
+ Usage: harbor check [OPTIONS] {path}                                                                                                                           
+                                                                                                                                                                
+ Check task quality against a rubric.                                                                                                                           
+                                                                                                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ *    path      <path>  Path to a task directory or a directory of task directories [required]                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --rubric                  -r      <path>                                                        Rubric file (TOML/YAML/JSON). Uses built-in default if not   │
+│                                                                                                 specified.                                                   │
+│ --prompt                  -p      <path>                                                        Prompt file for the evaluator agent. Uses built-in default   │
+│                                                                                                 if not specified.                                            │
+│ --agent                   -a      <str>                                                         Agent to use [default: claude-code]                          │
+│ --model                   -m      <str>                                                         Model to use [default: claude-sonnet-4-6]                    │
+│ --ak,--agent-kwarg                <list[str]>                                                   Agent kwarg key=value (repeatable)                           │
+│ --ae,--agent-env                  <list[str]>                                                   Env var KEY=VALUE for the agent (repeatable)                 │
+│ --env                     -e      <docker|sbx|podman|daytona|e2b|modal|runloop|langsmith|ec2|g  Environment type to run the check in (e.g. docker, daytona). │
+│                                   ke|ack|openshift|novita|apple-container|singularity|islo|ten  [default: docker]                                            │
+│                                   sorlake|cwsandbox|use-computer|cua-cloud|blaxel|opensandbox|                                                               │
+│                                   beam|skypilot|hf-sandbox|hyperbrowser|vercel|runta|prime|kat                                                               │
+│                                   a|mosaic|smol|sail|kernel|snowflake|boxd|superserve|aca-sand                                                               │
+│                                   box>                                                                                                                       │
+│ --ek,--environment-kwarg          <list[str]>                                                   Environment kwarg key=value (repeatable)                     │
+│ --n-concurrent            -n      <int>                                                         Max concurrent task checks [default: 4]                      │
+│ --n-attempts              -k      <int>                                                         Attempts per task [default: 1]                               │
+│ --include-task-name       -i      <list[str]>                                                   Only check tasks matching glob (repeatable)                  │
+│ --exclude-task-name       -x      <list[str]>                                                   Skip tasks matching glob (repeatable)                        │
+│ --n-tasks                 -l      <int>                                                         Max tasks to check                                           │
+│ --job-name                        <str>                                                         Job name (default: timestamp)                                │
+│ --jobs-dir                -o      <path>                                                        Directory to store job results (default: jobs)               │
+│ --config                  -c      <path>                                                        Base JobConfig (YAML/JSON) for advanced settings             │
+│ --quiet                   -q      <bool>                                                        Suppress trial progress                                      │
+│ --help                    -h      <bool>                                                        Show this message and exit.                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

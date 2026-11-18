@@ -1,0 +1,30 @@
+                                                                                                                                                                
+ Usage: harbor init [OPTIONS] [name]                                                                                                                            
+                                                                                                                                                                
+ Initialize a new task or dataset.                                                                                                                              
+                                                                                                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│   name      <str>  Task or dataset name (org/name format).                                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --task         -t      <bool>       Initialize a task.                                                                                                       │
+│ --dataset      -d      <bool>       Initialize a dataset.                                                                                                    │
+│ --output-dir   -o      <path>       Output directory. [default: .]                                                                                           │
+│ --org                  <str>        Organization name (if name lacks org/).                                                                                  │
+│ --description          <str>        Description.                                                                                                             │
+│ --author               <list[str]>  Author in 'Name <email>' or 'Name' format. Can be used multiple times.                                                   │
+│ --help         -h      <bool>       Show this message and exit.                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Dataset Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --with-metric        <bool>  Create metric.py template.                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Task Options ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --verifier-mode                    <shared|separate>   Verifier environment mode (default: separate).                                                        │
+│ --no-pytest                        <bool>              Skip pytest template.                                                                                 │
+│ --no-solution                      <bool>              Skip solution template.                                                                               │
+│ --include-canary-strings           <bool>              Include canary strings in task files.                                                                 │
+│ --include-standard-metadata        <bool>              Include standard metadata fields in task.toml.                                                        │
+│ --no-package                       <bool>              Skip  package section in task.toml.                                                                   │
+│ --steps                            <int range> [x>=0]  Scaffold a multi-step task with N steps. 0 (default) creates a single-step task. [default: 0]         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

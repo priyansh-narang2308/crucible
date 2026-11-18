@@ -1,0 +1,23 @@
+Harbor provider defaults (bypassed by --skip-model-parsing-and-provider-mapping) 
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Setting                              ┃ Value                                  ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Default provider                     │ anthropic                              │
+│ Default base URL                     │ https://api.anthropic.com              │
+│ Provider API key names               │ ANTHROPIC_API_KEY                      │
+│ Provider base URL names              │ ANTHROPIC_BASE_URL, ANTHROPIC_API_BASE │
+│ Provider extra environment variables │ none                                   │
+└──────────────────────────────────────┴────────────────────────────────────────┘
+                        Agent connection settings                        
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Setting                     ┃ Contract                                ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Default API key names       │ ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN │
+│ API key injected into       │ default: ANTHROPIC_API_KEY              │
+│ Default base URL name       │ ANTHROPIC_BASE_URL                      │
+│ Base URL injected into      │ default: ANTHROPIC_BASE_URL             │
+│ Supported API formats       │ anthropic_messages                      │
+│ Default API formats         │ default: anthropic_messages             │
+│ Accepts custom base URL     │ yes (--base-url)                        │
+│ Accepts credential selector │ yes (--api-key-name)                    │
+└─────────────────────────────┴─────────────────────────────────────────┘

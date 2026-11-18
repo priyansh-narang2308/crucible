@@ -1,0 +1,22 @@
+                                                                                                                                                                
+ Usage: harbor task [OPTIONS] COMMAND [ARGS]...                                                                                                                 
+                                                                                                                                                                
+ Manage tasks.                                                                                                                                                  
+                                                                                                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ access      Show effective access and grant provenance.                                                                                                      │
+│ share       Share a package with one or more organizations.                                                                                                  │
+│ unshare     Stop directly sharing a package with one or more organizations.                                                                                  │
+│ schema      Print the task config JSON Schema.                                                                                                               │
+│ init        Initialize a new task directory.                                                                                                                 │
+│ download    Download a task from the Harbor package registry.                                                                                                │
+│ start-env   Start an environment for a task.                                                                                                                 │
+│ update      Add or update task package info in task.toml.                                                                                                    │
+│ annotate    Generate README.md and description for task(s) using a Harbor job.                                                                               │
+│ visibility  Set or toggle the visibility of a published task.                                                                                                │
+│ migrate     Migrate Terminal Bench tasks to Harbor format.                                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

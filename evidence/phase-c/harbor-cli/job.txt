@@ -1,0 +1,19 @@
+                                                                                                                                                                
+ Usage: harbor job [OPTIONS] COMMAND [ARGS]...                                                                                                                  
+                                                                                                                                                                
+ Manage jobs.                                                                                                                                                   
+                                                                                                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ resume     Resume an existing job from its job directory.                                                                                                    │
+│ summarize  Removed command shim.                                                                                                                             │
+│ share      Add org or user shares to an already-uploaded job.                                                                                                │
+│ download   Download a job (and all its trials) from the Harbor platform.                                                                                     │
+│ regrade    Re-run verification for every trial of a recorded job.                                                                                            │
+│ start                                                                                                                                                        │
+│ schema     Print the job config JSON Schema.                                                                                                                 │
+│ init       Scaffold a job config (the inverse of `harbor run`): write a config file instead of running.                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
