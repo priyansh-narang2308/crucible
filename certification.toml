@@ -1,0 +1,61 @@
+# Crucible certification policy (Phase B2).
+#
+# Every certificate records this file's sha256, and every decision cites the rule it applied.
+# Thresholds are an initial team policy written before any results were tuned against them.
+# They are NOT calibrated on real repositories yet. Changing a value changes the policy hash,
+# so certificates issued under different policies are never silently comparable.
+
+version = 1
+
+[review]
+# While status is "proposed", the policy_review gate is WEAK, so no task can be CERTIFIED
+# under a policy no team member has approved. Approval = list of team.toml member ids.
+status = "proposed"            # proposed | approved
+approved_by = []
+approved_on = ""
+
+[decision]
+# Precedence (deterministic, first match wins):
+#   1. any mandatory gate FAIL, or any mandatory requirement NOT_CERTIFIED  -> NOT_CERTIFIED
+#   2. any mandatory gate NOT_RUN or missing, or requirement NOT_RUN        -> NOT_RUN
+#   3. any mandatory gate WEAK, or any mandatory requirement WEAK           -> WEAK
+#   4. otherwise                                                            -> CERTIFIED
+# A mandatory gate that did not execute is NOT_RUN, never PASS.
+missing_evidence = "NOT_RUN"
+mandatory_gates = [
+  "policy_review",        # this file approved by the team
+  "reference_passes",     # reference earns reward 1
+  "base_fails",           # unmodified base earns reward 0
+  "package_leak_scan",    # agent-visible files contain no sealed holdout content
+  "review_independence",  # a team member who did not author the contract reviewed it (team.toml)
+  "holdout_integrity",    # sealed before repair, tests + verifier unchanged since freeze
+  "holdout_adequacy",     # thresholds below
+  "regression_trust",     # regression evidence observed through a channel the candidate cannot forge
+]
+
+[holdout]
+# Denominators: generated = valid + invalid; adjudicated = valid - permitted - unresolved.
+min_valid = 5                    # fewer valid sealed faults than this -> NOT_RUN (not enough evidence)
+max_invalid_share = 0.5          # invalid / generated above this -> NOT_RUN (holdout evidence unusable)
+max_unresolved_share = 0.2       # unresolved / valid above this -> WEAK (survivors need adjudication)
+min_detection_share = 0.8        # (attributed + collateral + misattributed) / adjudicated below -> WEAK
+min_attributed_share = 0.5       # attributed / adjudicated below this -> WEAK
+zero_detection = "FAIL"          # adjudicated > 0 and no sealed fault detected -> FAIL
+min_attributed_per_requirement = 1   # a requirement with fewer attributed holdout kills is WEAK
+# A judge timeout is not evidence that the tests detected the fault.
+timeout = "invalid"              # invalid | killed
+# Invalid items (patch rejected, tamper flag, judge error, timeout) are excluded from the
+# detection denominator and bounded by max_invalid_share.
+invalid_policy = "exclude"
+
+[regression]
+# Trust levels the verifier reports for the regression layer, weakest first:
+#   "in_process_junit"         candidate-written JUnit is the only record (Tier 1)
+#   "isolated_targetable"      per-test isolated processes, judge-side aggregation; targeted
+#                              in-process forgery (R-A) still possible
+#   "independent_oracle"       outcome observed outside every candidate process (not built)
+required_trust = "independent_oracle"
+# Below required_trust the regression_trust gate is WEAK: CERTIFIED is impossible.
+
+[repair]
+max_iterations = 3               # bounded repair loop; then tests are frozen

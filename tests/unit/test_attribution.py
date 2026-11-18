@@ -66,61 +66,64 @@ def _twin(i, c, reviewed=True):
 
 
 def test_status_certified():
-    s = requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "attributed"), _twin(2, "attributed")], {}, True)
+    s = requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "attributed"), _twin(2, "attributed")], {}, True, review_independent=True)
     assert s.status == "CERTIFIED", s.reasons
 
 
-def test_status_rejected_on_true_miss():
+def test_status_not_certified_on_true_miss():
     tw = [_twin(1, "attributed"), _twin(2, "survived")]
-    assert requirement_status("R2", CONTRACT, REF, BASE, tw, {"t2": "true_miss"}, True).status == "REJECTED"
+    assert requirement_status("R2", CONTRACT, REF, BASE, tw, {"t2": "true_miss"}, True, review_independent=True).status == "NOT_CERTIFIED"
 
 
 def test_status_weak_on_collateral_only_or_unreviewed():
-    assert requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "collateral"), _twin(2, "collateral")], {}, True).status == "WEAK"
-    assert requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "attributed", False), _twin(2, "attributed")], {}, True).status == "WEAK"
+    assert requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "collateral"), _twin(2, "collateral")], {}, True, review_independent=True).status == "WEAK"
+    assert requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "attributed", False), _twin(2, "attributed")], {}, True, review_independent=True).status == "WEAK"
 
 
 def test_permitted_survivor_does_not_count_as_wrong_twin():
     tw = [_twin(1, "attributed"), _twin(2, "survived")]
-    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {"t2": "permitted"}, True)
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {"t2": "permitted"}, True, review_independent=True)
     assert s.status == "WEAK" and any("fewer than 2" in r for r in s.reasons)
 
 
-def test_status_rejected_when_reference_fails():
+def test_status_not_certified_when_reference_fails():
     ref = _d({"S2a": False, "S2b": True, "S2c": True, "S2d": True})
-    assert requirement_status("R2", CONTRACT, ref, BASE, [_twin(1, "attributed"), _twin(2, "attributed")], {}, True).status == "REJECTED"
+    assert requirement_status("R2", CONTRACT, ref, BASE, [_twin(1, "attributed"), _twin(2, "attributed")], {}, True, review_independent=True).status == "NOT_CERTIFIED"
 
 
 # ---------------------------------------------------------------- P0 witness minimum and task status
 def test_collateral_and_misattributed_never_satisfy_minimum():
     tw = [_twin(1, "attributed"), _twin(2, "collateral"), _twin(3, "collateral")]
-    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True)
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True, review_independent=True)
     assert s.status == "WEAK" and s.counts["witnesses"] == 1
     assert any("have 1" in r for r in s.reasons)
 
 
 def test_unreviewed_attributed_is_not_a_witness():
     tw = [_twin(1, "attributed"), _twin(2, "attributed", reviewed=False)]
-    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True)
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True, review_independent=True)
     assert s.status == "WEAK" and s.counts["witnesses"] == 1
 
 
 def test_misattributed_twin_rejects_requirement():
     tw = [_twin(1, "attributed"), _twin(2, "attributed"), _twin(3, "misattributed")]
-    assert requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True).status == "REJECTED"
+    assert requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True, review_independent=True).status == "NOT_CERTIFIED"
 
 
 def test_judge_error_is_invalid():
     assert classify("m", "R1", {**OK, "judge_error": 1}, detail()).classification == "invalid"
 
 
-def test_task_status_rules():
-    from crucible.attribution import task_status
-    c = {"requirements": [{"id": "R1"}, {"id": "R2"}, {"id": "R3", "mandatory": False}]}
-    ok = dict(reference_reward=1, base_reward=0)
-    assert task_status({"R1": "CERTIFIED", "R2": "CERTIFIED", "R3": "WEAK"}, c, **ok)[0] == "CERTIFIED"
-    assert task_status({"R1": "CERTIFIED", "R2": "WEAK"}, c, **ok)[0] == "WEAK"
-    assert task_status({"R1": "REJECTED", "R2": "WEAK"}, c, **ok)[0] == "NOT_CERTIFIED"
-    assert task_status({"R1": "CERTIFIED"}, c, **ok)[0] == "NOT_CERTIFIED"           # R2 missing
-    assert task_status({"R1": "CERTIFIED", "R2": "CERTIFIED"}, c, reference_reward=0, base_reward=0)[0] == "NOT_CERTIFIED"
-    assert task_status({"R1": "CERTIFIED", "R2": "CERTIFIED"}, c, task_blockers=["leak"], **ok)[0] == "NOT_CERTIFIED"
+def test_independence_defaults_to_false():
+    s = requirement_status("R2", CONTRACT, REF, BASE, [_twin(1, "attributed"), _twin(2, "attributed")], {}, True)
+    assert s.status == "WEAK" and any("not independent" in r for r in s.reasons)
+
+
+def test_holdout_attribution_influences_requirement():
+    tw = [_twin(1, "attributed"), _twin(2, "attributed")]
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True, review_independent=True,
+                           holdout_attributed=0, min_holdout_attributed=1)
+    assert s.status == "WEAK" and any("sealed holdout" in r for r in s.reasons)
+    s = requirement_status("R2", CONTRACT, REF, BASE, tw, {}, True, review_independent=True,
+                           holdout_attributed=2, min_holdout_attributed=1)
+    assert s.status == "CERTIFIED"

@@ -47,6 +47,12 @@ def generate(llm: Provider, *, repo: Path, seed: str, workdir: Path) -> dict:
             contract = roles.add_private_scenarios(llm, contract)
             stages["private_scenarios"] = "ok"
             (workdir / "contract.yaml").write_text(yaml.safe_dump(contract, sort_keys=False))
+            from crucible import contract as C
+            (workdir / "authorship.json").write_text(json.dumps({
+                "contract_sha256": C.sha256_of(contract),
+                "authors": [f"model:{llm.model}"],
+                "roles": {"contract_author": f"model:{llm.model}", "test_author": f"model:{llm.model}"},
+                "provider": type(llm).__name__, "live": bool(getattr(llm, "live", False))}, indent=1))
             ref, dels = roles.implement_reference(llm, contract, _source_pack(snap_dir, prof), workdir / "reference")
             stages["reference"] = {"files": sorted(p.relative_to(ref).as_posix() for p in ref.rglob("*") if p.is_file()),
                                    "deletions": list(dels)}

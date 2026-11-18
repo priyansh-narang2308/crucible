@@ -5,7 +5,9 @@
                     (--regression-ids FILE | --profile profile.json) [--import-root src]
   crucible certify  --task DIR --contract C.yaml --reference DIR --twins twins.yaml
                     --review-log review.jsonl --mutate FILE... --workdir DIR [--kind production]
-  crucible review   --log review.jsonl --contract C.yaml --who NAME --action ACTION [--independent] --data JSON
+                    [--policy certification.toml] [--team team.toml] [--authorship authorship.json]
+                    [--repair-replay cassette.json | --repair-budget budget.toml]
+  crucible review   --log review.jsonl --contract C.yaml --who TEAM_ID --action ACTION --data JSON
   crucible report   --cert CERT.json... [--cost ledger.jsonl] --out DIR
   crucible generate --repo REPO --seed SEED.md --workdir DIR (--budget budget.toml | --replay cassette.json)
 
@@ -79,21 +81,52 @@ def _twins(path: str, reviewed: set[str] | None) -> dict:
     return {"twins": out, "controls": ctl}
 
 
+def docker_rebuilder(base_task: Path, run_root: Path, image_prefix: str, kind: str,
+                     timeout_env: int | None = None):
+    """rebuild(contract, iteration, attempt) for the repair loop. The hidden suite is replaced
+    wholesale from `contract`, so every rebuild starts from the original package."""
+    from crucible.judgerun import DockerJudge, build_verifier_image
+    from crucible.package import rebuild_hidden_suite
+
+    def rebuild(contract, k, attempt):
+        t = rebuild_hidden_suite(base_task, contract, run_root / f"iter{k}{attempt}" / "task")
+        img = build_verifier_image(t, f"{image_prefix}-r{k}{attempt}:latest", kind=kind)
+        return t, DockerJudge(img["tag"], timeout_env=timeout_env, kind=kind)
+    return rebuild
+
+
 def cmd_certify(a) -> int:
+    from crucible import policy as PO
+    from crucible import team as T
     from crucible.certify import certify
     from crucible.judgerun import DockerJudge, build_verifier_image
     from crucible.review import ReviewLog
     contract = _load_contract(a.contract)
-    log = ReviewLog(Path(a.review_log))
+    reg = T.load(Path(a.team) if a.team else None)
+    log = ReviewLog(Path(a.review_log), registry=reg)
     review = log.to_review(contract)
     tw = _twins(a.twins, log.reviewed_twins(contract))
     task = Path(a.task)
-    img = build_verifier_image(task, a.image or f"crucible-verifier-{task.name.lower()}:latest", kind=a.kind)
+    tag = a.image or f"crucible-verifier-{task.name.lower()}:latest"
+    img = build_verifier_image(task, tag, kind=a.kind)
+    repair = None
+    if a.repair_replay or a.repair_budget:
+        from crucible import llm as L
+        wd = Path(a.workdir)
+        ledger = L.CostLedger(wd / "repair_cost_ledger.jsonl")
+        if a.repair_replay:
+            prov = L.ReplayProvider(ledger, L.Cassette(Path(a.repair_replay)), model=a.model)
+        else:
+            prov = L.AnthropicProvider(ledger, L.Budget.load(Path(a.repair_budget)), model=a.model,
+                                       cassette=L.Cassette(wd / "repair_cassette.json"))
+        rebuild = docker_rebuilder(task, wd / "repair_builds" / (a.run_id or "run"), tag.split(":")[0], a.kind)
+        repair = {"llm": prov, "rebuild": rebuild}
     cert = certify(task_dir=task, contract=contract, review=review, repo=task / "environment" / "repo",
                    reference_overlay=Path(a.reference), twins=tw["twins"], controls=tw["controls"],
                    mutation_files=a.mutate, judge=DockerJudge(img["tag"], kind=a.kind), workdir=Path(a.workdir),
                    seed=a.seed, adjudication=log.adjudications(contract), min_twins=a.min_twins,
-                   run_id=a.run_id, label=a.label)
+                   run_id=a.run_id, label=a.label, policy=PO.load(Path(a.policy) if a.policy else None),
+                   registry=reg, authorship_file=Path(a.authorship) if a.authorship else None, repair=repair)
     print(json.dumps({"run_dir": cert["run_dir"], "task_status": cert["task_status"]["status"],
                       "requirements": {k: v["status"] for k, v in cert["requirements"].items()}}))
     return 0 if cert["task_status"]["status"] == "CERTIFIED" else 1
@@ -101,8 +134,9 @@ def cmd_certify(a) -> int:
 
 def cmd_review(a) -> int:
     from crucible.review import ReviewLog
-    e = ReviewLog(Path(a.log)).record(contract=_load_contract(a.contract), who=a.who, action=a.action,
-                                      independent=a.independent, **json.loads(a.data or "{}"))
+    from crucible import team as T
+    e = ReviewLog(Path(a.log), registry=T.load(Path(a.team) if a.team else None)).record(
+        contract=_load_contract(a.contract), who=a.who, action=a.action, **json.loads(a.data or "{}"))
     print(json.dumps(e))
     return 0
 
@@ -153,11 +187,14 @@ def main(argv=None) -> int:
     p.add_argument("--kind", default="production", choices=["production", "fixture", "experiment"])
     p.add_argument("--image"); p.add_argument("--seed", type=int, default=0); p.add_argument("--run-id")
     p.add_argument("--min-twins", type=int, default=2); p.add_argument("--label")
+    p.add_argument("--policy"); p.add_argument("--team"); p.add_argument("--authorship")
+    p.add_argument("--repair-replay"); p.add_argument("--repair-budget")
+    p.add_argument("--model", default="claude-sonnet-5-5")
     p.set_defaults(fn=cmd_certify)
     p = sub.add_parser("review")
     for k in ("--log", "--contract", "--who", "--action"):
         p.add_argument(k, required=True)
-    p.add_argument("--independent", action="store_true"); p.add_argument("--data")
+    p.add_argument("--data"); p.add_argument("--team")
     p.set_defaults(fn=cmd_review)
     p = sub.add_parser("report")
     p.add_argument("--cert", nargs="+", required=True); p.add_argument("--cost"); p.add_argument("--out", required=True)

@@ -1,8 +1,8 @@
 # NON-INDEPENDENT fixture review (see reviewer.independent)
 contract_sha256: a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307
 reviewer:
-  id: claude-opus-5-5 (session agent that also wrote the contract)
-  independent: false
+  id: agent:claude-opus-5-5-session    # team.toml identity; it also wrote the contract
+  note: independence is computed from team.toml, not declared here
   scope: FIXTURE demo only; Tier 1 requires a reviewer that did not author the contract
 verdicts:
   S1a:

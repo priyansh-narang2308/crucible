@@ -107,6 +107,10 @@ class HoldoutLedger:
             raise HoldoutViolation("tests were never frozen")
         if seals[-1]["t"] > freezes[-1]["t"] or len(seals) > 1:
             raise HoldoutViolation("holdout sealed after the freeze, or sealed more than once")
+        if any(e["event"] == "repair_iteration" and e["t"] > freezes[-1]["t"] for e in ev):
+            raise HoldoutViolation("a repair iteration was recorded after the tests were frozen")
+        if any(e["event"] == "repair_iteration" and e["t"] < seals[-1]["t"] for e in ev):
+            raise HoldoutViolation("repair ran before the holdout was sealed")
         started = [e for e in ev if e["event"] in ("score", "score_started")]
         if started and not resume:
             raise HoldoutViolation("holdout already scored once; rescoring after changes is not allowed")

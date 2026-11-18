@@ -1,0 +1,67 @@
+# Crucible team registry (Phase B3). Review independence is COMPUTED from this file and from
+# contract authorship; no caller can declare a review independent.
+#
+# Real team information has not been supplied yet. Members whose id starts with "UNASSIGNED"
+# are placeholders: they can be named in logs, but a placeholder can never provide an
+# independent review or an adjudication. Replace them with real members before claiming
+# any CERTIFIED task.
+
+version = 1
+
+[rules]
+reviewer_kind = "human"                 # only humans review contracts
+reviewer_role = "contract_reviewer"
+adjudicator_role = "adjudicator"        # resolves conflicting verdicts; must not be a contract author
+placeholder_prefix = "UNASSIGNED"
+
+[[member]]
+id = "UNASSIGNED-1"
+name = "UNASSIGNED"
+kind = "human"
+team = "crucible"
+roles = ["contract_reviewer", "adjudicator"]
+
+[[member]]
+id = "UNASSIGNED-2"
+name = "UNASSIGNED"
+kind = "human"
+team = "crucible"
+roles = ["contract_reviewer"]
+
+[[member]]
+id = "UNASSIGNED-3"
+name = "UNASSIGNED"
+kind = "human"
+team = "crucible"
+roles = ["engineer"]
+
+# Non-human authors. A model can author contracts and tests; it can never be a reviewer.
+[[agent]]
+id = "model:claude-sonnet-5-5"
+kind = "model"
+roles = ["contract_author", "test_author", "reference_implementer", "twin_generator", "test_repairer"]
+
+[[agent]]
+id = "agent:claude-opus-5-5-session"
+kind = "model"
+roles = ["contract_author", "fixture_author"]
+note = "Claude Code session that hand-wrote the minishop FIXTURE contract, variants and review.yaml"
+
+[[agent]]
+id = "scripted:repair-fixture"
+kind = "scripted"
+roles = ["test_repairer"]
+note = "SYNTHETIC offline replay responses for the repair loop, authored in the Claude Code session"
+
+# Contract authorship, bound to the contract hash. Generated contracts also carry an
+# authorship.json written by `crucible generate`.
+[[contract]]
+task_id = "minishop-discount-codes"
+sha256 = "a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307"
+authors = ["agent:claude-opus-5-5-session"]
+note = "FIXTURE contract"
+
+# Optional per-member review assignments: a member listed here may review only these tasks.
+# [[assignment]]
+# member = "UNASSIGNED-1"
+# tasks = ["minishop-discount-codes"]

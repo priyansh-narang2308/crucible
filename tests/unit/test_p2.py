@@ -146,12 +146,12 @@ def test_roles_cannot_receive_forbidden_kinds():
 def test_review_log_chain_fold_and_tamper(tmp_path):
     c = C.load(FIX / "contract.yaml")
     log = ReviewLog(tmp_path / "r.jsonl")
-    log.record(contract=c, who="alice", action="scenario_verdict", independent=True, scenario="S2a", verdict="agree")
-    log.record(contract=c, who="alice", action="twin_review", independent=True, twin="twin_R2_gt",
+    log.record(contract=c, who="alice", action="scenario_verdict", scenario="S2a", verdict="agree")
+    log.record(contract=c, who="alice", action="twin_review", twin="twin_R2_gt",
                verdict="wrong_as_targeted")
-    log.record(contract=c, who="bob", action="survivor_adjudication", independent=False, item="d-cart-x", verdict="permitted")
+    log.record(contract=c, who="bob", action="survivor_adjudication", item="d-cart-x", verdict="permitted")
     r = log.to_review(c)
-    assert r["verdicts"]["S2a"]["verdict"] == "agree" and r["reviewer"]["independent"] is False
+    assert r["verdicts"]["S2a"]["verdict"] == "agree" and "independent" not in r["reviewer"]
     assert log.reviewed_twins(c) == {"twin_R2_gt"} and log.adjudications(c) == {"d-cart-x": "permitted"}
     lines = (tmp_path / "r.jsonl").read_text().splitlines()
     lines[0] = lines[0].replace("alice", "mallory")
@@ -159,7 +159,9 @@ def test_review_log_chain_fold_and_tamper(tmp_path):
     with pytest.raises(ReviewError, match="chain broken"):
         log.entries()
     with pytest.raises(ReviewError):
-        ReviewLog(tmp_path / "x.jsonl").record(contract=c, who="", action="note", independent=True)
+        ReviewLog(tmp_path / "x.jsonl").record(contract=c, who="", action="note")
+    with pytest.raises(ReviewError, match="computed"):
+        ReviewLog(tmp_path / "x.jsonl").record(contract=c, who="alice", action="note", independent=True)
 
 
 # ---------------------------------------------------------------- report + CLI
@@ -190,7 +192,7 @@ def test_cli_generate_refuses_without_budget(tmp_path, monkeypatch):
 def test_cli_review_and_report(tmp_path):
     from crucible.cli import main
     assert main(["review", "--log", str(tmp_path / "r.jsonl"), "--contract", str(FIX / "contract.yaml"),
-                 "--who", "alice", "--action", "note", "--data", '{"text": "ok"}']) == 0
+                 "--who", "UNASSIGNED-1", "--action", "note", "--data", '{"text": "ok"}']) == 0
     cert = tmp_path / "c.json"
     cert.write_text(json.dumps(_latest_cert()))
     assert main(["report", "--cert", str(cert), "--out", str(tmp_path / "rep")]) == 0

@@ -1,7 +1,13 @@
-"""Generation-time certification of one task: reference/base checks, targeted wrong twins,
-discovery mutants, then a sealed holdout scored once against the frozen verifier.
-Writes a machine-readable certificate. No LLM calls; no repair happens here (survivors are
-packaged for the repair loop through crucible.flow, which never sees the holdout).
+"""Generation-time certification of one task.
+
+  0. generate discovery and holdout mutants; SEAL the holdout (before any judging or repair)
+  1. optional bounded repair loop on discovery survivors (crucible.repair; never sees holdout)
+  2. reference / base checks, targeted wrong twins, final discovery results
+  3. FREEZE hidden tests + verifier identity; score the sealed holdout exactly once
+  4. gates (certification.toml) + requirement statuses -> deterministic task status
+
+Writes a machine-readable certificate. Statuses: CERTIFIED, WEAK, NOT_CERTIFIED, NOT_RUN.
+A mandatory gate that did not execute is NOT_RUN, never PASS.
 
 Run directories are never overwritten: each run lives in `<workdir>/runs/<run_id>/`. A run
 that crashed can be resumed by passing the same run_id; a completed run is refused."""
@@ -12,51 +18,29 @@ import difflib
 import hashlib
 import json
 import random
-import shutil
 import tempfile
 from pathlib import Path
 
 from crucible import attribution as A
 from crucible import contract as C
 from crucible import holdout as H
+from crucible import policy as PO
 from crucible import residuals
-from crucible.flow import Artifact, FlowViolation, SealedSet, assemble
+from crucible import team as T
+from crucible.flow import SealedSet
 from crucible.mutate import added_lines, mutants
 from crucible.package import make_patch
-
-REPAIR_TEMPLATE = """You are repairing hidden scenario tests for the contract below. These wrong
-implementations were NOT rejected by the current tests. Add or strengthen scenarios so that
-each is rejected, without rejecting any implementation the contract allows.
-
-## Contract
-{contract}
-
-## Surviving wrong implementations (diff against the reference)
-{survivors}
-"""
+from crucible.repair import build_packet, overlay_with, repair_loop, run_discovery, survivors
+from crucible.review import reviewer_ids_of
 
 
 class CertifyError(RuntimeError):
     pass
 
 
-def _overlay_with(reference_overlay: Path, rel: str, text: str, td: Path) -> Path:
-    d = td / hashlib.sha1((rel + "\0" + text).encode()).hexdigest()[:12]
-    if not d.exists():
-        shutil.copytree(reference_overlay, d)
-        (d / rel).parent.mkdir(parents=True, exist_ok=True)
-        (d / rel).write_text(text)
-    return d
-
-
 def _changed_lines(ref: str, mut: str) -> list[str]:
     return [ln[1:] for ln in difflib.unified_diff(ref.splitlines(), mut.splitlines(), lineterm="", n=0)
             if ln.startswith("+") and not ln.startswith("+++")]
-
-
-def _diff(ref: str, mut: str, rel: str) -> str:
-    return "\n".join(difflib.unified_diff(ref.splitlines(), mut.splitlines(), f"a/{rel}", f"b/{rel}",
-                                          lineterm="", n=1))
 
 
 def _new_run_dir(workdir: Path, run_id: str | None, seed: int) -> tuple[Path, bool]:
@@ -87,24 +71,37 @@ def package_leak_scan(task_dir: Path, sealed: SealedSet) -> list[str]:
     return hits
 
 
+def _identity(judge) -> dict:
+    return {"verifier_image_id": getattr(judge, "image_id", "unknown"),
+            "judge_kind": getattr(judge, "kind", type(judge).__name__)}
+
+
 def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, reference_overlay: Path,
             twins: dict[str, tuple[str, Path, bool]], mutation_files: list[str], judge, workdir: Path,
             seed: int = 0, adjudication: dict[str, str] | None = None, min_twins: int = 2,
             controls: dict[str, tuple[str, Path]] | None = None, run_id: str | None = None,
-            label: str | None = None) -> dict:
+            label: str | None = None, policy: PO.Policy | None = None, registry: T.Registry | None = None,
+            authorship_file: Path | None = None, repair: dict | None = None,
+            _tamper_after_freeze=None) -> dict:
     """`repo` is the base tree the agent starts from; pass the package's own snapshot
-    (`task_dir/environment/repo`) so patches match the image byte for byte."""
+    (`task_dir/environment/repo`) so patches match the image byte for byte.
+
+    `repair` = {"llm": Provider, "rebuild": fn(contract, iteration, attempt) -> (task_dir, judge)}
+    enables the bounded repair loop (max iterations from certification.toml). Without it the
+    repair gate reports NOT_RUN and the repair packet is still written for inspection."""
     adjudication = adjudication or {}
+    pol = policy or PO.load()
+    reg = registry or T.load()
     run, resumed = _new_run_dir(Path(workdir), run_id, seed)
     ledger = H.HoldoutLedger(run / "holdout_ledger.jsonl")
-    scoring_paths = [task_dir / "tests"]
-    identity = {"verifier_image_id": getattr(judge, "image_id", "unknown"),
-                "judge_kind": getattr(judge, "kind", type(judge).__name__)}
     prov_p = task_dir / "evidence" / "provenance.json"
     cert: dict = {"label": label or ("FIXTURE" if "fixtures" in str(repo) or "fixture" in task_dir.name else "REPO"),
-                  "run_id": run.name, "resumed": resumed,
-                  "contract_sha256": C.sha256_of(contract), "seed": seed, "verifier_identity": identity,
+                  "run_id": run.name, "resumed": resumed, "schema": "crucible-certificate/2",
+                  "contract_sha256_input": C.sha256_of(contract), "seed": seed,
+                  "policy": {"path": pol.path, "sha256": pol.sha256},
+                  "team_registry_sha256": reg.sha256,
                   "provenance": json.loads(prov_p.read_text()) if prov_p.exists() else None}
+    gates: list[PO.Gate] = [PO.policy_review_gate(pol)]
 
     # 0. generate and SEAL the holdout before any judging or repair
     hold_dir = run / "holdout"
@@ -133,7 +130,7 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
                                       "seed": seed, "files": mutation_files})
     else:
         seal = json.loads((hold_dir / "MANIFEST.json").read_text())
-    cert["holdout_seal"] = seal["meta"]
+    cert["holdout_seal"] = {**seal["meta"], "n_items": len(seal["files"])}
     # Sealed fingerprint = the lines that make each holdout item distinct (not the shared
     # reference context, which the repairer legitimately knows).
     sealed_lines = []
@@ -143,95 +140,120 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
 
     with tempfile.TemporaryDirectory() as tds:
         td = Path(tds)
-        # 1. reference must pass; base must fail at least one scenario per requirement
+        # 1. bounded repair loop (discovery only; holdout already sealed)
+        if repair:
+            rl = repair_loop(llm=repair["llm"], contract=contract, task_dir=task_dir, judge=judge, repo=repo,
+                             reference_overlay=reference_overlay, discovery_items=gen["discovery"],
+                             ref_text=ref_text, sealed=sealed, adjudication=adjudication,
+                             max_iterations=int(pol["repair"]["max_iterations"]), log_dir=run / "repair",
+                             td=td, rebuild=repair["rebuild"])
+            for it in rl["iterations"]:
+                ledger._append({"event": "repair_iteration", "iteration": it["iteration"],
+                                "prompt_sha256": it.get("prompt_sha256"), "output_sha256": it.get("output_sha256"),
+                                "decision": it.get("decision")})
+            contract, task_dir, judge, disc = rl["contract"], rl["task_dir"], rl["judge"], rl["discovery"]
+            cert["repair"] = {"executed": True, "decision": rl["decision"], "max_iterations": rl["max_iterations"],
+                              "iterations": rl["iterations"], "provider": type(repair["llm"]).__name__,
+                              "live_model_calls": bool(getattr(repair["llm"], "live", False))}
+        else:
+            disc = run_discovery(judge, repo, reference_overlay, gen["discovery"], ref_text, td, adjudication)
+            cert["repair"] = {"executed": False, "reason": "no repair provider supplied"}
+        # the packet for the CURRENT survivors (after any repair), for inspection
+        packet, inc, withheld = build_packet(contract, survivors(disc), sealed)
+        (run / "repair_packet.md").write_text(packet)
+        cert["repair_packet"] = {"path": "repair_packet.md", "n_survivors": len(inc),
+                                 "withheld_by_flow_policy": withheld,
+                                 "sha256": hashlib.sha256(packet.encode()).hexdigest()}
+        cert["contract_sha256"] = C.sha256_of(contract)
+        cert["contract_changed_by_repair"] = cert["contract_sha256"] != cert["contract_sha256_input"]
+        identity = _identity(judge)
+        cert["verifier_identity"] = identity
+        scoring_paths = [task_dir / "tests"]
+
+        # 2. reference must pass; base must fail; targeted twins
         ref_r, ref_d = judge(make_patch(repo, reference_overlay))
         base_r, base_d = judge(None)
-        cert["reference"] = ref_r
-        cert["base"] = base_r
-
-        # 2. targeted wrong twins
+        cert["reference"], cert["base"] = ref_r, base_r
+        cert["regression_observation"] = {k: ref_d.get("regression", {}).get(k) for k in
+                                          ("mode", "trust_level", "trust", "tamper", "error")}
+        gates.append(PO.Gate("reference_passes", PO.PASS if ref_r.get("reward") == 1 else PO.FAIL,
+                             [] if ref_r.get("reward") == 1 else ["reference does not earn reward 1"]))
+        gates.append(PO.Gate("base_fails", PO.PASS if base_r.get("reward") == 0 else PO.FAIL,
+                             [] if base_r.get("reward") == 0 else ["unmodified base already earns reward"]))
+        gates.append(PO.regression_trust_gate(ref_d, pol))
         tw = []
         for tid, (target, path, reviewed) in twins.items():
             r, d = judge(make_patch(repo, path))
             tw.append(A.classify(tid, target, r, d, reviewed=reviewed))
         cert["twins"] = [t.to_dict() for t in tw]
-        # classifier controls: reported, never counted toward any requirement's status
-        cert["controls"] = []
+        cert["controls"] = []   # classifier controls: reported, never counted toward any requirement
         for cid, (target, path) in (controls or {}).items():
             r, d = judge(make_patch(repo, path))
             cert["controls"].append(A.classify(cid, target, r, d).to_dict())
-
-        # 3. discovery mutants (repair loop input; never holdout)
-        disc = []
-        for rel, m in gen["discovery"]:
-            r, d = judge(make_patch(repo, _overlay_with(reference_overlay, rel, m.source, td)))
-            res = A.classify_untargeted(m.mutant_id, r, d)
-            res.update(operator=m.operator, line=m.line, description=m.description,
-                       adjudication=adjudication.get(m.mutant_id), file=rel)
-            res["_diff"] = _diff(ref_text[rel], m.source, rel)
-            disc.append(res)
-
-        # 3b. repair packet through the information-flow policy (never contains holdout content)
-        survivors, withheld = [], []
-        for x in disc:
-            if x["classification"] != "survived" or x.get("adjudication") == "permitted":
-                continue
-            a = Artifact("discovery_survivor", "s", x["_diff"])
-            try:
-                assemble("test_repairer", [a], "{s}", sealed)
-                survivors.append(f"### {x['mutant_id']} ({x['operator']}, line {x['line']})\n{x['_diff']}")
-            except FlowViolation as e:
-                withheld.append({"mutant_id": x["mutant_id"], "reason": str(e)})
-        packet = assemble("test_repairer",
-                          [Artifact("contract", "contract", json.dumps(contract, indent=1, sort_keys=True)),
-                           Artifact("discovery_survivor", "survivors", "\n\n".join(survivors) or "(none)")],
-                          REPAIR_TEMPLATE, sealed)
-        (run / "repair_packet.md").write_text(packet)
         for x in disc:
             x.pop("_diff", None)
         cert["discovery"] = {"results": disc, "counts": H.denominators(disc)}
-        cert["repair_packet"] = {"path": "repair_packet.md", "n_survivors": len(survivors),
-                                 "withheld_by_flow_policy": withheld,
-                                 "sha256": hashlib.sha256(packet.encode()).hexdigest()}
-        cert["package_leak_scan"] = package_leak_scan(task_dir, sealed)
+        leaks = package_leak_scan(task_dir, sealed)
+        cert["package_leak_scan"] = leaks
+        gates.append(PO.Gate("package_leak_scan", PO.FAIL if leaks else PO.PASS,
+                             [f"agent-visible package leaks sealed content: {h}" for h in leaks]))
 
-        # 4. freeze (every file under tests/ + verifier identity), then score holdout once
+        # 3. freeze (every file under tests/ + verifier identity), then score holdout once
         if not any(e["event"] == "freeze" for e in ledger.events()):
             cert["tests_sha256"] = ledger.freeze_tests(scoring_paths, root=task_dir, identity=identity)
         else:
             cert["tests_sha256"] = [e for e in ledger.events() if e["event"] == "freeze"][-1]["tests_sha256"]
+        if _tamper_after_freeze:            # test hook: simulates a post-freeze modification
+            identity = _tamper_after_freeze(task_dir, identity) or identity
 
         def score_one(name: str, path: Path) -> dict:
             m = json.loads(path.read_text())
-            r, d = judge(make_patch(repo, _overlay_with(reference_overlay, m["file"], m["source"], td)))
+            r, d = judge(make_patch(repo, overlay_with(reference_overlay, m["file"], m["source"], td)))
             res = A.classify_untargeted(name[:-5], r, d)
             res.update(operator=m["operator"], line=m["line"], description=m["description"])
             return res
-        hres = ledger.score(hold_dir, scoring_paths, score_one, root=task_dir, identity=identity)
-        for x in hres:
-            x["adjudication"] = adjudication.get(x["mutant_id"])
-        cert["holdout"] = {"results": hres, "counts": H.denominators(hres),
-                           "note": "finite-input kill/survive only; no equivalence claim is made"}
+        hres = None
+        try:
+            hres = ledger.score(hold_dir, scoring_paths, score_one, root=task_dir, identity=identity)
+            gates.append(PO.Gate("holdout_integrity", PO.PASS))
+        except H.HoldoutViolation as e:
+            gates.append(PO.Gate("holdout_integrity", PO.FAIL, [f"holdout integrity violated: {e}"]))
+        if hres is not None:
+            for x in hres:
+                x["adjudication"] = adjudication.get(x["mutant_id"])
+            cert["holdout"] = {"results": hres, "counts": H.denominators(hres),
+                               "note": "finite-input kill/survive only; no equivalence claim is made"}
+        else:
+            cert["holdout"] = {"results": None, "counts": None, "note": "not scored (integrity violation)"}
+        hg = PO.holdout_gate(hres, pol, executed=hres is not None)
+        gates.append(hg)
 
+    # 4. review independence (computed), requirement statuses, decision
     rv = C.validate_review(contract, review)
-    independent = bool(review.get("reviewer", {}).get("independent", False))
-    cert["review"] = {"ok": rv.ok, "errors": rv.errors, "independent": independent}
+    ind = T.assess_independence(reg, contract, C.sha256_of(contract), reviewer_ids_of(review), authorship_file)
+    unresolved_conf = [c for c in review.get("conflicts", []) if not c.get("resolved")]
+    cert["review"] = {"ok": rv.ok, "errors": rv.errors, "independent": ind["independent"],
+                      "independence": ind, "conflicts": review.get("conflicts", []),
+                      "unresolved_conflicts": len(unresolved_conf)}
+    gates.append(PO.Gate("review_independence", ind["status"], ind["reasons"],
+                         {"reviewers": ind["reviewers"], "eligible": ind["eligible"], "authors": ind["authors"]}))
+    min_h = int(pol["holdout"]["min_attributed_per_requirement"])
+    h_scored = hres is not None and hg.status != PO.NOT_RUN
     statuses = {}
     for q in contract["requirements"]:
+        h_att = sum(1 for x in (hres or []) if x.get("req") == q["id"])
         s = A.requirement_status(q["id"], contract, ref_d, base_d, tw, adjudication, rv.ok,
-                                 min_twins=min_twins, review_independent=independent)
+                                 min_twins=min_twins, review_independent=ind["independent"],
+                                 holdout_attributed=h_att if h_scored else None, min_holdout_attributed=min_h)
         statuses[q["id"]] = {"status": s.status, "reasons": s.reasons, "twin_counts": s.counts,
                              "mandatory": q.get("mandatory", True),
                              "discovery_attributed": sum(1 for x in disc if x["req"] == q["id"]),
-                             "holdout_attributed": sum(1 for x in hres if x["req"] == q["id"])}
+                             "holdout_attributed": h_att if hres is not None else None}
     cert["requirements"] = statuses
-    blockers = [f"agent-visible package leaks sealed content: {h}" for h in cert["package_leak_scan"]]
-    ts, why = A.task_status({k: v["status"] for k, v in statuses.items()}, contract,
-                            reference_reward=ref_r.get("reward", 0), base_reward=base_r.get("reward", 1),
-                            task_blockers=blockers)
-    cert["task_status"] = {"status": ts, "reasons": why,
-                           "rule": "CERTIFIED only if every mandatory requirement is CERTIFIED; "
-                                   "any REJECTED or task blocker -> NOT_CERTIFIED; else any WEAK -> WEAK"}
+    cert["gates"] = [g.to_dict() for g in gates]
+    ts, why = PO.decide(gates, {k: v["status"] for k, v in statuses.items()}, contract, pol)
+    cert["task_status"] = {"status": ts, "blockers": why, "reasons": why,
+                           "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED"}
     cert["residuals"] = residuals.for_certificate()
     cert["ledger"] = ledger.events()
     cert["run_dir"] = str(run)

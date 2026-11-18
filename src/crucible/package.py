@@ -307,3 +307,37 @@ user = "root"
 network_mode = "no-network"
 """)
     return out
+
+
+def rebuild_hidden_suite(task_dir: Path, contract: dict, out: Path) -> Path:
+    """Copy a built package and replace only its hidden suite with `contract`'s (repair loop).
+    Refused if the change would alter anything agent-visible: the instruction (public examples)
+    must be byte-identical, so repaired scenarios can only be private."""
+    task_dir = Path(task_dir)
+    rep = C.validate(contract)
+    if not rep.ok:
+        raise ValueError(f"contract invalid: {rep.errors}")
+    if C.render_instruction(contract) != (task_dir / "instruction.md").read_text():
+        raise ValueError("repair would change the agent-visible instruction; only private scenarios may be added")
+    out = prepare_output_dir(out, protect=(task_dir,))
+    for item in task_dir.iterdir():
+        if item.name == MARKER:
+            continue
+        (shutil.copytree if item.is_dir() else shutil.copy2)(item, out / item.name, **(
+            {"symlinks": True} if item.is_dir() else {}))
+    scen, expected = C.hidden_suite(contract)
+    (out / "tests" / "hidden" / "scenarios.json").write_text(json.dumps(scen, indent=1))
+    (out / "tests" / "hidden" / "expected.json").write_text(json.dumps(expected, indent=1))
+    import yaml
+    (out / "evidence" / "contract.yaml").write_text(yaml.safe_dump(contract, sort_keys=False))
+    old = C.sha256_of(yaml.safe_load((task_dir / "evidence" / "contract.yaml").read_text()))
+    toml = (out / "task.toml").read_text()
+    (out / "task.toml").write_text(toml.replace(f'contract_sha256 = "{old}"',
+                                                f'contract_sha256 = "{C.sha256_of(contract)}"'))
+    prov_p = out / "evidence" / "provenance.json"
+    if prov_p.exists():
+        prov = json.loads(prov_p.read_text())
+        prov.setdefault("package", {})["verifier_tree_sha256"] = R.dir_digest(out / "tests")
+        prov["repaired_from_contract_sha256"] = old
+        R.write_json(prov_p, prov)
+    return out

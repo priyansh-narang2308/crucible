@@ -69,15 +69,19 @@ def classify(twin_id: str, target: str, reward: dict, detail: dict, reviewed: bo
 @dataclass
 class ReqStatus:
     req: str
-    status: str  # CERTIFIED | WEAK | REJECTED
+    status: str  # CERTIFIED | WEAK | NOT_CERTIFIED
     reasons: list[str]
     counts: dict
 
 
 def requirement_status(req: str, contract: dict, ref_detail: dict, base_detail: dict,
                        twins: list[TwinResult], survivor_adjudication: dict[str, str],
-                       review_ok: bool, min_twins: int = 2, review_independent: bool = True) -> ReqStatus:
-    """Exact certification rule for one requirement (see 15_PRE_IMPLEMENTATION_GATE.md §4)."""
+                       review_ok: bool, min_twins: int = 2, review_independent: bool = False,
+                       holdout_attributed: int | None = None, min_holdout_attributed: int = 0) -> ReqStatus:
+    """Exact certification rule for one requirement (see 15_PRE_IMPLEMENTATION_GATE.md §4).
+    `review_independent` defaults to False: independence must be shown (crucible.team).
+    `holdout_attributed` is the number of sealed holdout faults attributed to this requirement
+    (None when the holdout was not scored; the task-level holdout gate then reports NOT_RUN)."""
     reasons, weak = [], []
     scs = [s for s in contract["scenarios"] if req in s["req"]]
     pub = [s for s in scs if s["visibility"] == "public"]
@@ -123,41 +127,17 @@ def requirement_status(req: str, contract: dict, ref_detail: dict, base_detail: 
         weak.append(f"{len(unreviewed)} attributed twin(s) not reviewed (not counted as witnesses)")
     if unresolved:
         weak.append(f"{len(unresolved)} unresolved survivor(s)")
+    if holdout_attributed is not None and holdout_attributed < min_holdout_attributed:
+        weak.append(f"{holdout_attributed} sealed holdout fault(s) attributed to this requirement "
+                    f"(policy requires {min_holdout_attributed})")
     counts = {c: sum(1 for t in mine if t.classification == c) for c in CLASSES}
     counts["witnesses"] = len(witnesses)
     counts["required_witnesses"] = min_twins
     if reasons:
-        return ReqStatus(req, "REJECTED", reasons + weak, counts)
+        return ReqStatus(req, "NOT_CERTIFIED", reasons + weak, counts)
     if weak:
         return ReqStatus(req, "WEAK", weak, counts)
     return ReqStatus(req, "CERTIFIED", [], counts)
-
-
-def task_status(req_statuses: dict[str, str], contract: dict, *, reference_reward: float, base_reward: float,
-                task_blockers: list[str] | None = None) -> tuple[str, list[str]]:
-    """CERTIFIED only when every mandatory requirement is CERTIFIED and the task-level checks
-    hold. Any REJECTED mandatory requirement or task blocker -> NOT_CERTIFIED; otherwise any
-    WEAK mandatory requirement -> WEAK. Requirements are mandatory unless `mandatory: false`."""
-    reasons = list(task_blockers or [])
-    if reference_reward != 1:
-        reasons.append("reference does not earn reward 1")
-    if base_reward != 0:
-        reasons.append("unmodified base already earns reward")
-    mandatory = [q["id"] for q in contract["requirements"] if q.get("mandatory", True)]
-    if not mandatory:
-        reasons.append("contract has no mandatory requirement")
-    missing = [r for r in mandatory if r not in req_statuses]
-    if missing:
-        reasons.append(f"no status for mandatory requirement(s) {missing}")
-    rej = [r for r in mandatory if req_statuses.get(r) == "REJECTED"]
-    weak = [r for r in mandatory if req_statuses.get(r) == "WEAK"]
-    if rej:
-        reasons.append(f"mandatory requirement(s) REJECTED: {rej}")
-    if reasons:
-        return "NOT_CERTIFIED", reasons + ([f"mandatory requirement(s) WEAK: {weak}"] if weak else [])
-    if weak:
-        return "WEAK", [f"mandatory requirement(s) WEAK: {weak}"]
-    return "CERTIFIED", []
 
 
 def classify_untargeted(mutant_id: str, reward: dict, detail: dict) -> dict:
