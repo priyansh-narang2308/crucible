@@ -1,0 +1,82 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: <REPO>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 54 items
+
+tests/harbor_c/test_c01_task_packaging.py ...                            [  5%]
+tests/harbor_c/test_c02_lint.py .......                                  [ 18%]
+tests/harbor_c/test_c03_dependency_environment.py ...                    [ 24%]
+tests/harbor_c/test_c04_oracle.py ..                                     [ 27%]
+tests/harbor_c/test_c05_nop.py ..                                        [ 31%]
+tests/harbor_c/test_c06_patch_transfer.py ...                            [ 37%]
+tests/harbor_c/test_c07_separate_verifier.py ..                          [ 40%]
+tests/harbor_c/test_c08_reward_ingestion.py ..                           [ 44%]
+tests/harbor_c/test_c09_invalid_reward.py ......                         [ 55%]
+tests/harbor_c/test_c10_regrade.py ..                                    [ 59%]
+tests/harbor_c/test_c11_network_policy.py ........                       [ 74%]
+tests/harbor_c/test_c12_dataset.py ....                                  [ 81%]
+tests/harbor_c/test_c13_resources_timeouts.py ......                     [ 92%]
+tests/harbor_c/test_c14_certification_gates.py ....                      [100%]
+
+==================================== PASSES ====================================
+- generated xml file: <REPO>/evidence/phase-c/runs/23f138c199a6/suites/11-harbor-integration/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/harbor_c/test_c01_task_packaging.py::test_layout_and_manifest
+PASSED tests/harbor_c/test_c01_task_packaging.py::test_task_toml_validates_against_harbor_model
+PASSED tests/harbor_c/test_c01_task_packaging.py::test_hidden_suite_not_in_agent_context
+PASSED tests/harbor_c/test_c02_lint.py::test_generated_task_lints_clean
+PASSED tests/harbor_c/test_c02_lint.py::test_lint_findings_reject_task[<lambda>-unpinned-image]
+PASSED tests/harbor_c/test_c02_lint.py::test_lint_findings_reject_task[<lambda>-root-agent]
+PASSED tests/harbor_c/test_c02_lint.py::test_lint_findings_reject_task[<lambda>-unknown-config-field]
+PASSED tests/harbor_c/test_c02_lint.py::test_lint_findings_reject_task[<lambda>-unpinned-python-dependency]
+PASSED tests/harbor_c/test_c02_lint.py::test_factory_refuses_task_with_findings
+PASSED tests/harbor_c/test_c02_lint.py::test_lint_success_is_not_behavioural_evidence
+PASSED tests/harbor_c/test_c03_dependency_environment.py::test_environment_built_under_harbor
+PASSED tests/harbor_c/test_c03_dependency_environment.py::test_pinned_dependency_installed_in_both_images
+PASSED tests/harbor_c/test_c03_dependency_environment.py::test_dependency_import_works_in_harbor_verifier
+PASSED tests/harbor_c/test_c04_oracle.py::test_oracle_reward_1
+PASSED tests/harbor_c/test_c04_oracle.py::test_oracle_invocation_is_argv
+PASSED tests/harbor_c/test_c05_nop.py::test_nop_reward_0
+PASSED tests/harbor_c/test_c05_nop.py::test_wrong_twin_rejected
+PASSED tests/harbor_c/test_c06_patch_transfer.py::test_patch_collected_and_complete
+PASSED tests/harbor_c/test_c06_patch_transfer.py::test_equivalence_rejects_a_different_change
+PASSED tests/harbor_c/test_c06_patch_transfer.py::test_nop_exports_empty_patch
+PASSED tests/harbor_c/test_c07_separate_verifier.py::test_separate_mode_and_offline
+PASSED tests/harbor_c/test_c07_separate_verifier.py::test_verifier_reconstructs_from_patch
+PASSED tests/harbor_c/test_c08_reward_ingestion.py::test_ingest_matches_harbor_files
+PASSED tests/harbor_c/test_c08_reward_ingestion.py::test_missing_trial_result_is_not_success
+PASSED tests/harbor_c/test_c09_invalid_reward.py::test_harbor_and_crucible_both_reject[no-reward-file-RewardFileNotFoundError]
+PASSED tests/harbor_c/test_c09_invalid_reward.py::test_harbor_and_crucible_both_reject[malformed-json-VerifierOutputParseError]
+PASSED tests/harbor_c/test_c09_invalid_reward.py::test_harbor_and_crucible_both_reject[empty-file-RewardFileEmptyError]
+PASSED tests/harbor_c/test_c09_invalid_reward.py::test_crucible_rejects_what_harbor_accepts[out-of-range]
+PASSED tests/harbor_c/test_c09_invalid_reward.py::test_crucible_rejects_what_harbor_accepts[missing-reward-key]
+PASSED tests/harbor_c/test_c09_invalid_reward.py::test_invalid_reward_never_counts_as_pass
+PASSED tests/harbor_c/test_c10_regrade.py::test_regrade_changes_reward_without_rerunning_agent
+PASSED tests/harbor_c/test_c10_regrade.py::test_original_and_regraded_evidence_both_kept
+PASSED tests/harbor_c/test_c11_network_policy.py::test_default_agent_allowlist_blocks_http
+PASSED tests/harbor_c/test_c11_network_policy.py::test_no_network_blocks_http
+PASSED tests/harbor_c/test_c11_network_policy.py::test_public_opens_http
+PASSED tests/harbor_c/test_c11_network_policy.py::test_allowlist_opens_only_listed_host[agent-allowlist-example.com]
+PASSED tests/harbor_c/test_c11_network_policy.py::test_allowlist_opens_only_listed_host[agent-cli-allow-agent-host]
+PASSED tests/harbor_c/test_c11_network_policy.py::test_verifier_offline_in_every_case
+PASSED tests/harbor_c/test_c11_network_policy.py::test_dns_residual_recorded_not_claimed_closed
+PASSED tests/harbor_c/test_c11_network_policy.py::test_icmp_observation_recorded_per_mode
+PASSED tests/harbor_c/test_c12_dataset.py::test_dataset_runs_both_tasks
+PASSED tests/harbor_c/test_c12_dataset.py::test_metric_py_not_loaded_on_local_dataset_path
+PASSED tests/harbor_c/test_c12_dataset.py::test_crucible_aggregator
+PASSED tests/harbor_c/test_c12_dataset.py::test_aggregator_keeps_failure_kinds_apart
+PASSED tests/harbor_c/test_c13_resources_timeouts.py::test_memory_cap_enforced
+PASSED tests/harbor_c/test_c13_resources_timeouts.py::test_cpu_limit_policy_without_verifier_value_is_invalid
+PASSED tests/harbor_c/test_c13_resources_timeouts.py::test_overrides_and_rebuild_still_pass
+PASSED tests/harbor_c/test_c13_resources_timeouts.py::test_agent_timeout_is_graded_agent_failure
+PASSED tests/harbor_c/test_c13_resources_timeouts.py::test_verifier_timeout_is_invalid_not_failure
+PASSED tests/harbor_c/test_c13_resources_timeouts.py::test_two_concurrent_jobs_are_isolated
+PASSED tests/harbor_c/test_c14_certification_gates.py::test_every_harbor_gate_passes_on_real_evidence
+PASSED tests/harbor_c/test_c14_certification_gates.py::test_harbor_gates_are_mandatory_in_policy
+PASSED tests/harbor_c/test_c14_certification_gates.py::test_tampered_evidence_fails_gates
+PASSED tests/harbor_c/test_c14_certification_gates.py::test_certificate_with_and_without_harbor
+======================== 54 passed in 584.31s (0:09:44) ========================
+
+--- stderr ---

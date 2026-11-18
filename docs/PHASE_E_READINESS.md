@@ -177,3 +177,9 @@ the new commit):
 ```bash
 .venv/bin/python scripts/run_phase_c_suites.py --only 11-harbor-integration
 ```
+
+**Closed (same day, DNS working):** suite 11 re-run on clean commit `23f138c199a6`
+(source tree sha256 `804161719ddb…`; working tree clean before and after):
+**54/54 passed**, including the 4 C11 egress checks. Evidence:
+`evidence/phase-c/runs/23f138c199a6/`. The cause of the earlier failures was the network's DNS
+servers not answering, not the code. Combined result across both runs: **367/367**.
