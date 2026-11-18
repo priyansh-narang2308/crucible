@@ -1,0 +1,21 @@
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:18 0:00:00
+
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception            ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ RewardFileEmptyError │     1 │
+└──────────────────────┴───────┘
+
+Job Info
+Total runtime: 18s
+Results written to <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-empty-file/result.json
+Inspect results by running `harbor view <repo>/build/phase-c/clean-dabb99fb7e9b/jobs`
+Share results by running `harbor upload <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-empty-file`
+

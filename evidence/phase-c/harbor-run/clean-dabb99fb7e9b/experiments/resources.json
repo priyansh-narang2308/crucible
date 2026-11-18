@@ -1,0 +1,154 @@
+{
+ "docker_df_before": [
+  {
+   "Active": "5",
+   "Reclaimable": "2.881GB (34%)",
+   "Size": "8.365GB",
+   "TotalCount": "29",
+   "Type": "Images"
+  },
+  {
+   "Active": "4",
+   "Reclaimable": "311.3kB (23%)",
+   "Size": "1.298MB",
+   "TotalCount": "7",
+   "Type": "Containers"
+  },
+  {
+   "Active": "5",
+   "Reclaimable": "4.222GB (97%)",
+   "Size": "4.343GB",
+   "TotalCount": "43",
+   "Type": "Local Volumes"
+  },
+  {
+   "Active": "0",
+   "Reclaimable": "17.19GB",
+   "Size": "22.85GB",
+   "TotalCount": "291",
+   "Type": "Build Cache"
+  }
+ ],
+ "memory-cap-256mb-alloc-700mb": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "res-memhog",
+  "seconds": 21.81,
+  "agent_hog_txt": "hog exit 137\n"
+ },
+ "cpu-limit-policy-without-verifier-cpus": {
+  "outcome": "invalid",
+  "reward": null,
+  "reward_valid": false,
+  "harbor_reward_valid": false,
+  "exception_type": "ValueError",
+  "error_category": "unknown",
+  "invalid_reasons": [
+   "no verifier rewards recorded",
+   "Harbor marked the reward invalid",
+   "ValueError: exception type unknown to Harbor's error policy; Crucible treats the reward as invalid"
+  ],
+  "agent_ran": true,
+  "job": "res-cpulimit",
+  "seconds": 11.39
+ },
+ "override-cpus-0.5-mem-512": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "res-override",
+  "seconds": 22.47
+ },
+ "force-build": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "res-forcebuild",
+  "seconds": 22.64
+ },
+ "cached-build": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "res-cached",
+  "seconds": 20.17
+ },
+ "concurrent-2-jobs": {
+  "oracle": {
+   "outcome": "pass",
+   "reward": 1,
+   "reward_valid": true,
+   "harbor_reward_valid": true,
+   "exception_type": null,
+   "error_category": "none",
+   "invalid_reasons": [],
+   "agent_ran": true,
+   "job": "res-concurrent-oracle",
+   "seconds": 20.75
+  },
+  "nop": {
+   "outcome": "fail",
+   "reward": 0,
+   "reward_valid": true,
+   "harbor_reward_valid": true,
+   "exception_type": null,
+   "error_category": "none",
+   "invalid_reasons": [],
+   "agent_ran": true,
+   "job": "res-concurrent-nop",
+   "seconds": 20.57
+  }
+ },
+ "docker_df_after": [
+  {
+   "Active": "5",
+   "Reclaimable": "2.881GB (34%)",
+   "Size": "8.365GB",
+   "TotalCount": "29",
+   "Type": "Images"
+  },
+  {
+   "Active": "4",
+   "Reclaimable": "311.3kB (23%)",
+   "Size": "1.298MB",
+   "TotalCount": "7",
+   "Type": "Containers"
+  },
+  {
+   "Active": "5",
+   "Reclaimable": "4.222GB (97%)",
+   "Size": "4.343GB",
+   "TotalCount": "43",
+   "Type": "Local Volumes"
+  },
+  {
+   "Active": "0",
+   "Reclaimable": "17.19GB",
+   "Size": "22.85GB",
+   "TotalCount": "291",
+   "Type": "Build Cache"
+  }
+ ],
+ "jobs_dir_bytes": 643174
+}

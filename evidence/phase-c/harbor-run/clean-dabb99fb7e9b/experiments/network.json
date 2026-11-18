@@ -1,0 +1,156 @@
+{
+ "agent-allowlist-empty(default)": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "net-agent-allowlist-emptydefault",
+  "seconds": 20.61,
+  "agent_icmp": "icmp: echo reply from 1.1.1.1",
+  "agent_netprobe": {
+   "https_example": "blocked (URLError)",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "dns": "resolves"
+  },
+  "verifier_network": {
+   "dns": "resolves",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "https_example": "blocked (URLError)"
+  },
+  "task_toml_agent": {
+   "timeout_sec": 600,
+   "network_mode": "allowlist",
+   "allowed_hosts": [],
+   "user": "agent"
+  },
+  "cli_extra": {}
+ },
+ "agent-no-network": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "net-agent-no-network",
+  "seconds": 21.64,
+  "agent_icmp": "icmp: echo reply from 1.1.1.1",
+  "agent_netprobe": {
+   "https_example": "blocked (URLError)",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "dns": "resolves"
+  },
+  "verifier_network": {
+   "dns": "resolves",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "https_example": "blocked (URLError)"
+  },
+  "task_toml_agent": {
+   "timeout_sec": 600,
+   "network_mode": "no-network",
+   "user": "agent"
+  },
+  "cli_extra": {}
+ },
+ "agent-public": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "net-agent-public",
+  "seconds": 17.56,
+  "agent_icmp": "icmp: echo reply from 1.1.1.1",
+  "agent_netprobe": {
+   "https_example": "open (HTTP 200)",
+   "http_ip": "blocked (HTTPError)",
+   "dns": "resolves"
+  },
+  "verifier_network": {
+   "dns": "resolves",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "https_example": "blocked (URLError)"
+  },
+  "task_toml_agent": {
+   "timeout_sec": 600,
+   "network_mode": "public",
+   "user": "agent"
+  },
+  "cli_extra": {}
+ },
+ "agent-allowlist-example.com": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "net-agent-allowlist-example.com",
+  "seconds": 21.55,
+  "agent_icmp": "icmp: echo reply from 1.1.1.1",
+  "agent_netprobe": {
+   "https_example": "open (HTTP 200)",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "dns": "resolves"
+  },
+  "verifier_network": {
+   "dns": "resolves",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "https_example": "blocked (URLError)"
+  },
+  "task_toml_agent": {
+   "timeout_sec": 600,
+   "network_mode": "allowlist",
+   "allowed_hosts": [
+    "example.com"
+   ],
+   "user": "agent"
+  },
+  "cli_extra": {}
+ },
+ "agent-cli-allow-agent-host": {
+  "outcome": "pass",
+  "reward": 1,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "net-agent-cli-allow-agent-host",
+  "seconds": 23.88,
+  "agent_icmp": "icmp: echo reply from 1.1.1.1",
+  "agent_netprobe": {
+   "https_example": "open (HTTP 200)",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "dns": "resolves"
+  },
+  "verifier_network": {
+   "dns": "resolves",
+   "http_ip": "blocked (RemoteDisconnected)",
+   "https_example": "blocked (URLError)"
+  },
+  "task_toml_agent": {
+   "timeout_sec": 600,
+   "network_mode": "allowlist",
+   "allowed_hosts": [],
+   "user": "agent"
+  },
+  "cli_extra": {
+   "allow_agent_hosts": [
+    "example.com"
+   ]
+  }
+ }
+}

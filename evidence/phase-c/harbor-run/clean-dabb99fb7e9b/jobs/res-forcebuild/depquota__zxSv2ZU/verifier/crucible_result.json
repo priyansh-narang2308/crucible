@@ -1,0 +1,184 @@
+{
+ "feature": {
+  "run": {
+   "log_bytes": 0,
+   "log_tail": "",
+   "rc": 0,
+   "seconds": 0.069,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "scenarios": {
+   "S1a": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1b": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1c": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1d": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1e": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S2a": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2b": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2c": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2d": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2e": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   }
+  },
+  "tamper": []
+ },
+ "harness_refs": [],
+ "judge": "crucible-judge/1",
+ "patch": {
+  "applied": true,
+  "bytes": 1271,
+  "export_ok": true,
+  "final_modes": {},
+  "present": true,
+  "summary": "4\t0\tsrc/depquota/errors.py\n8\t0\tsrc/depquota/quota.py\n"
+ },
+ "regression": {
+  "isolated": {
+   "tests/test_quota.py::test_add_and_remaining": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.127,
+    "timed_out": false
+   },
+   "tests/test_quota.py::test_describe_uses_installed_humanize": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.129,
+    "timed_out": false
+   },
+   "tests/test_quota.py::test_limit_must_be_positive": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   "tests/test_quota.py::test_negative_add_rejected": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.126,
+    "timed_out": false
+   }
+  },
+  "missing": [],
+  "mode": "combined+isolated",
+  "run": {
+   "log_bytes": 613,
+   "log_tail": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n__________________________ test_tw_fail_1af92dcbe896 ___________________________\n\n    def test_tw_fail_1af92dcbe896():\n>       assert False\nE       assert False\n\n/run/tw/test_tw_768c88089a5a.py:6: AssertionError\n------------------ generated xml file: /run/cand_r/junit.xml -------------------\n=========================== short test summary info ============================\nFAILED ::test_tw_fail_1af92dcbe896 - assert False\n1 failed, 5 passed in 0.01s\n",
+   "rc": 1,
+   "seconds": 0.125,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "tamper": [],
+  "tests": {
+   "tests/test_quota.py::test_add_and_remaining": true,
+   "tests/test_quota.py::test_describe_uses_installed_humanize": true,
+   "tests/test_quota.py::test_limit_must_be_positive": true,
+   "tests/test_quota.py::test_negative_add_rejected": true
+  },
+  "tripwires": {
+   "must_fail": [
+    false
+   ],
+   "must_pass": [
+    true
+   ]
+  },
+  "trust": "per-test isolated processes, exit-status authority cross-checked with JUnit and a tripwired combined run; targeted in-process forgery of every channel remains (R-A)",
+  "trust_level": "isolated_targetable",
+  "unexpected_testcases": 0
+ },
+ "residuals": [
+  "R-A: a targeted forgery that controls exit status and JUnit inside the test process still passes the regression layer (trust_level isolated_targetable)",
+  "R-B: verifier sidecar allows DNS/ICMP"
+ ],
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 4,
+  "reg_total": 4,
+  "req_R1": 1,
+  "req_R2": 1,
+  "reward": 1,
+  "scen_pass": 10,
+  "scen_total": 10,
+  "tamper": 0
+ },
+ "sanitize": [],
+ "started": 1795019711.6644123,
+ "tamper": [],
+ "verifier_network": {
+  "dns": "resolves",
+  "http_ip": "blocked (RemoteDisconnected)",
+  "https_example": "blocked (URLError)"
+ }
+}

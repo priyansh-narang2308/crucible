@@ -1,0 +1,268 @@
+{
+ "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade",
+ "job_id": "e14fed57-ef44-4d4c-905f-b54ea6b67a1a",
+ "job_name": "t-regrade",
+ "harbor_stats": {
+  "n_completed_trials": 1,
+  "n_errored_trials": 0,
+  "n_running_trials": 0,
+  "n_pending_trials": 0,
+  "n_cancelled_trials": 0,
+  "n_retries": 0,
+  "evals": {
+   "oracle__adhoc": {
+    "n_trials": 1,
+    "n_errors": 0,
+    "metrics": [
+     {
+      "export_ok": 1.0,
+      "harness_refs": 0.0,
+      "patch_ok": 1.0,
+      "reg_pass": 4.0,
+      "reg_total": 4.0,
+      "req_R1": 1.0,
+      "req_R2": 0.0,
+      "reward": 0.0,
+      "scen_pass": 9.0,
+      "scen_total": 10.0,
+      "tamper": 0.0
+     }
+    ],
+    "pass_at_k": {},
+    "reward_stats": {
+     "export_ok": {
+      "1": [
+       "depquota__eenftva"
+      ]
+     },
+     "harness_refs": {
+      "0": [
+       "depquota__eenftva"
+      ]
+     },
+     "patch_ok": {
+      "1": [
+       "depquota__eenftva"
+      ]
+     },
+     "reg_pass": {
+      "4": [
+       "depquota__eenftva"
+      ]
+     },
+     "reg_total": {
+      "4": [
+       "depquota__eenftva"
+      ]
+     },
+     "req_R1": {
+      "1": [
+       "depquota__eenftva"
+      ]
+     },
+     "req_R2": {
+      "0": [
+       "depquota__eenftva"
+      ]
+     },
+     "reward": {
+      "0": [
+       "depquota__eenftva"
+      ]
+     },
+     "scen_pass": {
+      "9": [
+       "depquota__eenftva"
+      ]
+     },
+     "scen_total": {
+      "10": [
+       "depquota__eenftva"
+      ]
+     },
+     "tamper": {
+      "0": [
+       "depquota__eenftva"
+      ]
+     }
+    },
+    "exception_stats": {}
+   }
+  },
+  "n_input_tokens": null,
+  "n_cache_tokens": null,
+  "n_output_tokens": null,
+  "cost_usd": null
+ },
+ "trials": [
+  {
+   "job_id": "e14fed57-ef44-4d4c-905f-b54ea6b67a1a",
+   "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade",
+   "trial_id": "7a5bb5a9-4138-45d5-a3f5-205bb77a1e12",
+   "trial_name": "depquota__eenftva",
+   "task_name": "crucible/depquota-fixture",
+   "task_checksum": "b9631c61baf5610a1fdfbe0a5b2ab5bd08396c7f9942b2fc6a51bc5a04d49cae",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "verifier_mode": "separate",
+   "exception_type": null,
+   "error_category": "none",
+   "rewards": {
+    "export_ok": 1,
+    "harness_refs": 0,
+    "patch_ok": 1,
+    "reg_pass": 4,
+    "reg_total": 4,
+    "req_R1": 1,
+    "req_R2": 0,
+    "reward": 0,
+    "scen_pass": 9,
+    "scen_total": 10,
+    "tamper": 0
+   },
+   "reward": 0,
+   "harbor_reward_valid": true,
+   "reward_valid": true,
+   "invalid_reasons": [],
+   "outcome": "fail",
+   "agent_ran": false,
+   "timings": {
+    "environment_setup": null,
+    "agent_setup": null,
+    "agent_execution": null,
+    "verifier": {
+     "started_at": "2026-11-18T16:29:43.287362Z",
+     "finished_at": "2026-11-18T16:29:52.404725Z"
+    }
+   },
+   "runtime_sec": 9.236,
+   "artifacts": [
+    {
+     "path": "artifacts/crucible_out/agent.patch",
+     "bytes": 1271,
+     "sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+    },
+    {
+     "path": "artifacts/crucible_out/agent.patch.sha256",
+     "bytes": 65,
+     "sha256": "9bb16a49a713a32291768928c6c99ee22027fdb73cab772154bd46687c999a8b"
+    },
+    {
+     "path": "artifacts/crucible_out/export.ok",
+     "bytes": 3,
+     "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    {
+     "path": "artifacts/crucible_out/ignored_untracked.txt",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/manifest.json",
+     "bytes": 344,
+     "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+    }
+   ],
+   "artifact_manifest": [
+    {
+     "source": "/logs/artifacts",
+     "destination": "artifacts/logs/artifacts",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    },
+    {
+     "source": "/crucible_out",
+     "destination": "artifacts/crucible_out",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    }
+   ],
+   "verifier_files": {
+    "crucible_result.json": {
+     "bytes": 4074,
+     "sha256": "ce16e8c1f96a08a0d7451352007b897ae84351b9a32661b350a9decd72d7326e"
+    },
+    "reward.json": {
+     "bytes": 180,
+     "sha256": "efe69cf5a6f4a0670acb0cb523c5b877e9fb65ae8940602b7190bb8c1a84c997"
+    },
+    "test-stdout.txt": {
+     "bytes": 168,
+     "sha256": "e72218937bd0820d74dc672fd852ed3acbba3fa89afa4d1ba12bae46dee6316e"
+    }
+   },
+   "logs": {
+    "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade/depquota__eenftva/trial.log",
+    "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade/depquota__eenftva/verifier/test-stdout.txt"
+   },
+   "regraded_from": {
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "trial_name": "depquota__8PnLh3n",
+    "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+    "source_reward": 1,
+    "source_agent_dir_sha256": "1ed7e8fd284ce4a03f0974e73d8a6d00a0781d2e1ff2c039b24d0f4a8d72b208",
+    "regraded_agent_dir_sha256": "1ed7e8fd284ce4a03f0974e73d8a6d00a0781d2e1ff2c039b24d0f4a8d72b208"
+   }
+  }
+ ],
+ "invocation": {
+  "argv": [
+   "harbor",
+   "job",
+   "regrade",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks-regrade/depquota",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-regrade",
+   "-n",
+   "1"
+  ],
+  "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+  "returncode": 0,
+  "seconds": 10.43,
+  "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-regrade.stdout.txt",
+  "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-regrade.stderr.txt",
+  "started_at": "2026-11-18T16:29:42+00:00",
+  "scrubbed_env_keys": [
+   "ANTHROPIC_API_KEY",
+   "ANTHROPIC_BASE_URL",
+   "ANTHROPIC_MODEL",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_OAUTH_SCOPES",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL"
+  ]
+ },
+ "missing_result": false,
+ "source_unchanged": true
+}

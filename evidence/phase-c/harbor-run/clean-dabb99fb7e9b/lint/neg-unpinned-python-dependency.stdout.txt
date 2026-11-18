@@ -1,0 +1,9 @@
+[
+  {
+    "rule": "unpinned-python-dependency",
+    "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint-neg/unpinned-python-dependency/tests/Dockerfile",
+    "message": "Pin Python dependencies to exact versions or install from a requirements/constraint file.",
+    "line": 3,
+    "column": null
+  }
+]

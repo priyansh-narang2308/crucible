@@ -1,0 +1,8 @@
+Agent 'oracle' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__a43676c012c275932d76c3fad76642e8: docker inspect returned 1
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Running collect hook in service 'main': '/opt/crucible/export_patch.sh'
+Collect hook in service 'main' completed
+Trial depquota__obqESSz failed: CPU resource mode 'limit' requires a task value or numeric override.
+Not retrying trial because the maximum number of retries has been reached

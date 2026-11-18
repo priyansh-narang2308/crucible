@@ -1,0 +1,60 @@
+{
+ "with_harbor": {
+  "status": "NOT_RUN",
+  "blockers": [
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 3 < min_valid 5",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate review_independence WEAK: no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK"
+  ],
+  "reasons": [
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 3 < min_valid 5",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate review_independence WEAK: no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK"
+  ],
+  "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED"
+ },
+ "without_harbor": {
+  "status": "NOT_RUN",
+  "blockers": [
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 3 < min_valid 5",
+   "gate harbor_task_package: missing (never executed)",
+   "gate harbor_lint: missing (never executed)",
+   "gate harbor_environment_build: missing (never executed)",
+   "gate harbor_oracle_success: missing (never executed)",
+   "gate harbor_nop_rejection: missing (never executed)",
+   "gate harbor_separate_verifier: missing (never executed)",
+   "gate harbor_artifact_collection: missing (never executed)",
+   "gate harbor_reward_validity: missing (never executed)",
+   "gate harbor_reproducibility: missing (never executed)",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate review_independence WEAK: no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK"
+  ],
+  "reasons": [
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 3 < min_valid 5",
+   "gate harbor_task_package: missing (never executed)",
+   "gate harbor_lint: missing (never executed)",
+   "gate harbor_environment_build: missing (never executed)",
+   "gate harbor_oracle_success: missing (never executed)",
+   "gate harbor_nop_rejection: missing (never executed)",
+   "gate harbor_separate_verifier: missing (never executed)",
+   "gate harbor_artifact_collection: missing (never executed)",
+   "gate harbor_reward_validity: missing (never executed)",
+   "gate harbor_reproducibility: missing (never executed)",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate review_independence WEAK: no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R1: WEAK",
+   "requirement R2: WEAK"
+  ],
+  "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED"
+ }
+}

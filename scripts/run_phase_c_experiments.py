@@ -199,8 +199,8 @@ def exp_claude_code(work, base):
     d = work / "claude-code-preflight"
     out = {}
     for name, extra in (("cc-config", ["--print-config"]), ("cc-dryrun", ["--dry-run", "-y"])):
-        args = ["run", "-p", str(base), "-a", "claude-code", "-m", "anthropic/claude-sonnet-5-5", *extra,
-                "-o", str(work / "jobs"), "--job-name", name]
+        args = ["run", "-p", str(Path(base).resolve()), "-a", "claude-code", "-m", "anthropic/claude-sonnet-5-5", *extra,
+                "-o", str((work / "jobs").resolve()), "--job-name", name]
         assert "--dry-run" in args or "--print-config" in args
         inv = cli.run(args, log_dir=d, name=name)
         so = Path(inv.stdout_path).read_text()

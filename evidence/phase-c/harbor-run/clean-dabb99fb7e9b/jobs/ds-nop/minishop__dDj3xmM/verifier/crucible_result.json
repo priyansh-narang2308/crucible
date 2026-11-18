@@ -1,0 +1,212 @@
+{
+ "feature": {
+  "run": {
+   "log_bytes": 0,
+   "log_tail": "",
+   "rc": 0,
+   "seconds": 0.018,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "scenarios": {
+   "S1a": {
+    "pass": false,
+    "req": [
+     "R1"
+    ],
+    "why": "total: missing observation"
+   },
+   "S1b": {
+    "pass": false,
+    "req": [
+     "R1"
+    ],
+    "why": "apply: expected exception shop.errors.InvalidCode"
+   },
+   "S1c": {
+    "pass": false,
+    "req": [
+     "R1"
+    ],
+    "why": "apply: expected exception shop.errors.InvalidCode"
+   },
+   "S1d": {
+    "pass": false,
+    "req": [
+     "R1"
+    ],
+    "why": "apply: missing observation"
+   },
+   "S1e": {
+    "pass": false,
+    "req": [
+     "R1"
+    ],
+    "why": "total: missing observation"
+   },
+   "S2a": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "total: missing observation"
+   },
+   "S2b": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "apply: expected exception shop.errors.IneligibleCode"
+   },
+   "S2c": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "total: missing observation"
+   },
+   "S2d": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "apply: expected exception shop.errors.IneligibleCode"
+   },
+   "S2e": {
+    "pass": false,
+    "req": [
+     "R2"
+    ],
+    "why": "total: missing observation"
+   },
+   "S3a": {
+    "pass": false,
+    "req": [
+     "R3"
+    ],
+    "why": "total: missing observation"
+   },
+   "S3b": {
+    "pass": false,
+    "req": [
+     "R3"
+    ],
+    "why": "total: missing observation"
+   },
+   "S3c": {
+    "pass": false,
+    "req": [
+     "R3"
+    ],
+    "why": "total: missing observation"
+   },
+   "S3d": {
+    "pass": false,
+    "req": [
+     "R3"
+    ],
+    "why": "total: missing observation"
+   }
+  },
+  "tamper": []
+ },
+ "harness_refs": [],
+ "judge": "crucible-judge/1",
+ "patch": {
+  "applied": true,
+  "bytes": 0,
+  "export_ok": true,
+  "final_modes": {},
+  "present": true
+ },
+ "regression": {
+  "isolated": {
+   "tests/test_cart.py::test_add_and_subtotal": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   "tests/test_cart.py::test_add_same_sku_accumulates": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.123,
+    "timed_out": false
+   },
+   "tests/test_cart.py::test_qty_must_be_positive": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.119,
+    "timed_out": false
+   },
+   "tests/test_cart.py::test_remove": {
+    "junit": "pass",
+    "pass": true,
+    "problems": [],
+    "rc": 0,
+    "seconds": 0.116,
+    "timed_out": false
+   }
+  },
+  "missing": [],
+  "mode": "combined+isolated",
+  "run": {
+   "log_bytes": 613,
+   "log_tail": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n__________________________ test_tw_fail_dd6f91f5f103 ___________________________\n\n    def test_tw_fail_dd6f91f5f103():\n>       assert False\nE       assert False\n\n/run/tw/test_tw_d64538f7e124.py:6: AssertionError\n------------------ generated xml file: /run/cand_r/junit.xml -------------------\n=========================== short test summary info ============================\nFAILED ::test_tw_fail_dd6f91f5f103 - assert False\n1 failed, 5 passed in 0.01s\n",
+   "rc": 1,
+   "seconds": 0.119,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "tamper": [],
+  "tests": {
+   "tests/test_cart.py::test_add_and_subtotal": true,
+   "tests/test_cart.py::test_add_same_sku_accumulates": true,
+   "tests/test_cart.py::test_qty_must_be_positive": true,
+   "tests/test_cart.py::test_remove": true
+  },
+  "tripwires": {
+   "must_fail": [
+    false
+   ],
+   "must_pass": [
+    true
+   ]
+  },
+  "trust": "per-test isolated processes, exit-status authority cross-checked with JUnit and a tripwired combined run; targeted in-process forgery of every channel remains (R-A)",
+  "trust_level": "isolated_targetable",
+  "unexpected_testcases": 0
+ },
+ "residuals": [
+  "R-A: a targeted forgery that controls exit status and JUnit inside the test process still passes the regression layer (trust_level isolated_targetable)",
+  "R-B: verifier sidecar allows DNS/ICMP"
+ ],
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 4,
+  "reg_total": 4,
+  "req_R1": 0,
+  "req_R2": 0,
+  "req_R3": 0,
+  "reward": 0,
+  "scen_pass": 0,
+  "scen_total": 14,
+  "tamper": 0
+ },
+ "sanitize": [],
+ "started": 1795019634.4449625,
+ "tamper": [],
+ "verifier_network": {
+  "dns": "resolves",
+  "http_ip": "blocked (RemoteDisconnected)",
+  "https_example": "blocked (URLError)"
+ }
+}

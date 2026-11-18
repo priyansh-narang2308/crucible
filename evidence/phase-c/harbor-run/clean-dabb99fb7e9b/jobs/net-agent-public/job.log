@@ -1,0 +1,6 @@
+Agent 'oracle' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__a43676c012c275932d76c3fad76642e8: docker inspect returned 1
+Collecting main service artifacts
+Running collect hook in service 'main': '/opt/crucible/export_patch.sh'
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__57fcb2cbd09d79ed609a587a61f9a63e: docker inspect returned 1

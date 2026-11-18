@@ -1,0 +1,21 @@
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:33 0:00:00
+
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception            ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ VerifierTimeoutError │     1 │
+└──────────────────────┴───────┘
+
+Job Info
+Total runtime: 33s
+Results written to <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/to-verifier/result.json
+Inspect results by running `harbor view <repo>/build/phase-c/clean-dabb99fb7e9b/jobs`
+Share results by running `harbor upload <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/to-verifier`
+

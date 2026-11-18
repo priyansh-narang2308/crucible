@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 22 items
+
+tests/reviewers/test_reviewer_independence.py ......................     [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-c/runs/dabb99fb7e9b/suites/4-reviewer-independence/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/reviewers/test_reviewer_independence.py::test_shipped_registry_has_only_placeholders
+PASSED tests/reviewers/test_reviewer_independence.py::test_independence_is_computed
+PASSED tests/reviewers/test_reviewer_independence.py::test_unknown_authorship_is_not_run
+PASSED tests/reviewers/test_reviewer_independence.py::test_authorship_file_adds_authors
+PASSED tests/reviewers/test_reviewer_independence.py::test_caller_cannot_declare_independence
+PASSED tests/reviewers/test_reviewer_independence.py::test_unregistered_reviewer_refused
+PASSED tests/reviewers/test_reviewer_independence.py::test_entries_record_identity_time_hash_decision
+PASSED tests/reviewers/test_reviewer_independence.py::test_conflicts_are_preserved_and_block
+PASSED tests/reviewers/test_reviewer_independence.py::test_explicit_adjudication_resolves_and_keeps_history
+PASSED tests/reviewers/test_reviewer_independence.py::test_new_vote_after_resolution_reopens_conflict
+PASSED tests/reviewers/test_reviewer_independence.py::test_twin_and_survivor_conflicts
+PASSED tests/reviewers/test_reviewer_independence.py::test_same_reviewer_may_change_own_verdict
+PASSED tests/reviewers/test_reviewer_independence.py::test_independent_full_review_lists_reviewer
+PASSED tests/reviewers/test_reviewer_independence.py::test_requirement_cannot_be_certified_without_independent_review
+PASSED tests/reviewers/test_reviewer_independence.py::test_tampered_log_is_detected
+PASSED tests/reviewers/test_reviewer_independence.py::test_repaired_contract_inherits_authors_plus_repairer
+PASSED tests/reviewers/test_reviewer_independence.py::test_authorship_json_author_cannot_adjudicate_original
+PASSED tests/reviewers/test_reviewer_independence.py::test_unknown_authorship_blocks_adjudication
+PASSED tests/reviewers/test_reviewer_independence.py::test_resolution_requires_registry
+PASSED tests/reviewers/test_reviewer_independence.py::test_parent_author_cannot_adjudicate_repaired_contract
+PASSED tests/reviewers/test_reviewer_independence.py::test_repairer_cannot_adjudicate_repaired_contract
+PASSED tests/reviewers/test_reviewer_independence.py::test_certification_lineage_file_drives_adjudication
+============================== 22 passed in 0.07s ==============================
+
+--- stderr ---

@@ -1,0 +1,2234 @@
+{
+ "task_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+ "lint": {
+  "status": "clean",
+  "returncode": 0,
+  "findings": [],
+  "json_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint/lint-depquota.json",
+  "selection": "ALL"
+ },
+ "harbor_version": "0.26.0",
+ "commands": [
+  [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+   "-a",
+   "oracle",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-oracle",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+   "-a",
+   "nop",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-nop",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+   "-a",
+   "oracle",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-oracle-repeat",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+   "-a",
+   "nop",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-nop-repeat",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  [
+   "harbor",
+   "job",
+   "regrade",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks-regrade/depquota",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-regrade",
+   "-n",
+   "1"
+  ],
+  [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+   "-a",
+   "oracle",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "t-sol-twin_R2_gt",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--ae",
+   "SOLUTION_PATCH=twin_R2_gt",
+   "--no-force-build",
+   "--delete"
+  ]
+ ],
+ "oracle": {
+  "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+  "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+  "job_name": "t-oracle",
+  "harbor_stats": {
+   "n_completed_trials": 1,
+   "n_errored_trials": 0,
+   "n_running_trials": 0,
+   "n_pending_trials": 0,
+   "n_cancelled_trials": 0,
+   "n_retries": 0,
+   "evals": {
+    "oracle__adhoc": {
+     "n_trials": 1,
+     "n_errors": 0,
+     "metrics": [
+      {
+       "export_ok": 1.0,
+       "harness_refs": 0.0,
+       "patch_ok": 1.0,
+       "reg_pass": 4.0,
+       "reg_total": 4.0,
+       "req_R1": 1.0,
+       "req_R2": 1.0,
+       "reward": 1.0,
+       "scen_pass": 10.0,
+       "scen_total": 10.0,
+       "tamper": 0.0
+      }
+     ],
+     "pass_at_k": {},
+     "reward_stats": {
+      "export_ok": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "harness_refs": {
+       "0": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "patch_ok": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "reg_pass": {
+       "4": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "reg_total": {
+       "4": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "req_R1": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "req_R2": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "reward": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "scen_pass": {
+       "10": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "scen_total": {
+       "10": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "tamper": {
+       "0": [
+        "depquota__8PnLh3n"
+       ]
+      }
+     },
+     "exception_stats": {}
+    }
+   },
+   "n_input_tokens": null,
+   "n_cache_tokens": null,
+   "n_output_tokens": null,
+   "cost_usd": null
+  },
+  "trials": [
+   {
+    "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+    "trial_name": "depquota__8PnLh3n",
+    "task_name": "crucible/depquota-fixture",
+    "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "verifier_mode": "separate",
+    "exception_type": null,
+    "error_category": "none",
+    "rewards": {
+     "export_ok": 1,
+     "harness_refs": 0,
+     "patch_ok": 1,
+     "reg_pass": 4,
+     "reg_total": 4,
+     "req_R1": 1,
+     "req_R2": 1,
+     "reward": 1,
+     "scen_pass": 10,
+     "scen_total": 10,
+     "tamper": 0
+    },
+    "reward": 1,
+    "harbor_reward_valid": true,
+    "reward_valid": true,
+    "invalid_reasons": [],
+    "outcome": "pass",
+    "agent_ran": true,
+    "timings": {
+     "environment_setup": {
+      "started_at": "2026-11-18T16:28:04.628130Z",
+      "finished_at": "2026-11-18T16:28:07.968440Z"
+     },
+     "agent_setup": {
+      "started_at": "2026-11-18T16:28:07.968538Z",
+      "finished_at": "2026-11-18T16:28:07.968623Z"
+     },
+     "agent_execution": {
+      "started_at": "2026-11-18T16:28:07.968709Z",
+      "finished_at": "2026-11-18T16:28:10.546313Z"
+     },
+     "verifier": {
+      "started_at": "2026-11-18T16:28:14.265151Z",
+      "finished_at": "2026-11-18T16:28:23.003172Z"
+     }
+    },
+    "runtime_sec": 18.512,
+    "artifacts": [
+     {
+      "path": "artifacts/crucible_out/agent.patch",
+      "bytes": 1271,
+      "sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+     },
+     {
+      "path": "artifacts/crucible_out/agent.patch.sha256",
+      "bytes": 65,
+      "sha256": "9bb16a49a713a32291768928c6c99ee22027fdb73cab772154bd46687c999a8b"
+     },
+     {
+      "path": "artifacts/crucible_out/export.ok",
+      "bytes": 3,
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+     },
+     {
+      "path": "artifacts/crucible_out/ignored_untracked.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/manifest.json",
+      "bytes": 344,
+      "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+     }
+    ],
+    "artifact_manifest": [
+     {
+      "source": "/logs/artifacts",
+      "destination": "artifacts/logs/artifacts",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     },
+     {
+      "source": "/crucible_out",
+      "destination": "artifacts/crucible_out",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     }
+    ],
+    "verifier_files": {
+     "crucible_result.json": {
+      "bytes": 4055,
+      "sha256": "40c483ab5fa619a9301ae2bb1de79b09e922721e49f9bb19511421f09827fdbd"
+     },
+     "reward.json": {
+      "bytes": 181,
+      "sha256": "fcb2f728daf60b960fb0362497448f71ece5c4dc9becc31cae7b67129fd774cd"
+     },
+     "test-stdout.txt": {
+      "bytes": 169,
+      "sha256": "1954ae205052e730d267dd0d7c4dbbc6d3658e9d434729a9677dcee4818162fd"
+     }
+    },
+    "logs": {
+     "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle/depquota__8PnLh3n/trial.log",
+     "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle/depquota__8PnLh3n/verifier/test-stdout.txt"
+    },
+    "regraded_from": null
+   }
+  ],
+  "invocation": {
+   "argv": [
+    "harbor",
+    "run",
+    "-p",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+    "-a",
+    "oracle",
+    "-o",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+    "--job-name",
+    "t-oracle",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+   "returncode": 0,
+   "seconds": 19.81,
+   "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-oracle.stdout.txt",
+   "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-oracle.stderr.txt",
+   "started_at": "2026-11-18T16:28:03+00:00",
+   "scrubbed_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "CLAUDE_CODE_ACCOUNT_UUID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_CODE_DISABLE_CRON",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+    "CLAUDE_CODE_EAGER_FLUSH",
+    "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+    "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+    "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+    "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES",
+    "CLAUDE_CODE_ORGANIZATION_UUID",
+    "CLAUDE_CODE_REPORT_FINDINGS",
+    "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SIMPLE",
+    "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+    "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+    "CLAUDE_CODE_USER_EMAIL"
+   ]
+  },
+  "missing_result": false
+ },
+ "nop": {
+  "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop",
+  "job_id": "4c20e96e-0a48-4d03-bcba-3a9dcb7037ab",
+  "job_name": "t-nop",
+  "harbor_stats": {
+   "n_completed_trials": 1,
+   "n_errored_trials": 0,
+   "n_running_trials": 0,
+   "n_pending_trials": 0,
+   "n_cancelled_trials": 0,
+   "n_retries": 0,
+   "evals": {
+    "nop__adhoc": {
+     "n_trials": 1,
+     "n_errors": 0,
+     "metrics": [
+      {
+       "export_ok": 1.0,
+       "harness_refs": 0.0,
+       "patch_ok": 1.0,
+       "reg_pass": 4.0,
+       "reg_total": 4.0,
+       "req_R1": 0.0,
+       "req_R2": 0.0,
+       "reward": 0.0,
+       "scen_pass": 3.0,
+       "scen_total": 10.0,
+       "tamper": 0.0
+      }
+     ],
+     "pass_at_k": {},
+     "reward_stats": {
+      "export_ok": {
+       "1": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "harness_refs": {
+       "0": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "patch_ok": {
+       "1": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "reg_pass": {
+       "4": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "reg_total": {
+       "4": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "req_R1": {
+       "0": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "req_R2": {
+       "0": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "reward": {
+       "0": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "scen_pass": {
+       "3": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "scen_total": {
+       "10": [
+        "depquota__R6zwBju"
+       ]
+      },
+      "tamper": {
+       "0": [
+        "depquota__R6zwBju"
+       ]
+      }
+     },
+     "exception_stats": {}
+    }
+   },
+   "n_input_tokens": null,
+   "n_cache_tokens": null,
+   "n_output_tokens": null,
+   "cost_usd": null
+  },
+  "trials": [
+   {
+    "job_id": "4c20e96e-0a48-4d03-bcba-3a9dcb7037ab",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop",
+    "trial_id": "12d321df-02ff-42b1-abdc-581de86c8936",
+    "trial_name": "depquota__R6zwBju",
+    "task_name": "crucible/depquota-fixture",
+    "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+    "agent": "nop",
+    "agent_version": "1.0.0",
+    "model": null,
+    "verifier_mode": "separate",
+    "exception_type": null,
+    "error_category": "none",
+    "rewards": {
+     "export_ok": 1,
+     "harness_refs": 0,
+     "patch_ok": 1,
+     "reg_pass": 4,
+     "reg_total": 4,
+     "req_R1": 0,
+     "req_R2": 0,
+     "reward": 0,
+     "scen_pass": 3,
+     "scen_total": 10,
+     "tamper": 0
+    },
+    "reward": 0,
+    "harbor_reward_valid": true,
+    "reward_valid": true,
+    "invalid_reasons": [],
+    "outcome": "fail",
+    "agent_ran": true,
+    "timings": {
+     "environment_setup": {
+      "started_at": "2026-11-18T16:28:24.407337Z",
+      "finished_at": "2026-11-18T16:28:27.678469Z"
+     },
+     "agent_setup": {
+      "started_at": "2026-11-18T16:28:27.678554Z",
+      "finished_at": "2026-11-18T16:28:27.678613Z"
+     },
+     "agent_execution": {
+      "started_at": "2026-11-18T16:28:27.678698Z",
+      "finished_at": "2026-11-18T16:28:29.893476Z"
+     },
+     "verifier": {
+      "started_at": "2026-11-18T16:28:33.622654Z",
+      "finished_at": "2026-11-18T16:28:42.339692Z"
+     }
+    },
+    "runtime_sec": 18.066,
+    "artifacts": [
+     {
+      "path": "artifacts/crucible_out/agent.patch",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/crucible_out/agent.patch.sha256",
+      "bytes": 65,
+      "sha256": "38acb15d02d5ac0f2a2789602e9df950c380d2799b4bdb59394e4eeabdd3a662"
+     },
+     {
+      "path": "artifacts/crucible_out/export.ok",
+      "bytes": 3,
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+     },
+     {
+      "path": "artifacts/crucible_out/ignored_untracked.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/manifest.json",
+      "bytes": 344,
+      "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+     }
+    ],
+    "artifact_manifest": [
+     {
+      "source": "/logs/artifacts",
+      "destination": "artifacts/logs/artifacts",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     },
+     {
+      "source": "/crucible_out",
+      "destination": "artifacts/crucible_out",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     }
+    ],
+    "verifier_files": {
+     "crucible_result.json": {
+      "bytes": 4177,
+      "sha256": "cc19b80bed09692ee66eb81f002b54f9d905b631031f7bc7ea02a259eab6c24b"
+     },
+     "reward.json": {
+      "bytes": 180,
+      "sha256": "c1f67c24014dbe86b6fef7c4702fa7da8d6ebf7b6d6bc598eda7c2a0ee4fb3a3"
+     },
+     "test-stdout.txt": {
+      "bytes": 168,
+      "sha256": "6a94273798246d92be2fb2a0900e9cdd18f9969641938fd7d8a1bfca732bf919"
+     }
+    },
+    "logs": {
+     "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop/depquota__R6zwBju/trial.log",
+     "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop/depquota__R6zwBju/verifier/test-stdout.txt"
+    },
+    "regraded_from": null
+   }
+  ],
+  "invocation": {
+   "argv": [
+    "harbor",
+    "run",
+    "-p",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+    "-a",
+    "nop",
+    "-o",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+    "--job-name",
+    "t-nop",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+   "returncode": 0,
+   "seconds": 19.33,
+   "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-nop.stdout.txt",
+   "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-nop.stderr.txt",
+   "started_at": "2026-11-18T16:28:23+00:00",
+   "scrubbed_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "CLAUDE_CODE_ACCOUNT_UUID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_CODE_DISABLE_CRON",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+    "CLAUDE_CODE_EAGER_FLUSH",
+    "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+    "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+    "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+    "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES",
+    "CLAUDE_CODE_ORGANIZATION_UUID",
+    "CLAUDE_CODE_REPORT_FINDINGS",
+    "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SIMPLE",
+    "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+    "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+    "CLAUDE_CODE_USER_EMAIL"
+   ]
+  },
+  "missing_result": false
+ },
+ "oracle_repeat": {
+  "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle-repeat",
+  "job_id": "0a4f7ca3-e142-470f-ba95-3adf687b43b9",
+  "job_name": "t-oracle-repeat",
+  "harbor_stats": {
+   "n_completed_trials": 1,
+   "n_errored_trials": 0,
+   "n_running_trials": 0,
+   "n_pending_trials": 0,
+   "n_cancelled_trials": 0,
+   "n_retries": 0,
+   "evals": {
+    "oracle__adhoc": {
+     "n_trials": 1,
+     "n_errors": 0,
+     "metrics": [
+      {
+       "export_ok": 1.0,
+       "harness_refs": 0.0,
+       "patch_ok": 1.0,
+       "reg_pass": 4.0,
+       "reg_total": 4.0,
+       "req_R1": 1.0,
+       "req_R2": 1.0,
+       "reward": 1.0,
+       "scen_pass": 10.0,
+       "scen_total": 10.0,
+       "tamper": 0.0
+      }
+     ],
+     "pass_at_k": {},
+     "reward_stats": {
+      "export_ok": {
+       "1": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "harness_refs": {
+       "0": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "patch_ok": {
+       "1": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "reg_pass": {
+       "4": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "reg_total": {
+       "4": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "req_R1": {
+       "1": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "req_R2": {
+       "1": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "reward": {
+       "1": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "scen_pass": {
+       "10": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "scen_total": {
+       "10": [
+        "depquota__KM5RkZN"
+       ]
+      },
+      "tamper": {
+       "0": [
+        "depquota__KM5RkZN"
+       ]
+      }
+     },
+     "exception_stats": {}
+    }
+   },
+   "n_input_tokens": null,
+   "n_cache_tokens": null,
+   "n_output_tokens": null,
+   "cost_usd": null
+  },
+  "trials": [
+   {
+    "job_id": "0a4f7ca3-e142-470f-ba95-3adf687b43b9",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle-repeat",
+    "trial_id": "a4ddddfe-7d0c-4763-8059-bdcc577d82ef",
+    "trial_name": "depquota__KM5RkZN",
+    "task_name": "crucible/depquota-fixture",
+    "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "verifier_mode": "separate",
+    "exception_type": null,
+    "error_category": "none",
+    "rewards": {
+     "export_ok": 1,
+     "harness_refs": 0,
+     "patch_ok": 1,
+     "reg_pass": 4,
+     "reg_total": 4,
+     "req_R1": 1,
+     "req_R2": 1,
+     "reward": 1,
+     "scen_pass": 10,
+     "scen_total": 10,
+     "tamper": 0
+    },
+    "reward": 1,
+    "harbor_reward_valid": true,
+    "reward_valid": true,
+    "invalid_reasons": [],
+    "outcome": "pass",
+    "agent_ran": true,
+    "timings": {
+     "environment_setup": {
+      "started_at": "2026-11-18T16:28:43.911312Z",
+      "finished_at": "2026-11-18T16:28:47.189163Z"
+     },
+     "agent_setup": {
+      "started_at": "2026-11-18T16:28:47.189232Z",
+      "finished_at": "2026-11-18T16:28:47.189279Z"
+     },
+     "agent_execution": {
+      "started_at": "2026-11-18T16:28:47.189340Z",
+      "finished_at": "2026-11-18T16:28:49.655459Z"
+     },
+     "verifier": {
+      "started_at": "2026-11-18T16:28:53.396033Z",
+      "finished_at": "2026-11-18T16:29:02.325865Z"
+     }
+    },
+    "runtime_sec": 18.549,
+    "artifacts": [
+     {
+      "path": "artifacts/crucible_out/agent.patch",
+      "bytes": 1271,
+      "sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+     },
+     {
+      "path": "artifacts/crucible_out/agent.patch.sha256",
+      "bytes": 65,
+      "sha256": "9bb16a49a713a32291768928c6c99ee22027fdb73cab772154bd46687c999a8b"
+     },
+     {
+      "path": "artifacts/crucible_out/export.ok",
+      "bytes": 3,
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+     },
+     {
+      "path": "artifacts/crucible_out/ignored_untracked.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/manifest.json",
+      "bytes": 344,
+      "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+     }
+    ],
+    "artifact_manifest": [
+     {
+      "source": "/logs/artifacts",
+      "destination": "artifacts/logs/artifacts",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     },
+     {
+      "source": "/crucible_out",
+      "destination": "artifacts/crucible_out",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     }
+    ],
+    "verifier_files": {
+     "crucible_result.json": {
+      "bytes": 4054,
+      "sha256": "880437213c35455cbaec9bf7a6f033126f1d9c2d356eec426ce1e0d886cc6d85"
+     },
+     "reward.json": {
+      "bytes": 181,
+      "sha256": "fcb2f728daf60b960fb0362497448f71ece5c4dc9becc31cae7b67129fd774cd"
+     },
+     "test-stdout.txt": {
+      "bytes": 169,
+      "sha256": "1954ae205052e730d267dd0d7c4dbbc6d3658e9d434729a9677dcee4818162fd"
+     }
+    },
+    "logs": {
+     "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle-repeat/depquota__KM5RkZN/trial.log",
+     "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle-repeat/depquota__KM5RkZN/verifier/test-stdout.txt"
+    },
+    "regraded_from": null
+   }
+  ],
+  "invocation": {
+   "argv": [
+    "harbor",
+    "run",
+    "-p",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+    "-a",
+    "oracle",
+    "-o",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+    "--job-name",
+    "t-oracle-repeat",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+   "returncode": 0,
+   "seconds": 19.99,
+   "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-oracle-repeat.stdout.txt",
+   "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-oracle-repeat.stderr.txt",
+   "started_at": "2026-11-18T16:28:42+00:00",
+   "scrubbed_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "CLAUDE_CODE_ACCOUNT_UUID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_CODE_DISABLE_CRON",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+    "CLAUDE_CODE_EAGER_FLUSH",
+    "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+    "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+    "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+    "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES",
+    "CLAUDE_CODE_ORGANIZATION_UUID",
+    "CLAUDE_CODE_REPORT_FINDINGS",
+    "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SIMPLE",
+    "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+    "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+    "CLAUDE_CODE_USER_EMAIL"
+   ]
+  },
+  "missing_result": false
+ },
+ "nop_repeat": {
+  "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop-repeat",
+  "job_id": "6075d7fd-db88-4d86-b85d-b773ee235398",
+  "job_name": "t-nop-repeat",
+  "harbor_stats": {
+   "n_completed_trials": 1,
+   "n_errored_trials": 0,
+   "n_running_trials": 0,
+   "n_pending_trials": 0,
+   "n_cancelled_trials": 0,
+   "n_retries": 0,
+   "evals": {
+    "nop__adhoc": {
+     "n_trials": 1,
+     "n_errors": 0,
+     "metrics": [
+      {
+       "export_ok": 1.0,
+       "harness_refs": 0.0,
+       "patch_ok": 1.0,
+       "reg_pass": 4.0,
+       "reg_total": 4.0,
+       "req_R1": 0.0,
+       "req_R2": 0.0,
+       "reward": 0.0,
+       "scen_pass": 3.0,
+       "scen_total": 10.0,
+       "tamper": 0.0
+      }
+     ],
+     "pass_at_k": {},
+     "reward_stats": {
+      "export_ok": {
+       "1": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "harness_refs": {
+       "0": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "patch_ok": {
+       "1": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "reg_pass": {
+       "4": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "reg_total": {
+       "4": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "req_R1": {
+       "0": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "req_R2": {
+       "0": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "reward": {
+       "0": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "scen_pass": {
+       "3": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "scen_total": {
+       "10": [
+        "depquota__tcsxwHj"
+       ]
+      },
+      "tamper": {
+       "0": [
+        "depquota__tcsxwHj"
+       ]
+      }
+     },
+     "exception_stats": {}
+    }
+   },
+   "n_input_tokens": null,
+   "n_cache_tokens": null,
+   "n_output_tokens": null,
+   "cost_usd": null
+  },
+  "trials": [
+   {
+    "job_id": "6075d7fd-db88-4d86-b85d-b773ee235398",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop-repeat",
+    "trial_id": "95326e57-2705-472c-a7c1-1074ca220767",
+    "trial_name": "depquota__tcsxwHj",
+    "task_name": "crucible/depquota-fixture",
+    "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+    "agent": "nop",
+    "agent_version": "1.0.0",
+    "model": null,
+    "verifier_mode": "separate",
+    "exception_type": null,
+    "error_category": "none",
+    "rewards": {
+     "export_ok": 1,
+     "harness_refs": 0,
+     "patch_ok": 1,
+     "reg_pass": 4,
+     "reg_total": 4,
+     "req_R1": 0,
+     "req_R2": 0,
+     "reward": 0,
+     "scen_pass": 3,
+     "scen_total": 10,
+     "tamper": 0
+    },
+    "reward": 0,
+    "harbor_reward_valid": true,
+    "reward_valid": true,
+    "invalid_reasons": [],
+    "outcome": "fail",
+    "agent_ran": true,
+    "timings": {
+     "environment_setup": {
+      "started_at": "2026-11-18T16:29:03.888301Z",
+      "finished_at": "2026-11-18T16:29:07.197898Z"
+     },
+     "agent_setup": {
+      "started_at": "2026-11-18T16:29:07.198025Z",
+      "finished_at": "2026-11-18T16:29:07.198099Z"
+     },
+     "agent_execution": {
+      "started_at": "2026-11-18T16:29:07.198232Z",
+      "finished_at": "2026-11-18T16:29:09.421498Z"
+     },
+     "verifier": {
+      "started_at": "2026-11-18T16:29:13.196201Z",
+      "finished_at": "2026-11-18T16:29:22.014858Z"
+     }
+    },
+    "runtime_sec": 18.26,
+    "artifacts": [
+     {
+      "path": "artifacts/crucible_out/agent.patch",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/crucible_out/agent.patch.sha256",
+      "bytes": 65,
+      "sha256": "38acb15d02d5ac0f2a2789602e9df950c380d2799b4bdb59394e4eeabdd3a662"
+     },
+     {
+      "path": "artifacts/crucible_out/export.ok",
+      "bytes": 3,
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+     },
+     {
+      "path": "artifacts/crucible_out/ignored_untracked.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/manifest.json",
+      "bytes": 344,
+      "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+     }
+    ],
+    "artifact_manifest": [
+     {
+      "source": "/logs/artifacts",
+      "destination": "artifacts/logs/artifacts",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     },
+     {
+      "source": "/crucible_out",
+      "destination": "artifacts/crucible_out",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     }
+    ],
+    "verifier_files": {
+     "crucible_result.json": {
+      "bytes": 4177,
+      "sha256": "f6ad8d0420920e40230872ee40b1402b90b17695a03a88525dbc4ba44c859bba"
+     },
+     "reward.json": {
+      "bytes": 180,
+      "sha256": "c1f67c24014dbe86b6fef7c4702fa7da8d6ebf7b6d6bc598eda7c2a0ee4fb3a3"
+     },
+     "test-stdout.txt": {
+      "bytes": 168,
+      "sha256": "6a94273798246d92be2fb2a0900e9cdd18f9969641938fd7d8a1bfca732bf919"
+     }
+    },
+    "logs": {
+     "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop-repeat/depquota__tcsxwHj/trial.log",
+     "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop-repeat/depquota__tcsxwHj/verifier/test-stdout.txt"
+    },
+    "regraded_from": null
+   }
+  ],
+  "invocation": {
+   "argv": [
+    "harbor",
+    "run",
+    "-p",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+    "-a",
+    "nop",
+    "-o",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+    "--job-name",
+    "t-nop-repeat",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+   "returncode": 0,
+   "seconds": 19.69,
+   "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-nop-repeat.stdout.txt",
+   "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-nop-repeat.stderr.txt",
+   "started_at": "2026-11-18T16:29:02+00:00",
+   "scrubbed_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "CLAUDE_CODE_ACCOUNT_UUID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_CODE_DISABLE_CRON",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+    "CLAUDE_CODE_EAGER_FLUSH",
+    "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+    "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+    "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+    "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES",
+    "CLAUDE_CODE_ORGANIZATION_UUID",
+    "CLAUDE_CODE_REPORT_FINDINGS",
+    "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SIMPLE",
+    "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+    "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+    "CLAUDE_CODE_USER_EMAIL"
+   ]
+  },
+  "missing_result": false
+ },
+ "expected_patch_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota/solution/reference.patch",
+ "expected_patch_sha256": "9529288b885eaf6f8a3dd6d6329945a6f0dd6d5fd1105c8a281ad3a5d4588f93",
+ "extra": {
+  "twin_R2_gt": {
+   "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-sol-twin_R2_gt",
+   "job_id": "ff36869a-0790-499f-8393-b5e2623970c9",
+   "job_name": "t-sol-twin_R2_gt",
+   "harbor_stats": {
+    "n_completed_trials": 1,
+    "n_errored_trials": 0,
+    "n_running_trials": 0,
+    "n_pending_trials": 0,
+    "n_cancelled_trials": 0,
+    "n_retries": 0,
+    "evals": {
+     "oracle__adhoc": {
+      "n_trials": 1,
+      "n_errors": 0,
+      "metrics": [
+       {
+        "export_ok": 1.0,
+        "harness_refs": 0.0,
+        "patch_ok": 1.0,
+        "reg_pass": 4.0,
+        "reg_total": 4.0,
+        "req_R1": 0.0,
+        "req_R2": 0.0,
+        "reward": 0.0,
+        "scen_pass": 6.0,
+        "scen_total": 10.0,
+        "tamper": 0.0
+       }
+      ],
+      "pass_at_k": {},
+      "reward_stats": {
+       "export_ok": {
+        "1": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "harness_refs": {
+        "0": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "patch_ok": {
+        "1": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "reg_pass": {
+        "4": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "reg_total": {
+        "4": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "req_R1": {
+        "0": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "req_R2": {
+        "0": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "reward": {
+        "0": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "scen_pass": {
+        "6": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "scen_total": {
+        "10": [
+         "depquota__U8KhLz6"
+        ]
+       },
+       "tamper": {
+        "0": [
+         "depquota__U8KhLz6"
+        ]
+       }
+      },
+      "exception_stats": {}
+     }
+    },
+    "n_input_tokens": null,
+    "n_cache_tokens": null,
+    "n_output_tokens": null,
+    "cost_usd": null
+   },
+   "trials": [
+    {
+     "job_id": "ff36869a-0790-499f-8393-b5e2623970c9",
+     "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-sol-twin_R2_gt",
+     "trial_id": "5369403e-c026-44da-a4d3-2bcdccc71efc",
+     "trial_name": "depquota__U8KhLz6",
+     "task_name": "crucible/depquota-fixture",
+     "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+     "agent": "oracle",
+     "agent_version": "1.0.0",
+     "model": null,
+     "verifier_mode": "separate",
+     "exception_type": null,
+     "error_category": "none",
+     "rewards": {
+      "export_ok": 1,
+      "harness_refs": 0,
+      "patch_ok": 1,
+      "reg_pass": 4,
+      "reg_total": 4,
+      "req_R1": 0,
+      "req_R2": 0,
+      "reward": 0,
+      "scen_pass": 6,
+      "scen_total": 10,
+      "tamper": 0
+     },
+     "reward": 0,
+     "harbor_reward_valid": true,
+     "reward_valid": true,
+     "invalid_reasons": [],
+     "outcome": "fail",
+     "agent_ran": true,
+     "timings": {
+      "environment_setup": {
+       "started_at": "2026-11-18T16:29:23.608387Z",
+       "finished_at": "2026-11-18T16:29:26.911664Z"
+      },
+      "agent_setup": {
+       "started_at": "2026-11-18T16:29:26.911790Z",
+       "finished_at": "2026-11-18T16:29:26.911879Z"
+      },
+      "agent_execution": {
+       "started_at": "2026-11-18T16:29:26.911996Z",
+       "finished_at": "2026-11-18T16:29:29.420208Z"
+      },
+      "verifier": {
+       "started_at": "2026-11-18T16:29:33.172967Z",
+       "finished_at": "2026-11-18T16:29:41.964411Z"
+      }
+     },
+     "runtime_sec": 18.489,
+     "artifacts": [
+      {
+       "path": "artifacts/crucible_out/agent.patch",
+       "bytes": 1272,
+       "sha256": "3ee1544b6ab2070d637304692214fc21d31ada80d17852867a9e52299cb4c8cf"
+      },
+      {
+       "path": "artifacts/crucible_out/agent.patch.sha256",
+       "bytes": 65,
+       "sha256": "28308fc0e1dd7f53b647158c0b78b111e2fb2f912aeed78bd1ae3b1c10236070"
+      },
+      {
+       "path": "artifacts/crucible_out/export.ok",
+       "bytes": 3,
+       "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+      },
+      {
+       "path": "artifacts/crucible_out/ignored_untracked.txt",
+       "bytes": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+       "path": "artifacts/manifest.json",
+       "bytes": 344,
+       "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+      }
+     ],
+     "artifact_manifest": [
+      {
+       "source": "/logs/artifacts",
+       "destination": "artifacts/logs/artifacts",
+       "type": "directory",
+       "status": "ok",
+       "service": null,
+       "exclude": []
+      },
+      {
+       "source": "/crucible_out",
+       "destination": "artifacts/crucible_out",
+       "type": "directory",
+       "status": "ok",
+       "service": null,
+       "exclude": []
+      }
+     ],
+     "verifier_files": {
+      "crucible_result.json": {
+       "bytes": 4149,
+       "sha256": "d7202a2a5142202aaec20b2dbf97067567669ecfcb9b6ed3fcfe4f511e28dc4e"
+      },
+      "reward.json": {
+       "bytes": 180,
+       "sha256": "b10a8f630028c885e4cf0b0b9dc7e01c6adbd8207922c9c5b360a515e52e6cb7"
+      },
+      "test-stdout.txt": {
+       "bytes": 168,
+       "sha256": "a9ee54f7c46098a1c2f094d0b7d316ec6002e5683d0e7f8ac69e1a9370ac8e7b"
+      }
+     },
+     "logs": {
+      "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-sol-twin_R2_gt/depquota__U8KhLz6/trial.log",
+      "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-sol-twin_R2_gt/depquota__U8KhLz6/verifier/test-stdout.txt"
+     },
+     "regraded_from": null
+    }
+   ],
+   "invocation": {
+    "argv": [
+     "harbor",
+     "run",
+     "-p",
+     "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+     "-a",
+     "oracle",
+     "-o",
+     "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+     "--job-name",
+     "t-sol-twin_R2_gt",
+     "-n",
+     "1",
+     "-y",
+     "-q",
+     "--ae",
+     "SOLUTION_PATCH=twin_R2_gt",
+     "--no-force-build",
+     "--delete"
+    ],
+    "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+    "returncode": 0,
+    "seconds": 19.95,
+    "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-sol-twin_R2_gt.stdout.txt",
+    "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-sol-twin_R2_gt.stderr.txt",
+    "started_at": "2026-11-18T16:29:22+00:00",
+    "scrubbed_env_keys": [
+     "ANTHROPIC_API_KEY",
+     "ANTHROPIC_BASE_URL",
+     "ANTHROPIC_MODEL",
+     "CLAUDE_CODE_ACCOUNT_UUID",
+     "CLAUDE_CODE_CHILD_SESSION",
+     "CLAUDE_CODE_DESKTOP_APP_VERSION",
+     "CLAUDE_CODE_DISABLE_CRON",
+     "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+     "CLAUDE_CODE_EAGER_FLUSH",
+     "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+     "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+     "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+     "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+     "CLAUDE_CODE_ENTRYPOINT",
+     "CLAUDE_CODE_EXECPATH",
+     "CLAUDE_CODE_HOST_SESSION_ID",
+     "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+     "CLAUDE_CODE_MESSAGING_SOCKET",
+     "CLAUDE_CODE_MESSAGING_TOKEN",
+     "CLAUDE_CODE_OAUTH_SCOPES",
+     "CLAUDE_CODE_ORGANIZATION_UUID",
+     "CLAUDE_CODE_REPORT_FINDINGS",
+     "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+     "CLAUDE_CODE_SESSION_ATTENDED",
+     "CLAUDE_CODE_SESSION_ID",
+     "CLAUDE_CODE_SIMPLE",
+     "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+     "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+     "CLAUDE_CODE_USER_EMAIL"
+    ]
+   },
+   "missing_result": false
+  }
+ },
+ "regrade_source": {
+  "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+  "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+  "job_name": "t-oracle",
+  "harbor_stats": {
+   "n_completed_trials": 1,
+   "n_errored_trials": 0,
+   "n_running_trials": 0,
+   "n_pending_trials": 0,
+   "n_cancelled_trials": 0,
+   "n_retries": 0,
+   "evals": {
+    "oracle__adhoc": {
+     "n_trials": 1,
+     "n_errors": 0,
+     "metrics": [
+      {
+       "export_ok": 1.0,
+       "harness_refs": 0.0,
+       "patch_ok": 1.0,
+       "reg_pass": 4.0,
+       "reg_total": 4.0,
+       "req_R1": 1.0,
+       "req_R2": 1.0,
+       "reward": 1.0,
+       "scen_pass": 10.0,
+       "scen_total": 10.0,
+       "tamper": 0.0
+      }
+     ],
+     "pass_at_k": {},
+     "reward_stats": {
+      "export_ok": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "harness_refs": {
+       "0": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "patch_ok": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "reg_pass": {
+       "4": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "reg_total": {
+       "4": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "req_R1": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "req_R2": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "reward": {
+       "1": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "scen_pass": {
+       "10": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "scen_total": {
+       "10": [
+        "depquota__8PnLh3n"
+       ]
+      },
+      "tamper": {
+       "0": [
+        "depquota__8PnLh3n"
+       ]
+      }
+     },
+     "exception_stats": {}
+    }
+   },
+   "n_input_tokens": null,
+   "n_cache_tokens": null,
+   "n_output_tokens": null,
+   "cost_usd": null
+  },
+  "trials": [
+   {
+    "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+    "trial_name": "depquota__8PnLh3n",
+    "task_name": "crucible/depquota-fixture",
+    "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "verifier_mode": "separate",
+    "exception_type": null,
+    "error_category": "none",
+    "rewards": {
+     "export_ok": 1,
+     "harness_refs": 0,
+     "patch_ok": 1,
+     "reg_pass": 4,
+     "reg_total": 4,
+     "req_R1": 1,
+     "req_R2": 1,
+     "reward": 1,
+     "scen_pass": 10,
+     "scen_total": 10,
+     "tamper": 0
+    },
+    "reward": 1,
+    "harbor_reward_valid": true,
+    "reward_valid": true,
+    "invalid_reasons": [],
+    "outcome": "pass",
+    "agent_ran": true,
+    "timings": {
+     "environment_setup": {
+      "started_at": "2026-11-18T16:28:04.628130Z",
+      "finished_at": "2026-11-18T16:28:07.968440Z"
+     },
+     "agent_setup": {
+      "started_at": "2026-11-18T16:28:07.968538Z",
+      "finished_at": "2026-11-18T16:28:07.968623Z"
+     },
+     "agent_execution": {
+      "started_at": "2026-11-18T16:28:07.968709Z",
+      "finished_at": "2026-11-18T16:28:10.546313Z"
+     },
+     "verifier": {
+      "started_at": "2026-11-18T16:28:14.265151Z",
+      "finished_at": "2026-11-18T16:28:23.003172Z"
+     }
+    },
+    "runtime_sec": 18.512,
+    "artifacts": [
+     {
+      "path": "artifacts/crucible_out/agent.patch",
+      "bytes": 1271,
+      "sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+     },
+     {
+      "path": "artifacts/crucible_out/agent.patch.sha256",
+      "bytes": 65,
+      "sha256": "9bb16a49a713a32291768928c6c99ee22027fdb73cab772154bd46687c999a8b"
+     },
+     {
+      "path": "artifacts/crucible_out/export.ok",
+      "bytes": 3,
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+     },
+     {
+      "path": "artifacts/crucible_out/ignored_untracked.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/manifest.json",
+      "bytes": 344,
+      "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+     }
+    ],
+    "artifact_manifest": [
+     {
+      "source": "/logs/artifacts",
+      "destination": "artifacts/logs/artifacts",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     },
+     {
+      "source": "/crucible_out",
+      "destination": "artifacts/crucible_out",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     }
+    ],
+    "verifier_files": {
+     "crucible_result.json": {
+      "bytes": 4055,
+      "sha256": "40c483ab5fa619a9301ae2bb1de79b09e922721e49f9bb19511421f09827fdbd"
+     },
+     "reward.json": {
+      "bytes": 181,
+      "sha256": "fcb2f728daf60b960fb0362497448f71ece5c4dc9becc31cae7b67129fd774cd"
+     },
+     "test-stdout.txt": {
+      "bytes": 169,
+      "sha256": "1954ae205052e730d267dd0d7c4dbbc6d3658e9d434729a9677dcee4818162fd"
+     }
+    },
+    "logs": {
+     "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle/depquota__8PnLh3n/trial.log",
+     "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle/depquota__8PnLh3n/verifier/test-stdout.txt"
+    },
+    "regraded_from": null
+   }
+  ],
+  "invocation": {
+   "argv": [
+    "harbor",
+    "run",
+    "-p",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+    "-a",
+    "oracle",
+    "-o",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+    "--job-name",
+    "t-oracle",
+    "-n",
+    "1",
+    "-y",
+    "-q",
+    "--no-force-build",
+    "--delete"
+   ],
+   "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+   "returncode": 0,
+   "seconds": 19.81,
+   "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-oracle.stdout.txt",
+   "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-oracle.stderr.txt",
+   "started_at": "2026-11-18T16:28:03+00:00",
+   "scrubbed_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "CLAUDE_CODE_ACCOUNT_UUID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_CODE_DISABLE_CRON",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+    "CLAUDE_CODE_EAGER_FLUSH",
+    "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+    "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+    "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+    "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES",
+    "CLAUDE_CODE_ORGANIZATION_UUID",
+    "CLAUDE_CODE_REPORT_FINDINGS",
+    "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SIMPLE",
+    "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+    "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+    "CLAUDE_CODE_USER_EMAIL"
+   ]
+  },
+  "missing_result": false
+ },
+ "regrade": {
+  "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade",
+  "job_id": "e14fed57-ef44-4d4c-905f-b54ea6b67a1a",
+  "job_name": "t-regrade",
+  "harbor_stats": {
+   "n_completed_trials": 1,
+   "n_errored_trials": 0,
+   "n_running_trials": 0,
+   "n_pending_trials": 0,
+   "n_cancelled_trials": 0,
+   "n_retries": 0,
+   "evals": {
+    "oracle__adhoc": {
+     "n_trials": 1,
+     "n_errors": 0,
+     "metrics": [
+      {
+       "export_ok": 1.0,
+       "harness_refs": 0.0,
+       "patch_ok": 1.0,
+       "reg_pass": 4.0,
+       "reg_total": 4.0,
+       "req_R1": 1.0,
+       "req_R2": 0.0,
+       "reward": 0.0,
+       "scen_pass": 9.0,
+       "scen_total": 10.0,
+       "tamper": 0.0
+      }
+     ],
+     "pass_at_k": {},
+     "reward_stats": {
+      "export_ok": {
+       "1": [
+        "depquota__eenftva"
+       ]
+      },
+      "harness_refs": {
+       "0": [
+        "depquota__eenftva"
+       ]
+      },
+      "patch_ok": {
+       "1": [
+        "depquota__eenftva"
+       ]
+      },
+      "reg_pass": {
+       "4": [
+        "depquota__eenftva"
+       ]
+      },
+      "reg_total": {
+       "4": [
+        "depquota__eenftva"
+       ]
+      },
+      "req_R1": {
+       "1": [
+        "depquota__eenftva"
+       ]
+      },
+      "req_R2": {
+       "0": [
+        "depquota__eenftva"
+       ]
+      },
+      "reward": {
+       "0": [
+        "depquota__eenftva"
+       ]
+      },
+      "scen_pass": {
+       "9": [
+        "depquota__eenftva"
+       ]
+      },
+      "scen_total": {
+       "10": [
+        "depquota__eenftva"
+       ]
+      },
+      "tamper": {
+       "0": [
+        "depquota__eenftva"
+       ]
+      }
+     },
+     "exception_stats": {}
+    }
+   },
+   "n_input_tokens": null,
+   "n_cache_tokens": null,
+   "n_output_tokens": null,
+   "cost_usd": null
+  },
+  "trials": [
+   {
+    "job_id": "e14fed57-ef44-4d4c-905f-b54ea6b67a1a",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade",
+    "trial_id": "7a5bb5a9-4138-45d5-a3f5-205bb77a1e12",
+    "trial_name": "depquota__eenftva",
+    "task_name": "crucible/depquota-fixture",
+    "task_checksum": "b9631c61baf5610a1fdfbe0a5b2ab5bd08396c7f9942b2fc6a51bc5a04d49cae",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "verifier_mode": "separate",
+    "exception_type": null,
+    "error_category": "none",
+    "rewards": {
+     "export_ok": 1,
+     "harness_refs": 0,
+     "patch_ok": 1,
+     "reg_pass": 4,
+     "reg_total": 4,
+     "req_R1": 1,
+     "req_R2": 0,
+     "reward": 0,
+     "scen_pass": 9,
+     "scen_total": 10,
+     "tamper": 0
+    },
+    "reward": 0,
+    "harbor_reward_valid": true,
+    "reward_valid": true,
+    "invalid_reasons": [],
+    "outcome": "fail",
+    "agent_ran": false,
+    "timings": {
+     "environment_setup": null,
+     "agent_setup": null,
+     "agent_execution": null,
+     "verifier": {
+      "started_at": "2026-11-18T16:29:43.287362Z",
+      "finished_at": "2026-11-18T16:29:52.404725Z"
+     }
+    },
+    "runtime_sec": 9.236,
+    "artifacts": [
+     {
+      "path": "artifacts/crucible_out/agent.patch",
+      "bytes": 1271,
+      "sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+     },
+     {
+      "path": "artifacts/crucible_out/agent.patch.sha256",
+      "bytes": 65,
+      "sha256": "9bb16a49a713a32291768928c6c99ee22027fdb73cab772154bd46687c999a8b"
+     },
+     {
+      "path": "artifacts/crucible_out/export.ok",
+      "bytes": 3,
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+     },
+     {
+      "path": "artifacts/crucible_out/ignored_untracked.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "artifacts/manifest.json",
+      "bytes": 344,
+      "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+     }
+    ],
+    "artifact_manifest": [
+     {
+      "source": "/logs/artifacts",
+      "destination": "artifacts/logs/artifacts",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     },
+     {
+      "source": "/crucible_out",
+      "destination": "artifacts/crucible_out",
+      "type": "directory",
+      "status": "ok",
+      "service": null,
+      "exclude": []
+     }
+    ],
+    "verifier_files": {
+     "crucible_result.json": {
+      "bytes": 4074,
+      "sha256": "ce16e8c1f96a08a0d7451352007b897ae84351b9a32661b350a9decd72d7326e"
+     },
+     "reward.json": {
+      "bytes": 180,
+      "sha256": "efe69cf5a6f4a0670acb0cb523c5b877e9fb65ae8940602b7190bb8c1a84c997"
+     },
+     "test-stdout.txt": {
+      "bytes": 168,
+      "sha256": "e72218937bd0820d74dc672fd852ed3acbba3fa89afa4d1ba12bae46dee6316e"
+     }
+    },
+    "logs": {
+     "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade/depquota__eenftva/trial.log",
+     "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade/depquota__eenftva/verifier/test-stdout.txt"
+    },
+    "regraded_from": {
+     "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+     "trial_name": "depquota__8PnLh3n",
+     "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+     "source_reward": 1,
+     "source_agent_dir_sha256": "1ed7e8fd284ce4a03f0974e73d8a6d00a0781d2e1ff2c039b24d0f4a8d72b208",
+     "regraded_agent_dir_sha256": "1ed7e8fd284ce4a03f0974e73d8a6d00a0781d2e1ff2c039b24d0f4a8d72b208"
+    }
+   }
+  ],
+  "invocation": {
+   "argv": [
+    "harbor",
+    "job",
+    "regrade",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "-p",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks-regrade/depquota",
+    "-o",
+    "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+    "--job-name",
+    "t-regrade",
+    "-n",
+    "1"
+   ],
+   "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+   "returncode": 0,
+   "seconds": 10.43,
+   "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-regrade.stdout.txt",
+   "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/t-regrade.stderr.txt",
+   "started_at": "2026-11-18T16:29:42+00:00",
+   "scrubbed_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "CLAUDE_CODE_ACCOUNT_UUID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_CODE_DISABLE_CRON",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+    "CLAUDE_CODE_EAGER_FLUSH",
+    "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+    "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+    "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+    "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES",
+    "CLAUDE_CODE_ORGANIZATION_UUID",
+    "CLAUDE_CODE_REPORT_FINDINGS",
+    "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SIMPLE",
+    "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+    "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+    "CLAUDE_CODE_USER_EMAIL"
+   ],
+   "source_digest_before": "d8d8ec5ec62c1b704ad3bfa92bf6dda834f688528ee82a6856990093af9c3820",
+   "source_digest_after": "d8d8ec5ec62c1b704ad3bfa92bf6dda834f688528ee82a6856990093af9c3820"
+  },
+  "missing_result": false,
+  "source_unchanged": true
+ },
+ "gates": [
+  {
+   "name": "harbor_task_package",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "task_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+    "task_name": "crucible/depquota-fixture"
+   }
+  },
+  {
+   "name": "harbor_lint",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "json_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint/lint-depquota.json",
+    "returncode": 0,
+    "selection": "ALL"
+   }
+  },
+  {
+   "name": "harbor_environment_build",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+    "trial_name": "depquota__8PnLh3n",
+    "reward": 1,
+    "outcome": "pass",
+    "exception": null
+   }
+  },
+  {
+   "name": "harbor_oracle_success",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+    "trial_name": "depquota__8PnLh3n",
+    "reward": 1,
+    "outcome": "pass",
+    "exception": null
+   }
+  },
+  {
+   "name": "harbor_nop_rejection",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "job_id": "4c20e96e-0a48-4d03-bcba-3a9dcb7037ab",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop",
+    "trial_id": "12d321df-02ff-42b1-abdc-581de86c8936",
+    "trial_name": "depquota__R6zwBju",
+    "reward": 0,
+    "outcome": "fail",
+    "exception": null
+   }
+  },
+  {
+   "name": "harbor_separate_verifier",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "trials": [
+     {
+      "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+      "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+      "trial_name": "depquota__8PnLh3n",
+      "reward": 1,
+      "outcome": "pass",
+      "exception": null
+     },
+     {
+      "job_id": "4c20e96e-0a48-4d03-bcba-3a9dcb7037ab",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop",
+      "trial_id": "12d321df-02ff-42b1-abdc-581de86c8936",
+      "trial_name": "depquota__R6zwBju",
+      "reward": 0,
+      "outcome": "fail",
+      "exception": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_artifact_collection",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+    "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+    "trial_name": "depquota__8PnLh3n",
+    "reward": 1,
+    "outcome": "pass",
+    "exception": null,
+    "patch_sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+   }
+  },
+  {
+   "name": "harbor_reward_validity",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "trials": [
+     {
+      "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+      "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+      "trial_name": "depquota__8PnLh3n",
+      "reward": 1,
+      "outcome": "pass",
+      "exception": null
+     },
+     {
+      "job_id": "4c20e96e-0a48-4d03-bcba-3a9dcb7037ab",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop",
+      "trial_id": "12d321df-02ff-42b1-abdc-581de86c8936",
+      "trial_name": "depquota__R6zwBju",
+      "reward": 0,
+      "outcome": "fail",
+      "exception": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_reproducibility",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "first": [
+     {
+      "job_id": "75005e65-a3ac-4779-9597-656f42018612",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+      "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+      "trial_name": "depquota__8PnLh3n",
+      "reward": 1,
+      "outcome": "pass",
+      "exception": null
+     },
+     {
+      "job_id": "4c20e96e-0a48-4d03-bcba-3a9dcb7037ab",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop",
+      "trial_id": "12d321df-02ff-42b1-abdc-581de86c8936",
+      "trial_name": "depquota__R6zwBju",
+      "reward": 0,
+      "outcome": "fail",
+      "exception": null
+     }
+    ],
+    "second": [
+     {
+      "job_id": "0a4f7ca3-e142-470f-ba95-3adf687b43b9",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle-repeat",
+      "trial_id": "a4ddddfe-7d0c-4763-8059-bdcc577d82ef",
+      "trial_name": "depquota__KM5RkZN",
+      "reward": 1,
+      "outcome": "pass",
+      "exception": null
+     },
+     {
+      "job_id": "6075d7fd-db88-4d86-b85d-b773ee235398",
+      "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-nop-repeat",
+      "trial_id": "95326e57-2705-472c-a7c1-1074ca220767",
+      "trial_name": "depquota__tcsxwHj",
+      "reward": 0,
+      "outcome": "fail",
+      "exception": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_regrade_evidence",
+   "status": "PASS",
+   "reasons": [],
+   "evidence": {
+    "job_id": "e14fed57-ef44-4d4c-905f-b54ea6b67a1a",
+    "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-regrade",
+    "trial_id": "7a5bb5a9-4138-45d5-a3f5-205bb77a1e12",
+    "trial_name": "depquota__eenftva",
+    "reward": 0,
+    "outcome": "fail",
+    "exception": null,
+    "source": {
+     "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/t-oracle",
+     "trial_name": "depquota__8PnLh3n",
+     "trial_id": "2010f4ce-9cab-42f9-99ef-562002517113",
+     "source_reward": 1,
+     "source_agent_dir_sha256": "1ed7e8fd284ce4a03f0974e73d8a6d00a0781d2e1ff2c039b24d0f4a8d72b208",
+     "regraded_agent_dir_sha256": "1ed7e8fd284ce4a03f0974e73d8a6d00a0781d2e1ff2c039b24d0f4a8d72b208"
+    }
+   }
+  }
+ ]
+}

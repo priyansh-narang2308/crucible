@@ -1,0 +1,100 @@
+{
+    "schema_version": 1,
+    "id": "0a4f7ca3-e142-470f-ba95-3adf687b43b9",
+    "started_at": "2026-11-18T21:58:43.431965",
+    "updated_at": "2026-11-18T21:59:02.329918",
+    "finished_at": "2026-11-18T21:59:02.329918",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "export_ok": 1.0,
+                        "harness_refs": 0.0,
+                        "patch_ok": 1.0,
+                        "reg_pass": 4.0,
+                        "reg_total": 4.0,
+                        "req_R1": 1.0,
+                        "req_R2": 1.0,
+                        "reward": 1.0,
+                        "scen_pass": 10.0,
+                        "scen_total": 10.0,
+                        "tamper": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "export_ok": {
+                        "1": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "harness_refs": {
+                        "0": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "patch_ok": {
+                        "1": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "reg_pass": {
+                        "4": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "reg_total": {
+                        "4": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "req_R1": {
+                        "1": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "req_R2": {
+                        "1": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "reward": {
+                        "1": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "scen_pass": {
+                        "10": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "scen_total": {
+                        "10": [
+                            "depquota__KM5RkZN"
+                        ]
+                    },
+                    "tamper": {
+                        "0": [
+                            "depquota__KM5RkZN"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

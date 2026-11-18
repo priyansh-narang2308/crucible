@@ -1,0 +1,26 @@
+{
+ "crucible_commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+ "environment": {
+  "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "requirements_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test_deps": [
+   "pytest==8.3.3"
+  ]
+ },
+ "harbor_version": "0.26.0",
+ "package": {
+  "environment_tree_sha256": "49656d59f9f1755380dee0c26430e8b6fdef35de187fc1a73f2ee8ecd8271eb8",
+  "reference_patch_sha256": "32401bb5e1de8e27ede1f58c30f7b2641560414551d40ec9e07f91208133d2db",
+  "verifier_tree_sha256": "7d432ef42eb5171cfa9b797ad8dab5656ed5ff4b5a526eb7c5abf1d2d35eabd4"
+ },
+ "repository": {
+  "commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+  "dirty": false,
+  "excluded": [],
+  "lockfiles": {},
+  "n_files": 5,
+  "repo_name": "crucible",
+  "subpath": "fixtures/minishop/repo",
+  "tree_sha256": "51bbb81925a1d520a03262f47ccd13ff1eb239b1a7ce4e0d06d8199a5fe94270"
+ }
+}

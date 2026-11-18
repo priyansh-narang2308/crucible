@@ -1,0 +1,7 @@
+Skipping image OS validation for hb__a43676c012c275932d76c3fad76642e8: docker inspect returned 1
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Running collect hook in service 'main': '/opt/crucible/export_patch.sh'
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__3855baeaace3947c9231088a341419c5: docker inspect returned 1
+Trial verifier-timeout__dfxEAa3 failed: Verifier execution timed out after 15.0 seconds

@@ -1,0 +1,30 @@
+{
+ "agent-timeout-15s": {
+  "outcome": "fail",
+  "reward": 0,
+  "reward_valid": true,
+  "harbor_reward_valid": true,
+  "exception_type": "AgentTimeoutError",
+  "error_category": "agent",
+  "invalid_reasons": [],
+  "agent_ran": true,
+  "job": "to-agent",
+  "seconds": 35.99
+ },
+ "verifier-timeout-15s": {
+  "outcome": "invalid",
+  "reward": null,
+  "reward_valid": false,
+  "harbor_reward_valid": false,
+  "exception_type": "VerifierTimeoutError",
+  "error_category": "verifier",
+  "invalid_reasons": [
+   "no verifier rewards recorded",
+   "Harbor marked the reward invalid",
+   "VerifierTimeoutError: Harbor error policy says the reward is not valid"
+  ],
+  "agent_ran": true,
+  "job": "to-verifier",
+  "seconds": 34.3
+ }
+}

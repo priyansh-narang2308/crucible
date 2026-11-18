@@ -1,0 +1,6 @@
+[
+ "tests/test_quota.py::test_add_and_remaining",
+ "tests/test_quota.py::test_negative_add_rejected",
+ "tests/test_quota.py::test_limit_must_be_positive",
+ "tests/test_quota.py::test_describe_uses_installed_humanize"
+]

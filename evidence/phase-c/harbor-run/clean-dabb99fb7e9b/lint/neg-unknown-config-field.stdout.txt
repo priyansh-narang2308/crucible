@@ -1,0 +1,9 @@
+[
+  {
+    "rule": "unknown-config-field",
+    "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint-neg/unknown-config-field/task.toml",
+    "message": "Unknown field 'verifier.environment.bogus'; remove or correct it. Did you mean 'gpus'?",
+    "line": null,
+    "column": null
+  }
+]

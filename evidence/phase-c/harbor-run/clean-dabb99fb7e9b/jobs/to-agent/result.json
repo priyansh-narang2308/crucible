@@ -1,0 +1,104 @@
+{
+    "schema_version": 1,
+    "id": "b372df9a-47d9-4c8c-98ef-1ff2c4356c63",
+    "started_at": "2026-11-18T22:05:59.710048",
+    "updated_at": "2026-11-18T22:06:34.559100",
+    "finished_at": "2026-11-18T22:06:34.559100",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "export_ok": 1.0,
+                        "harness_refs": 0.0,
+                        "patch_ok": 1.0,
+                        "reg_pass": 4.0,
+                        "reg_total": 4.0,
+                        "req_R1": 0.0,
+                        "req_R2": 0.0,
+                        "reward": 0.0,
+                        "scen_pass": 3.0,
+                        "scen_total": 10.0,
+                        "tamper": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "export_ok": {
+                        "1": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "harness_refs": {
+                        "0": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "patch_ok": {
+                        "1": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "reg_pass": {
+                        "4": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "reg_total": {
+                        "4": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "req_R1": {
+                        "0": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "req_R2": {
+                        "0": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "reward": {
+                        "0": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "scen_pass": {
+                        "3": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "scen_total": {
+                        "10": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    },
+                    "tamper": {
+                        "0": [
+                            "agent-timeout__NpAKVaF"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "agent-timeout__NpAKVaF"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

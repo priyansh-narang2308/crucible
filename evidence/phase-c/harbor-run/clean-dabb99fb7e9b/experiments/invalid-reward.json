@@ -1,0 +1,83 @@
+{
+ "no-reward-file": {
+  "test_sh": "echo 'verifier ran but wrote nothing'\n",
+  "outcome": "invalid",
+  "reward": null,
+  "reward_valid": false,
+  "harbor_reward_valid": false,
+  "exception_type": "RewardFileNotFoundError",
+  "error_category": "verifier",
+  "invalid_reasons": [
+   "no verifier rewards recorded",
+   "Harbor marked the reward invalid",
+   "RewardFileNotFoundError: Harbor error policy says the reward is not valid"
+  ],
+  "agent_ran": true,
+  "job": "inv-no-reward-file",
+  "seconds": 19.39
+ },
+ "malformed-json": {
+  "test_sh": "printf '{not json' > /logs/verifier/reward.json\n",
+  "outcome": "invalid",
+  "reward": null,
+  "reward_valid": false,
+  "harbor_reward_valid": false,
+  "exception_type": "VerifierOutputParseError",
+  "error_category": "verifier",
+  "invalid_reasons": [
+   "no verifier rewards recorded",
+   "Harbor marked the reward invalid",
+   "VerifierOutputParseError: Harbor error policy says the reward is not valid"
+  ],
+  "agent_ran": true,
+  "job": "inv-malformed-json",
+  "seconds": 19.25
+ },
+ "out-of-range": {
+  "test_sh": "echo '{\"reward\": 1.5}' > /logs/verifier/reward.json\n",
+  "outcome": "invalid",
+  "reward": 1.5,
+  "reward_valid": false,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [
+   "reward 1.5 outside [0, 1]"
+  ],
+  "agent_ran": true,
+  "job": "inv-out-of-range",
+  "seconds": 19.15
+ },
+ "missing-reward-key": {
+  "test_sh": "echo '{\"score\": 1}' > /logs/verifier/reward.json\n",
+  "outcome": "invalid",
+  "reward": null,
+  "reward_valid": false,
+  "harbor_reward_valid": true,
+  "exception_type": null,
+  "error_category": "none",
+  "invalid_reasons": [
+   "rewards lack the 'reward' key"
+  ],
+  "agent_ran": true,
+  "job": "inv-missing-reward-key",
+  "seconds": 19.31
+ },
+ "empty-file": {
+  "test_sh": ": > /logs/verifier/reward.json\n",
+  "outcome": "invalid",
+  "reward": null,
+  "reward_valid": false,
+  "harbor_reward_valid": false,
+  "exception_type": "RewardFileEmptyError",
+  "error_category": "verifier",
+  "invalid_reasons": [
+   "no verifier rewards recorded",
+   "Harbor marked the reward invalid",
+   "RewardFileEmptyError: Harbor error policy says the reward is not valid"
+  ],
+  "agent_ran": true,
+  "job": "inv-empty-file",
+  "seconds": 19.31
+ }
+}

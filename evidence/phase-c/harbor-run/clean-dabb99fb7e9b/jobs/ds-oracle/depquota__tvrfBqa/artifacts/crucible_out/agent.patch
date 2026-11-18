@@ -1,0 +1,40 @@
+diff --git a/src/depquota/errors.py b/src/depquota/errors.py
+index fd91d3b..5163555 100644
+--- a/src/depquota/errors.py
++++ b/src/depquota/errors.py
+@@ -1,2 +1,6 @@
+ class QuotaError(Exception):
+     """Base class for quota errors."""
++
++
++class QuotaExceeded(QuotaError):
++    """Raised when an addition would take usage above the limit."""
+diff --git a/src/depquota/quota.py b/src/depquota/quota.py
+index 7eb9571..ebfceb9 100644
+--- a/src/depquota/quota.py
++++ b/src/depquota/quota.py
+@@ -1,5 +1,7 @@
+ import humanize
+ 
++from depquota.errors import QuotaExceeded
++
+ 
+ class Quota:
+     """Tracks bytes used against a fixed limit."""
+@@ -13,6 +15,8 @@ class Quota:
+     def add(self, n: int) -> None:
+         if n < 0:
+             raise ValueError("n must be non-negative")
++        if self.used + n > self.limit:
++            raise QuotaExceeded(f"{n} more bytes would exceed the limit of {self.limit}")
+         self.used += n
+ 
+     def remaining(self) -> int:
+@@ -20,3 +24,7 @@ class Quota:
+ 
+     def describe(self) -> str:
+         return f"{humanize.naturalsize(self.used)} used"
++
++    def usage_line(self) -> str:
++        pct = self.used * 100 // self.limit
++        return f"{humanize.naturalsize(self.used)} of {humanize.naturalsize(self.limit)} ({pct}%)"

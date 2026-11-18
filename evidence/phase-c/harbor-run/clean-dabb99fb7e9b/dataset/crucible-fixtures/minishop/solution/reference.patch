@@ -1,0 +1,61 @@
+diff --git a/shop/cart.py b/shop/cart.py
+index f50bbda92e104ea7bc2ea073af4322d9809f5e80..04bc14d2336c4a3a1cd850afb774bdb07ecbed8c 100644
+--- a/shop/cart.py
++++ b/shop/cart.py
+@@ -1,4 +1,12 @@
+-from decimal import Decimal
++from decimal import ROUND_HALF_UP, Decimal
++
++from shop.errors import IneligibleCode, InvalidCode
++
++_CENT = Decimal("0.01")
++_CODES = {
++    "SAVE10": (Decimal("0.10"), Decimal("0.00")),
++    "SPEND50": (Decimal("0.15"), Decimal("50.00")),
++}
+ 
+ 
+ class Cart:
+@@ -6,6 +14,7 @@ class Cart:
+ 
+     def __init__(self):
+         self.items = {}
++        self.code = None
+ 
+     def add(self, sku, qty, unit_price):
+         if qty <= 0:
+@@ -20,5 +29,18 @@ class Cart:
+     def subtotal(self):
+         return sum((q * p for q, p in self.items.values()), Decimal("0.00"))
+ 
++    def apply_code(self, code):
++        if code not in _CODES:
++            raise InvalidCode(code)
++        _, minimum = _CODES[code]
++        if self.subtotal() >= minimum:
++            self.code = code
++        else:
++            raise IneligibleCode(code)
++
+     def total(self):
+-        return self.subtotal()
++        sub = self.subtotal()
++        if self.code is None:
++            return sub
++        rate, _ = _CODES[self.code]
++        return (sub * (1 - rate)).quantize(_CENT, rounding=ROUND_HALF_UP)
+diff --git a/shop/errors.py b/shop/errors.py
+index 6459ffdf79ba043a4be59ce248e817475e74682c..4dd96bec2970889adc6b58ab596712ee91d5a0d4 100644
+--- a/shop/errors.py
++++ b/shop/errors.py
+@@ -1,2 +1,10 @@
+ class ShopError(Exception):
+     """Base class for shop errors."""
++
++
++class InvalidCode(ShopError):
++    """Raised when a discount code is unknown."""
++
++
++class IneligibleCode(ShopError):
++    """Raised when a known code's conditions are not met."""

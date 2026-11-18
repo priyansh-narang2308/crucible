@@ -1,0 +1,315 @@
+{
+ "provenance": {
+  "agents_used": [
+   "oracle",
+   "nop"
+  ],
+  "anthropic_api_calls": 0,
+  "docker_images_after": {
+   "crucible-baseline:027b95705d6e": "cf0e2d9ead3e",
+   "crucible-baseline:9749c742acad": "d79effdeab2a",
+   "crucible-fixture-agent:test": "a98192e14519",
+   "crucible-fixture-depquota-verifier:clean-dabb99fb7e9b": "5ff0ecae3747",
+   "crucible-fixture-depquota-verifier:dev": "79d2522a24e6",
+   "crucible-fixture-depquota-verifier:dev3": "6a330cbd5ba3",
+   "crucible-fixture-depquota-verifier:pytest-dev": "6d8de24d76d7",
+   "crucible-fixture-e2e-r1a:latest": "4e2079326731",
+   "crucible-fixture-e2e:test": "73bd2d59d6c3",
+   "crucible-fixture-repair-r1a:latest": "d4e4518dc8a4",
+   "crucible-fixture-repair:rec": "768ba73a5eac",
+   "crucible-fixture-repair:test": "6f5fccd9e1e6",
+   "crucible-fixture-srclayout-noroots:test": "845719eff343",
+   "crucible-fixture-srclayout-roots:test": "355223e27fac",
+   "crucible-fixture-verifier:test": "8ba0d84b50ac"
+  },
+  "docker_images_before": {
+   "crucible-baseline:027b95705d6e": "d5c22674f181",
+   "crucible-baseline:9749c742acad": "d79effdeab2a",
+   "crucible-fixture-agent:test": "3a636fc99ef1",
+   "crucible-fixture-depquota-verifier:dev": "79d2522a24e6",
+   "crucible-fixture-depquota-verifier:dev3": "6a330cbd5ba3",
+   "crucible-fixture-depquota-verifier:pytest-dev": "6d8de24d76d7",
+   "crucible-fixture-e2e-r1a:latest": "99ba1cf5ee2a",
+   "crucible-fixture-e2e:test": "7c7998ba3bf2",
+   "crucible-fixture-repair-r1a:latest": "e95389da37b1",
+   "crucible-fixture-repair:rec": "768ba73a5eac",
+   "crucible-fixture-repair:test": "d475ba915f53",
+   "crucible-fixture-srclayout-noroots:test": "477184f920a1",
+   "crucible-fixture-srclayout-roots:test": "5f80a43a726c",
+   "crucible-fixture-verifier:test": "53c17f37523d"
+  },
+  "docker_server": "29.9.3",
+  "finished": "2026-11-18T16:37:28+00:00",
+  "git_commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+  "git_tree": "8df213cd059e8d35863ea441301aa3129401f9be",
+  "harbor": "0.26.0",
+  "harbor_build_dir": "build/phase-c/clean-dabb99fb7e9b",
+  "paid_model_calls": 0,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "pytest": "8.3.3",
+  "python": "3.12.12",
+  "source_tree_sha256": "1cc9fe0142dde2d65023033f7e71f22f45a319152e0907fc05575669cf78e066",
+  "started": "2026-11-18T16:22:33+00:00",
+  "working_tree": "clean",
+  "working_tree_after": "clean"
+ },
+ "suites": {
+  "1-unit": {
+   "collected": 116,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 116,
+   "paths": [
+    "tests/unit"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 2.4,
+   "skipped": 0,
+   "title": "Pure unit suite"
+  },
+  "10-harbor-phase-a-regression": {
+   "collected": 9,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 9,
+   "paths": [
+    "tests/harbor"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 97.1,
+   "skipped": 0,
+   "title": "Harbor fixture regression (Phase A H1-H8, real harbor)"
+  },
+  "11-harbor-integration": {
+   "categories": {
+    "test_c01_task_packaging": {
+     "collected": 3,
+     "failed": 0,
+     "passed": 3,
+     "skipped": 0
+    },
+    "test_c02_lint": {
+     "collected": 7,
+     "failed": 0,
+     "passed": 7,
+     "skipped": 0
+    },
+    "test_c03_dependency_environment": {
+     "collected": 3,
+     "failed": 0,
+     "passed": 3,
+     "skipped": 0
+    },
+    "test_c04_oracle": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c05_nop": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c06_patch_transfer": {
+     "collected": 3,
+     "failed": 0,
+     "passed": 3,
+     "skipped": 0
+    },
+    "test_c07_separate_verifier": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c08_reward_ingestion": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c09_invalid_reward": {
+     "collected": 6,
+     "failed": 0,
+     "passed": 6,
+     "skipped": 0
+    },
+    "test_c10_regrade": {
+     "collected": 2,
+     "failed": 0,
+     "passed": 2,
+     "skipped": 0
+    },
+    "test_c11_network_policy": {
+     "collected": 8,
+     "failed": 0,
+     "passed": 8,
+     "skipped": 0
+    },
+    "test_c12_dataset": {
+     "collected": 4,
+     "failed": 0,
+     "passed": 4,
+     "skipped": 0
+    },
+    "test_c13_resources_timeouts": {
+     "collected": 6,
+     "failed": 0,
+     "passed": 6,
+     "skipped": 0
+    },
+    "test_c14_certification_gates": {
+     "collected": 4,
+     "failed": 0,
+     "passed": 4,
+     "skipped": 0
+    }
+   },
+   "collected": 54,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 54,
+   "paths": [
+    "tests/harbor_c"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 574.4,
+   "skipped": 0,
+   "title": "Phase C Harbor integration, 14 categories (real harbor)"
+  },
+  "2-role-information-flow": {
+   "collected": 18,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 18,
+   "paths": [
+    "tests/flow"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.7,
+   "skipped": 0,
+   "title": "Role-information-flow suite"
+  },
+  "3-holdout-integrity": {
+   "collected": 27,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 27,
+   "paths": [
+    "tests/holdout_gate"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 18.0,
+   "skipped": 0,
+   "title": "Holdout-integrity suite"
+  },
+  "4-reviewer-independence": {
+   "collected": 22,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 22,
+   "paths": [
+    "tests/reviewers"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.5,
+   "skipped": 0,
+   "title": "Reviewer-independence suite"
+  },
+  "5-repair-offline-replay": {
+   "collected": 14,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 14,
+   "paths": [
+    "tests/repair/test_repair_loop_replay.py"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 10.9,
+   "skipped": 0,
+   "title": "Repair-loop offline replay suite"
+  },
+  "6-security-attacks": {
+   "collected": 38,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 38,
+   "paths": [
+    "tests/security/test_verifier_attacks.py",
+    "tests/security/test_regression_observation.py"
+   ],
+   "residual_demonstrations": [
+    "tests.security.test_regression_observation::test_R12_targeted_record_and_exit_forgery_RESIDUAL",
+    "tests.security.test_regression_observation::test_R13_targeted_in_process_runner_tampering_RESIDUAL"
+   ],
+   "seconds": 72.6,
+   "skipped": 0,
+   "title": "Security attack suite (Docker)"
+  },
+  "7-docker-verifier": {
+   "collected": 14,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 14,
+   "paths": [
+    "tests/security/test_certify_fixture.py",
+    "tests/security/test_src_layout.py",
+    "tests/repair/test_repair_docker.py"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 53.0,
+   "skipped": 0,
+   "title": "Docker verifier suite"
+  },
+  "8-e2e-cli": {
+   "collected": 4,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 4,
+   "paths": [
+    "tests/e2e"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 64.9,
+   "skipped": 0,
+   "title": "Fixture end-to-end CLI suite (Docker)"
+  },
+  "9-policy-approval": {
+   "collected": 12,
+   "errors": 0,
+   "exit_code": 0,
+   "failed": 0,
+   "failures": [],
+   "passed": 12,
+   "paths": [
+    "tests/policy"
+   ],
+   "residual_demonstrations": [],
+   "seconds": 0.5,
+   "skipped": 0,
+   "title": "Policy-approval suite (pre-flight 1)"
+  }
+ }
+}

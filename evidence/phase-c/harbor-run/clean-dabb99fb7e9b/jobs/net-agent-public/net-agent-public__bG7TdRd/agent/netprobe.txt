@@ -1,0 +1,1 @@
+{"https_example": "open (HTTP 200)", "http_ip": "blocked (HTTPError)", "dns": "resolves"}

@@ -1,0 +1,6 @@
+[
+ "tests/test_cart.py::test_add_and_subtotal",
+ "tests/test_cart.py::test_add_same_sku_accumulates",
+ "tests/test_cart.py::test_remove",
+ "tests/test_cart.py::test_qty_must_be_positive"
+]

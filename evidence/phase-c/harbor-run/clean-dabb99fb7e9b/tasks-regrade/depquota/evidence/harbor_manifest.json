@@ -1,0 +1,41 @@
+{
+ "certification_run_id": "clean-dabb99fb7e9b",
+ "contract_sha256": "2845bca763469f36e825d8e521eeb9dd758c6820962708ba8b2dcb5492273df6",
+ "crucible_commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+ "crucible_version": "0.1.0",
+ "environment": {
+  "agent_dockerfile_sha256": "018194aa27ac6a214e352efc084270af45ae4ce7ee5a4fa2b5f5b81cbe8490b8",
+  "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "environment_tree_sha256": "fd2275687df732191334eece80fafb9e25ce4421513de8824cdddbd69127ed94",
+  "import_roots": [
+   "src"
+  ],
+  "requirements": [
+   "humanize==4.9.0",
+   "pytest==8.3.3"
+  ],
+  "requirements_sha256": "d4374bee31b7ad1dd15e9c81d24501eef00a1519df73ecbcbf3328ad785a28c1",
+  "verifier_dockerfile_sha256": "2887b790014d6c7109dbd52bf58d1c8ae721cb7aa5bf1e12baac41e29685540a",
+  "verifier_tree_sha256": "3ad26a2f2fbc9d234ffd6f91b829149783314f52fa80340939c9027ebd5a7918"
+ },
+ "harbor_pinned": "0.26.0",
+ "harbor_task_name": "crucible/depquota-fixture",
+ "harbor_version": "0.26.0",
+ "label": "SYNTHETIC FIXTURE",
+ "lint": {
+  "findings": [],
+  "json_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint/lint-depquota.json",
+  "returncode": 0,
+  "selection": "ALL",
+  "status": "clean"
+ },
+ "schema": "crucible-harbor-manifest/1",
+ "starting_repository": {
+  "commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+  "dirty": false,
+  "subpath": "fixtures/depquota/repo",
+  "tree_sha256": "5e009fcf9249ca8431981724fff915d83c6f5ce328e6e6af48fb1bdcb89f661f"
+ },
+ "task_id": "depquota-limit-and-usage-line",
+ "task_toml_sha256": "1cc598bfa7fe268d2d875de873cead6df253b2b3d99da4b33a1a6a7fadcf7b4d"
+}

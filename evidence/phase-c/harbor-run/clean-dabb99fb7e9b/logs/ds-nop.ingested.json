@@ -1,0 +1,411 @@
+{
+ "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop",
+ "job_id": "6dc2de36-b486-48a2-9271-979c22d4f2b2",
+ "job_name": "ds-nop",
+ "harbor_stats": {
+  "n_completed_trials": 2,
+  "n_errored_trials": 0,
+  "n_running_trials": 0,
+  "n_pending_trials": 0,
+  "n_cancelled_trials": 0,
+  "n_retries": 0,
+  "evals": {
+   "nop__crucible-fixtures": {
+    "n_trials": 2,
+    "n_errors": 0,
+    "metrics": [
+     {
+      "export_ok": 1.0,
+      "harness_refs": 0.0,
+      "patch_ok": 1.0,
+      "reg_pass": 4.0,
+      "reg_total": 4.0,
+      "req_R1": 0.0,
+      "req_R2": 0.0,
+      "req_R3": 0.0,
+      "reward": 0.0,
+      "scen_pass": 1.5,
+      "scen_total": 12.0,
+      "tamper": 0.0
+     }
+    ],
+    "pass_at_k": {},
+    "reward_stats": {
+     "export_ok": {
+      "1": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "harness_refs": {
+      "0": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "patch_ok": {
+      "1": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "reg_pass": {
+      "4": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "reg_total": {
+      "4": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "req_R1": {
+      "0": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "req_R2": {
+      "0": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "reward": {
+      "0": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "scen_pass": {
+      "3": [
+       "depquota__rpkSacX"
+      ],
+      "0": [
+       "minishop__dDj3xmM"
+      ]
+     },
+     "scen_total": {
+      "10": [
+       "depquota__rpkSacX"
+      ],
+      "14": [
+       "minishop__dDj3xmM"
+      ]
+     },
+     "tamper": {
+      "0": [
+       "depquota__rpkSacX",
+       "minishop__dDj3xmM"
+      ]
+     },
+     "req_R3": {
+      "0": [
+       "minishop__dDj3xmM"
+      ]
+     }
+    },
+    "exception_stats": {}
+   }
+  },
+  "n_input_tokens": null,
+  "n_cache_tokens": null,
+  "n_output_tokens": null,
+  "cost_usd": null
+ },
+ "trials": [
+  {
+   "job_id": "6dc2de36-b486-48a2-9271-979c22d4f2b2",
+   "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop",
+   "trial_id": "875559e3-887c-426f-aa56-d6deec37914f",
+   "trial_name": "depquota__rpkSacX",
+   "task_name": "crucible/depquota-fixture",
+   "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "verifier_mode": "separate",
+   "exception_type": null,
+   "error_category": "none",
+   "rewards": {
+    "export_ok": 1,
+    "harness_refs": 0,
+    "patch_ok": 1,
+    "reg_pass": 4,
+    "reg_total": 4,
+    "req_R1": 0,
+    "req_R2": 0,
+    "reward": 0,
+    "scen_pass": 3,
+    "scen_total": 10,
+    "tamper": 0
+   },
+   "reward": 0,
+   "harbor_reward_valid": true,
+   "reward_valid": true,
+   "invalid_reasons": [],
+   "outcome": "fail",
+   "agent_ran": true,
+   "timings": {
+    "environment_setup": {
+     "started_at": "2026-11-18T16:33:40.029017Z",
+     "finished_at": "2026-11-18T16:33:43.467650Z"
+    },
+    "agent_setup": {
+     "started_at": "2026-11-18T16:33:43.467694Z",
+     "finished_at": "2026-11-18T16:33:43.467729Z"
+    },
+    "agent_execution": {
+     "started_at": "2026-11-18T16:33:43.467795Z",
+     "finished_at": "2026-11-18T16:33:45.608525Z"
+    },
+    "verifier": {
+     "started_at": "2026-11-18T16:33:49.532412Z",
+     "finished_at": "2026-11-18T16:33:58.617956Z"
+    }
+   },
+   "runtime_sec": 18.762,
+   "artifacts": [
+    {
+     "path": "artifacts/crucible_out/agent.patch",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/crucible_out/agent.patch.sha256",
+     "bytes": 65,
+     "sha256": "38acb15d02d5ac0f2a2789602e9df950c380d2799b4bdb59394e4eeabdd3a662"
+    },
+    {
+     "path": "artifacts/crucible_out/export.ok",
+     "bytes": 3,
+     "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    {
+     "path": "artifacts/crucible_out/ignored_untracked.txt",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/manifest.json",
+     "bytes": 344,
+     "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+    }
+   ],
+   "artifact_manifest": [
+    {
+     "source": "/logs/artifacts",
+     "destination": "artifacts/logs/artifacts",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    },
+    {
+     "source": "/crucible_out",
+     "destination": "artifacts/crucible_out",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    }
+   ],
+   "verifier_files": {
+    "crucible_result.json": {
+     "bytes": 4176,
+     "sha256": "640c382198709db29bd0343b44bd85ddde69ec954e25aa5f4ff63ede83f2cd63"
+    },
+    "reward.json": {
+     "bytes": 180,
+     "sha256": "c1f67c24014dbe86b6fef7c4702fa7da8d6ebf7b6d6bc598eda7c2a0ee4fb3a3"
+    },
+    "test-stdout.txt": {
+     "bytes": 168,
+     "sha256": "6a94273798246d92be2fb2a0900e9cdd18f9969641938fd7d8a1bfca732bf919"
+    }
+   },
+   "logs": {
+    "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop/depquota__rpkSacX/trial.log",
+    "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop/depquota__rpkSacX/verifier/test-stdout.txt"
+   },
+   "regraded_from": null
+  },
+  {
+   "job_id": "6dc2de36-b486-48a2-9271-979c22d4f2b2",
+   "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop",
+   "trial_id": "506979a7-7629-4793-84a7-5fe9afff5020",
+   "trial_name": "minishop__dDj3xmM",
+   "task_name": "crucible/minishop-fixture",
+   "task_checksum": "236cb9bd83ae583ef50ea16ea88c19b612189ac589c37d54cfa1dc44c934a59f",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "verifier_mode": "separate",
+   "exception_type": null,
+   "error_category": "none",
+   "rewards": {
+    "export_ok": 1,
+    "harness_refs": 0,
+    "patch_ok": 1,
+    "reg_pass": 4,
+    "reg_total": 4,
+    "req_R1": 0,
+    "req_R2": 0,
+    "req_R3": 0,
+    "reward": 0,
+    "scen_pass": 0,
+    "scen_total": 14,
+    "tamper": 0
+   },
+   "reward": 0,
+   "harbor_reward_valid": true,
+   "reward_valid": true,
+   "invalid_reasons": [],
+   "outcome": "fail",
+   "agent_ran": true,
+   "timings": {
+    "environment_setup": {
+     "started_at": "2026-11-18T16:33:40.122773Z",
+     "finished_at": "2026-11-18T16:33:43.412703Z"
+    },
+    "agent_setup": {
+     "started_at": "2026-11-18T16:33:43.412789Z",
+     "finished_at": "2026-11-18T16:33:43.412840Z"
+    },
+    "agent_execution": {
+     "started_at": "2026-11-18T16:33:43.412918Z",
+     "finished_at": "2026-11-18T16:33:45.568870Z"
+    },
+    "verifier": {
+     "started_at": "2026-11-18T16:33:49.399480Z",
+     "finished_at": "2026-11-18T16:33:58.585012Z"
+    }
+   },
+   "runtime_sec": 18.565,
+   "artifacts": [
+    {
+     "path": "artifacts/crucible_out/agent.patch",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/crucible_out/agent.patch.sha256",
+     "bytes": 65,
+     "sha256": "38acb15d02d5ac0f2a2789602e9df950c380d2799b4bdb59394e4eeabdd3a662"
+    },
+    {
+     "path": "artifacts/crucible_out/export.ok",
+     "bytes": 3,
+     "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    {
+     "path": "artifacts/crucible_out/ignored_untracked.txt",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/manifest.json",
+     "bytes": 344,
+     "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+    }
+   ],
+   "artifact_manifest": [
+    {
+     "source": "/logs/artifacts",
+     "destination": "artifacts/logs/artifacts",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    },
+    {
+     "source": "/crucible_out",
+     "destination": "artifacts/crucible_out",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    }
+   ],
+   "verifier_files": {
+    "crucible_result.json": {
+     "bytes": 4706,
+     "sha256": "47c88314ad8ddaed83f0298509dc5950c891e2631392d666bcc9b922d396aa9f"
+    },
+    "reward.json": {
+     "bytes": 194,
+     "sha256": "c0247da88f826fdbb8acf3b401fae7d3a01c955d17c799c418fcd5c9c2ec8f58"
+    },
+    "test-stdout.txt": {
+     "bytes": 181,
+     "sha256": "8fab49f91b3ff31a33345e484f5103c657636a2e2170b7ad798f0e3e2099ee21"
+    }
+   },
+   "logs": {
+    "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop/minishop__dDj3xmM/trial.log",
+    "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop/minishop__dDj3xmM/verifier/test-stdout.txt"
+   },
+   "regraded_from": null
+  }
+ ],
+ "invocation": {
+  "argv": [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/dataset/crucible-fixtures",
+   "-a",
+   "nop",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "ds-nop",
+   "-n",
+   "2",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+  "returncode": 0,
+  "seconds": 20.23,
+  "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/ds-nop.stdout.txt",
+  "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/ds-nop.stderr.txt",
+  "started_at": "2026-11-18T16:33:38+00:00",
+  "scrubbed_env_keys": [
+   "ANTHROPIC_API_KEY",
+   "ANTHROPIC_BASE_URL",
+   "ANTHROPIC_MODEL",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_OAUTH_SCOPES",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL"
+  ]
+ },
+ "missing_result": false
+}

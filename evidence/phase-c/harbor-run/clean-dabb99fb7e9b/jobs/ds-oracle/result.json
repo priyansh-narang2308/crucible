@@ -1,0 +1,121 @@
+{
+    "schema_version": 1,
+    "id": "88743c6e-eea0-4006-aee5-07bc871e6509",
+    "started_at": "2026-11-18T22:03:18.851284",
+    "updated_at": "2026-11-18T22:03:38.387731",
+    "finished_at": "2026-11-18T22:03:38.387731",
+    "n_total_trials": 2,
+    "stats": {
+        "n_completed_trials": 2,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__crucible-fixtures": {
+                "n_trials": 2,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "export_ok": 1.0,
+                        "harness_refs": 0.0,
+                        "patch_ok": 1.0,
+                        "reg_pass": 4.0,
+                        "reg_total": 4.0,
+                        "req_R1": 1.0,
+                        "req_R2": 1.0,
+                        "req_R3": 0.5,
+                        "reward": 1.0,
+                        "scen_pass": 12.0,
+                        "scen_total": 12.0,
+                        "tamper": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "export_ok": {
+                        "1": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "harness_refs": {
+                        "0": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "patch_ok": {
+                        "1": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "reg_pass": {
+                        "4": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "reg_total": {
+                        "4": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "req_R1": {
+                        "1": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "req_R2": {
+                        "1": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "reward": {
+                        "1": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "scen_pass": {
+                        "10": [
+                            "depquota__tvrfBqa"
+                        ],
+                        "14": [
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "scen_total": {
+                        "10": [
+                            "depquota__tvrfBqa"
+                        ],
+                        "14": [
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "tamper": {
+                        "0": [
+                            "depquota__tvrfBqa",
+                            "minishop__dWaNsn7"
+                        ]
+                    },
+                    "req_R3": {
+                        "1": [
+                            "minishop__dWaNsn7"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

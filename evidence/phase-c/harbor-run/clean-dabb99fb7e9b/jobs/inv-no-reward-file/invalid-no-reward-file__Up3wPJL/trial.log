@@ -1,0 +1,7 @@
+Skipping image OS validation for hb__a43676c012c275932d76c3fad76642e8: docker inspect returned 1
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Running collect hook in service 'main': '/opt/crucible/export_patch.sh'
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__fb4ab2d16abde7ac002edf23a04022f0: docker inspect returned 1
+Trial invalid-no-reward-file__Up3wPJL failed: No reward file found at <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.txt or <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.json

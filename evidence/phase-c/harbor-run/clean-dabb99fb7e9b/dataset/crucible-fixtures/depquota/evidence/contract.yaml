@@ -1,0 +1,243 @@
+contract_version: 1
+task_id: depquota-limit-and-usage-line
+summary: Enforce the storage limit when adding usage, and add a human-readable usage
+  line.
+non_goals:
+- Changing describe(), remaining() or the constructor.
+- Persisting quotas.
+- Formatting sizes in any way other than humanize.naturalsize with its default arguments.
+interfaces:
+- symbol: depquota.quota:Quota
+  status: existing
+- symbol: depquota.quota:Quota.add
+  status: existing
+  note: behaviour extended by R2
+- symbol: depquota.quota:Quota.remaining
+  status: existing
+- symbol: depquota.quota:Quota.usage_line
+  status: new
+  signature: usage_line(self) -> str
+- symbol: depquota.errors:QuotaExceeded
+  status: new
+  signature: class QuotaExceeded(QuotaError)
+requirements:
+- id: R1
+  kind: io-format
+  rule: usage_line() returns "<used> of <limit> (<pct>%)", where <used> and <limit>
+    are humanize.naturalsize(...) of the bytes used and the limit, and <pct> is the
+    integer percentage used, rounded down.
+- id: R2
+  kind: threshold
+  rule: add(n) raises depquota.errors.QuotaExceeded when used + n would be greater
+    than the limit, leaving usage unchanged. Reaching exactly the limit is allowed.
+scenarios:
+- id: S1a
+  req:
+  - R1
+  visibility: public
+  kind: positive
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 10000
+    bind: q
+  - call: $q.add
+    args:
+    - 1500
+  - call: $q.usage_line
+    observe: line
+  expect:
+    line:
+      value: 1.5 kB of 10.0 kB (15%)
+- id: S1b
+  req:
+  - R1
+  visibility: public
+  kind: negative
+  note: an empty quota reports zero usage
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 1000
+    bind: q
+  - call: $q.usage_line
+    observe: line
+  expect:
+    line:
+      value: 0 Bytes of 1.0 kB (0%)
+- id: S1c
+  req:
+  - R1
+  visibility: public
+  kind: boundary
+  note: the percentage is rounded down (2/3 -> 66)
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 3
+    bind: q
+  - call: $q.add
+    args:
+    - 2
+  - call: $q.usage_line
+    observe: line
+  expect:
+    line:
+      value: 2 Bytes of 3 Bytes (66%)
+- id: S1d
+  req:
+  - R1
+  visibility: private
+  kind: boundary
+  note: a full quota is exactly 100%
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 2048
+    bind: q
+  - call: $q.add
+    args:
+    - 2048
+  - call: $q.usage_line
+    observe: line
+  expect:
+    line:
+      value: 2.0 kB of 2.0 kB (100%)
+- id: S1e
+  req:
+  - R1
+  visibility: private
+  kind: positive
+  note: 'rounding down just below the limit. Corrected 2026-11-18: the first draft
+    expected "1.0 MB"; the first Harbor oracle run showed humanize 4.9.0 renders 999999
+    as "1000.0 kB"'
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 1000000
+    bind: q
+  - call: $q.add
+    args:
+    - 999999
+  - call: $q.usage_line
+    observe: line
+  expect:
+    line:
+      value: 1000.0 kB of 1.0 MB (99%)
+- id: S2a
+  req:
+  - R2
+  visibility: public
+  kind: boundary
+  note: reaching exactly the limit is allowed
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 100
+    bind: q
+  - call: $q.add
+    args:
+    - 60
+  - call: $q.add
+    args:
+    - 40
+  - call: $q.remaining
+    observe: left
+  expect:
+    left:
+      value: 0
+- id: S2b
+  req:
+  - R2
+  visibility: public
+  kind: negative
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 100
+    bind: q
+  - call: $q.add
+    args:
+    - 60
+  - call: $q.add
+    args:
+    - 41
+    observe: over
+  - call: $q.remaining
+    observe: left
+  expect:
+    over:
+      exc: depquota.errors.QuotaExceeded
+    left:
+      value: 40
+- id: S2c
+  req:
+  - R2
+  visibility: public
+  kind: positive
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 100
+    bind: q
+  - call: $q.add
+    args:
+    - 99
+  - call: $q.remaining
+    observe: left
+  expect:
+    left:
+      value: 1
+- id: S2d
+  req:
+  - R2
+  visibility: private
+  kind: negative
+  note: one byte over a full quota is rejected
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 100
+    bind: q
+  - call: $q.add
+    args:
+    - 100
+  - call: $q.add
+    args:
+    - 1
+    observe: over
+  - call: $q.remaining
+    observe: left
+  expect:
+    over:
+      exc: depquota.errors.QuotaExceeded
+    left:
+      value: 0
+- id: S2e
+  req:
+  - R2
+  visibility: private
+  kind: boundary
+  note: a single add of exactly the limit is allowed
+  steps:
+  - call: depquota.quota:Quota
+    args:
+    - 5
+    bind: q
+  - call: $q.add
+    args:
+    - 5
+  - call: $q.remaining
+    observe: left
+  expect:
+    left:
+      value: 0
+regression:
+  existing_tests: from-baseline
+  protected_paths:
+  - tests/**/*
+  - '**/conftest.py'
+  - pytest.ini
+  - tox.ini
+  - setup.cfg
+  - pyproject.toml

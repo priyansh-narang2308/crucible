@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/crucible_out"]
+
+[task]
+name = "crucible/depquota-fixture"
+description = "Enforce the storage limit when adding usage, and add a human-readable usage line."
+keywords = ["kind:io-format", "kind:threshold"]
+
+[metadata]
+crucible_version = "0.1.0"
+contract_sha256 = "2845bca763469f36e825d8e521eeb9dd758c6820962708ba8b2dcb5492273df6"
+repo_name = "crucible"
+repo_subpath = "fixtures/depquota/repo"
+repo_commit = "dabb99fb7e9b36c07611c959a9de89641f1a028d"
+repo_dirty = false
+repo_tree_sha256 = "5e009fcf9249ca8431981724fff915d83c6f5ce328e6e6af48fb1bdcb89f661f"
+lockfiles_sha256 = "{\"pyproject.toml\": \"2c0650907ce8bbb1de88e52e545ee0a2744635b38e1905195c7eddfb3f077368\"}"
+base_image = "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+harbor_version = "0.26.0"
+crucible_commit = "dabb99fb7e9b36c07611c959a9de89641f1a028d"
+
+[environment]
+network_mode = "public"
+cpus = 1
+memory_mb = 1024
+
+[agent]
+timeout_sec = 600
+network_mode = "allowlist"
+allowed_hosts = []
+user = "agent"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 300
+
+[[verifier.collect]]
+command = "/opt/crucible/export_patch.sh"
+timeout_sec = 60
+user = "root"
+
+[verifier.environment]
+network_mode = "no-network"

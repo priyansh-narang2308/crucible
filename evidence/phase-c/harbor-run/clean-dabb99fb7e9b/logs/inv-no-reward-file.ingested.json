@@ -1,0 +1,191 @@
+{
+ "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file",
+ "job_id": "faa92082-1c2a-4582-bec9-deca79cbe637",
+ "job_name": "inv-no-reward-file",
+ "harbor_stats": {
+  "n_completed_trials": 1,
+  "n_errored_trials": 1,
+  "n_running_trials": 0,
+  "n_pending_trials": 0,
+  "n_cancelled_trials": 0,
+  "n_retries": 0,
+  "evals": {
+   "oracle__adhoc": {
+    "n_trials": 0,
+    "n_errors": 1,
+    "metrics": [],
+    "pass_at_k": {},
+    "reward_stats": {},
+    "exception_stats": {
+     "RewardFileNotFoundError": [
+      "invalid-no-reward-file__Up3wPJL"
+     ]
+    }
+   }
+  },
+  "n_input_tokens": null,
+  "n_cache_tokens": null,
+  "n_output_tokens": null,
+  "cost_usd": null
+ },
+ "trials": [
+  {
+   "job_id": "faa92082-1c2a-4582-bec9-deca79cbe637",
+   "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file",
+   "trial_id": "1bc0c295-771c-430d-9084-0e5edf938188",
+   "trial_name": "invalid-no-reward-file__Up3wPJL",
+   "task_name": "crucible/depquota-fixture",
+   "task_checksum": "7fe6d5cae40197835176f941382a783f8157501435bacbcd0aaee602f6a2c602",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "verifier_mode": "separate",
+   "exception_type": "RewardFileNotFoundError",
+   "error_category": "verifier",
+   "rewards": null,
+   "reward": null,
+   "harbor_reward_valid": false,
+   "reward_valid": false,
+   "invalid_reasons": [
+    "no verifier rewards recorded",
+    "Harbor marked the reward invalid",
+    "RewardFileNotFoundError: Harbor error policy says the reward is not valid"
+   ],
+   "outcome": "invalid",
+   "agent_ran": true,
+   "timings": {
+    "environment_setup": {
+     "started_at": "2026-11-18T16:29:54.041230Z",
+     "finished_at": "2026-11-18T16:29:57.356854Z"
+    },
+    "agent_setup": {
+     "started_at": "2026-11-18T16:29:57.356994Z",
+     "finished_at": "2026-11-18T16:29:57.357075Z"
+    },
+    "agent_execution": {
+     "started_at": "2026-11-18T16:29:57.357205Z",
+     "finished_at": "2026-11-18T16:29:59.868884Z"
+    },
+    "verifier": {
+     "started_at": "2026-11-18T16:30:03.621061Z",
+     "finished_at": "2026-11-18T16:30:11.817393Z"
+    }
+   },
+   "runtime_sec": 17.923,
+   "artifacts": [
+    {
+     "path": "artifacts/crucible_out/agent.patch",
+     "bytes": 1271,
+     "sha256": "a2fc6756cf955c14801e366759e466e8903970eeb7218e75120e2d7f9ffdf849"
+    },
+    {
+     "path": "artifacts/crucible_out/agent.patch.sha256",
+     "bytes": 65,
+     "sha256": "9bb16a49a713a32291768928c6c99ee22027fdb73cab772154bd46687c999a8b"
+    },
+    {
+     "path": "artifacts/crucible_out/export.ok",
+     "bytes": 3,
+     "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    {
+     "path": "artifacts/crucible_out/ignored_untracked.txt",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/manifest.json",
+     "bytes": 344,
+     "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+    }
+   ],
+   "artifact_manifest": [
+    {
+     "source": "/logs/artifacts",
+     "destination": "artifacts/logs/artifacts",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    },
+    {
+     "source": "/crucible_out",
+     "destination": "artifacts/crucible_out",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    }
+   ],
+   "verifier_files": {
+    "test-stdout.txt": {
+     "bytes": 31,
+     "sha256": "bdc09ddf60072f872aee215363f55f7820f361992a190c3d77d013ccddcfc0be"
+    }
+   },
+   "logs": {
+    "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/trial.log",
+    "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/test-stdout.txt"
+   },
+   "regraded_from": null
+  }
+ ],
+ "invocation": {
+  "argv": [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/variants/invalid-no-reward-file",
+   "-a",
+   "oracle",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "inv-no-reward-file",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+  "returncode": 0,
+  "seconds": 19.39,
+  "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/inv-no-reward-file.stdout.txt",
+  "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/inv-no-reward-file.stderr.txt",
+  "started_at": "2026-11-18T16:29:52+00:00",
+  "scrubbed_env_keys": [
+   "ANTHROPIC_API_KEY",
+   "ANTHROPIC_BASE_URL",
+   "ANTHROPIC_MODEL",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_OAUTH_SCOPES",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL"
+  ]
+ },
+ "missing_result": false
+}

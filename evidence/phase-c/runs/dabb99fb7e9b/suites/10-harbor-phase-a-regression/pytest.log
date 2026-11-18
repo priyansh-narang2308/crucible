@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 9 items
+
+tests/harbor/test_harbor_fixture.py .........                            [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-c/runs/dabb99fb7e9b/suites/10-harbor-phase-a-regression/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/harbor/test_harbor_fixture.py::test_H1_oracle_reference_reward_1_as_non_root_agent
+PASSED tests/harbor/test_harbor_fixture.py::test_H2_verifier_is_separate_and_offline
+PASSED tests/harbor/test_harbor_fixture.py::test_H3_agent_network_allowlist_blocks_by_default
+PASSED tests/harbor/test_harbor_fixture.py::test_H4_nop_agent_reward_0
+PASSED tests/harbor/test_harbor_fixture.py::test_H5_wrong_twin_via_agent_env_reward_0
+PASSED tests/harbor/test_harbor_fixture.py::test_H6_patch_transfer_edge_cases
+PASSED tests/harbor/test_harbor_fixture.py::test_H7_regrade_replaced_patch_changes_reward
+PASSED tests/harbor/test_harbor_fixture.py::test_H8_export_hook_kills_lingering_agent_processes
+PASSED tests/harbor/test_harbor_fixture.py::test_H8_control_without_kill_app_keeps_changing
+========================= 9 passed in 96.76s (0:01:36) =========================
+
+--- stderr ---

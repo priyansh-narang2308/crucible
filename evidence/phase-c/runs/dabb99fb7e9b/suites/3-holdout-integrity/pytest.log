@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 27 items
+
+tests/holdout_gate/test_holdout_gate.py ...........................      [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-c/runs/dabb99fb7e9b/suites/3-holdout-integrity/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/holdout_gate/test_holdout_gate.py::test_policy_loads_and_is_hashed
+PASSED tests/holdout_gate/test_holdout_gate.py::test_policy_rejects_unsafe_values[missing_evidence = "NOT_RUN"-missing_evidence = "PASS"]
+PASSED tests/holdout_gate/test_holdout_gate.py::test_policy_rejects_unsafe_values[timeout = "invalid"-timeout = "ignored"]
+PASSED tests/holdout_gate/test_holdout_gate.py::test_policy_rejects_unsafe_values[min_detection_share = 0.8-min_detection_share = 1.5]
+PASSED tests/holdout_gate/test_holdout_gate.py::test_policy_rejects_unsafe_values[required_trust = "independent_oracle"-required_trust = "trust_me"]
+PASSED tests/holdout_gate/test_holdout_gate.py::test_unapproved_policy_caps
+PASSED tests/holdout_gate/test_holdout_gate.py::test_full_detection_passes
+PASSED tests/holdout_gate/test_holdout_gate.py::test_partial_detection_is_weak_with_reasons
+PASSED tests/holdout_gate/test_holdout_gate.py::test_zero_detection_fails
+PASSED tests/holdout_gate/test_holdout_gate.py::test_all_invalid_is_not_run
+PASSED tests/holdout_gate/test_holdout_gate.py::test_all_unresolved_is_weak_not_pass
+PASSED tests/holdout_gate/test_holdout_gate.py::test_empty_holdout_is_not_run
+PASSED tests/holdout_gate/test_holdout_gate.py::test_unexecuted_holdout_is_not_run
+PASSED tests/holdout_gate/test_holdout_gate.py::test_small_denominator_is_not_run
+PASSED tests/holdout_gate/test_holdout_gate.py::test_timeouts_are_invalid_not_kills
+PASSED tests/holdout_gate/test_holdout_gate.py::test_permitted_survivors_leave_the_denominator
+PASSED tests/holdout_gate/test_holdout_gate.py::test_decision_precedence_and_blockers
+PASSED tests/holdout_gate/test_holdout_gate.py::test_trust_gate
+PASSED tests/holdout_gate/test_holdout_gate.py::test_modified_tests_after_freeze_refused
+PASSED tests/holdout_gate/test_holdout_gate.py::test_modified_verifier_after_freeze_refused
+PASSED tests/holdout_gate/test_holdout_gate.py::test_repair_after_freeze_refused
+PASSED tests/holdout_gate/test_holdout_gate.py::test_certify_full_holdout_detection
+PASSED tests/holdout_gate/test_holdout_gate.py::test_certify_zero_detection_is_not_certified
+PASSED tests/holdout_gate/test_holdout_gate.py::test_certify_holdout_timeouts_are_not_run
+PASSED tests/holdout_gate/test_holdout_gate.py::test_certify_modified_tests_after_freeze
+PASSED tests/holdout_gate/test_holdout_gate.py::test_certify_modified_verifier_after_freeze
+PASSED tests/holdout_gate/test_holdout_gate.py::test_certificate_records_policy_and_gates
+============================= 27 passed in 17.58s ==============================
+
+--- stderr ---

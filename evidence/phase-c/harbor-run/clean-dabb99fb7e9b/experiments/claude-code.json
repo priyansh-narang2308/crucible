@@ -1,0 +1,16 @@
+{
+ "cc-config": {
+  "returncode": 0,
+  "seconds": 0.85,
+  "job_dir_created": false,
+  "nothing_run": true,
+  "scrubbed_env_key_count": 29
+ },
+ "cc-dryrun": {
+  "returncode": 0,
+  "seconds": 4.86,
+  "job_dir_created": false,
+  "nothing_run": true,
+  "scrubbed_env_key_count": 29
+ }
+}

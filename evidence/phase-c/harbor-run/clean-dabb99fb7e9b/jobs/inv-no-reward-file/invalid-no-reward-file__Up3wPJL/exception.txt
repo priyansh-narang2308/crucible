@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 616, in run
+    await self._run()
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py", line 52, in _run
+    await self._run_verifier()
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py", line 102, in _run_verifier
+    self.result.verifier_result = await self._run_separate_verifier(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1097, in _run_separate_verifier
+    return await self._verify_with_timeout(verifier, timeout_sec)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 990, in _verify_with_timeout
+    return await asyncio.wait_for(verifier.verify(), timeout=timeout_sec)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.12/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/verifier/verifier.py", line 304, in verify
+    raise RewardFileNotFoundError(
+harbor.verifier.verifier.RewardFileNotFoundError: No reward file found at <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.txt or <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.json

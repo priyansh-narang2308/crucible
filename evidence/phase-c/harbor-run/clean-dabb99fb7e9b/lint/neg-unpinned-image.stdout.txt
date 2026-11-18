@@ -1,0 +1,9 @@
+[
+  {
+    "rule": "unpinned-image",
+    "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint-neg/unpinned-image/environment/Dockerfile",
+    "message": "FROM: Pin the external image to a SHA-256 digest.",
+    "line": 1,
+    "column": null
+  }
+]

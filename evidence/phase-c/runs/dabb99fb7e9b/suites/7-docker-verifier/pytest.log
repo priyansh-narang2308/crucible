@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 14 items
+
+tests/security/test_certify_fixture.py ........                          [ 57%]
+tests/security/test_src_layout.py ...                                    [ 78%]
+tests/repair/test_repair_docker.py ...                                   [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-c/runs/dabb99fb7e9b/suites/7-docker-verifier/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/security/test_certify_fixture.py::test_reference_and_base
+PASSED tests/security/test_certify_fixture.py::test_twin_classes
+PASSED tests/security/test_certify_fixture.py::test_holdout_lifecycle_and_full_counts
+PASSED tests/security/test_certify_fixture.py::test_non_independent_review_caps_status
+PASSED tests/security/test_certify_fixture.py::test_expected_statuses_on_fixture
+PASSED tests/security/test_certify_fixture.py::test_collateral_twin_is_not_a_witness
+PASSED tests/security/test_certify_fixture.py::test_certificate_carries_residuals_provenance_and_flow
+PASSED tests/security/test_certify_fixture.py::test_completed_run_is_never_overwritten
+PASSED tests/security/test_src_layout.py::test_profile_detects_src_root
+PASSED tests/security/test_src_layout.py::test_src_layout_with_import_roots
+PASSED tests/security/test_src_layout.py::test_src_layout_without_import_roots_fails
+PASSED tests/repair/test_repair_docker.py::test_docker_repair_loop_executes
+PASSED tests/repair/test_repair_docker.py::test_docker_repair_freeze_after_repair_and_holdout_scored
+PASSED tests/repair/test_repair_docker.py::test_docker_repair_task_status_is_explained
+============================= 14 passed in 52.57s ==============================
+
+--- stderr ---

@@ -1,0 +1,9 @@
+[
+ {
+  "rule": "root-agent",
+  "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint-neg/root-agent/task.toml",
+  "message": "agent.user: Agent user is omitted or root; configure a non-root user.",
+  "line": null,
+  "column": null
+ }
+]

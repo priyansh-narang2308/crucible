@@ -1,0 +1,130 @@
+{
+    "schema_version": 1,
+    "id": "1bc0c295-771c-430d-9084-0e5edf938188",
+    "task_name": "crucible/depquota-fixture",
+    "trial_name": "invalid-no-reward-file__Up3wPJL",
+    "trial_uri": "file://<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL",
+    "task_id": {
+        "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/variants/invalid-no-reward-file"
+    },
+    "source": null,
+    "task_checksum": "7fe6d5cae40197835176f941382a783f8157501435bacbcd0aaee602f6a2c602",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/variants/invalid-no-reward-file",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "invalid-no-reward-file__Up3wPJL",
+        "trials_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "faa92082-1c2a-4582-bec9-deca79cbe637",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "RewardFileNotFoundError",
+        "exception_message": "No reward file found at <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.txt or <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.json",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 616, in run\n    await self._run()\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 52, in _run\n    await self._run_verifier()\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 102, in _run_verifier\n    self.result.verifier_result = await self._run_separate_verifier(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1097, in _run_separate_verifier\n    return await self._verify_with_timeout(verifier, timeout_sec)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 990, in _verify_with_timeout\n    return await asyncio.wait_for(verifier.verify(), timeout=timeout_sec)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.12/3.12.12/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/verifier/verifier.py\", line 304, in verify\n    raise RewardFileNotFoundError(\nharbor.verifier.verifier.RewardFileNotFoundError: No reward file found at <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.txt or <repo>/build/phase-c/clean-dabb99fb7e9b/jobs/inv-no-reward-file/invalid-no-reward-file__Up3wPJL/verifier/reward.json\n",
+        "occurred_at": "2026-11-18T16:30:11.821998Z",
+        "policy": {
+            "should_retry": false,
+            "should_grade": true,
+            "has_valid_reward": false
+        }
+    },
+    "started_at": "2026-11-18T16:29:53.900765Z",
+    "finished_at": "2026-11-18T16:30:11.823607Z",
+    "environment_setup": {
+        "started_at": "2026-11-18T16:29:54.041230Z",
+        "finished_at": "2026-11-18T16:29:57.356854Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-18T16:29:57.356994Z",
+        "finished_at": "2026-11-18T16:29:57.357075Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-18T16:29:57.357205Z",
+        "finished_at": "2026-11-18T16:29:59.868884Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-18T16:30:03.621061Z",
+        "finished_at": "2026-11-18T16:30:11.817393Z"
+    },
+    "step_results": null,
+    "reward_valid": false
+}

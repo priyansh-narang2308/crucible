@@ -1,0 +1,38 @@
+{
+ "certification_run_id": "clean-dabb99fb7e9b",
+ "contract_sha256": "a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307",
+ "crucible_commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+ "crucible_version": "0.1.0",
+ "environment": {
+  "agent_dockerfile_sha256": "186e7b65dd5958892d51d9d819c1e28e9d8e2842af6de73aec83bd543622f269",
+  "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "environment_tree_sha256": "49656d59f9f1755380dee0c26430e8b6fdef35de187fc1a73f2ee8ecd8271eb8",
+  "import_roots": [
+   "."
+  ],
+  "requirements": [],
+  "requirements_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "verifier_dockerfile_sha256": "0105109733ed3f8e7d807a17845367552f1650b2014ad1315ca669d165f78991",
+  "verifier_tree_sha256": "7d432ef42eb5171cfa9b797ad8dab5656ed5ff4b5a526eb7c5abf1d2d35eabd4"
+ },
+ "harbor_pinned": "0.26.0",
+ "harbor_task_name": "crucible/minishop-fixture",
+ "harbor_version": "0.26.0",
+ "label": "FIXTURE",
+ "lint": {
+  "findings": [],
+  "json_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/lint/lint-minishop.json",
+  "returncode": 0,
+  "selection": "ALL",
+  "status": "clean"
+ },
+ "schema": "crucible-harbor-manifest/1",
+ "starting_repository": {
+  "commit": "dabb99fb7e9b36c07611c959a9de89641f1a028d",
+  "dirty": false,
+  "subpath": "fixtures/minishop/repo",
+  "tree_sha256": "51bbb81925a1d520a03262f47ccd13ff1eb239b1a7ce4e0d06d8199a5fe94270"
+ },
+ "task_id": "minishop-discount-codes",
+ "task_toml_sha256": "39f9f8e93913623216677d41777a4e7c07cd33b6d14310f4d00f88fc321d0bbc"
+}

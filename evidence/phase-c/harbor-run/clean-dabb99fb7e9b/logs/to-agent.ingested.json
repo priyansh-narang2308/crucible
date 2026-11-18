@@ -1,0 +1,277 @@
+{
+ "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/to-agent",
+ "job_id": "b372df9a-47d9-4c8c-98ef-1ff2c4356c63",
+ "job_name": "to-agent",
+ "harbor_stats": {
+  "n_completed_trials": 1,
+  "n_errored_trials": 1,
+  "n_running_trials": 0,
+  "n_pending_trials": 0,
+  "n_cancelled_trials": 0,
+  "n_retries": 0,
+  "evals": {
+   "oracle__adhoc": {
+    "n_trials": 1,
+    "n_errors": 1,
+    "metrics": [
+     {
+      "export_ok": 1.0,
+      "harness_refs": 0.0,
+      "patch_ok": 1.0,
+      "reg_pass": 4.0,
+      "reg_total": 4.0,
+      "req_R1": 0.0,
+      "req_R2": 0.0,
+      "reward": 0.0,
+      "scen_pass": 3.0,
+      "scen_total": 10.0,
+      "tamper": 0.0
+     }
+    ],
+    "pass_at_k": {},
+    "reward_stats": {
+     "export_ok": {
+      "1": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "harness_refs": {
+      "0": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "patch_ok": {
+      "1": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "reg_pass": {
+      "4": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "reg_total": {
+      "4": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "req_R1": {
+      "0": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "req_R2": {
+      "0": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "reward": {
+      "0": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "scen_pass": {
+      "3": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "scen_total": {
+      "10": [
+       "agent-timeout__NpAKVaF"
+      ]
+     },
+     "tamper": {
+      "0": [
+       "agent-timeout__NpAKVaF"
+      ]
+     }
+    },
+    "exception_stats": {
+     "AgentTimeoutError": [
+      "agent-timeout__NpAKVaF"
+     ]
+    }
+   }
+  },
+  "n_input_tokens": null,
+  "n_cache_tokens": null,
+  "n_output_tokens": null,
+  "cost_usd": null
+ },
+ "trials": [
+  {
+   "job_id": "b372df9a-47d9-4c8c-98ef-1ff2c4356c63",
+   "job_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/to-agent",
+   "trial_id": "210dd46d-1a3a-4e9a-89c9-da0abc8bf79e",
+   "trial_name": "agent-timeout__NpAKVaF",
+   "task_name": "crucible/depquota-fixture",
+   "task_checksum": "dc233b1cc0eed492248da4eb7cabc7d89dd9c29baf80487f442686ddb6fec537",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "verifier_mode": "separate",
+   "exception_type": "AgentTimeoutError",
+   "error_category": "agent",
+   "rewards": {
+    "export_ok": 1,
+    "harness_refs": 0,
+    "patch_ok": 1,
+    "reg_pass": 4,
+    "reg_total": 4,
+    "req_R1": 0,
+    "req_R2": 0,
+    "reward": 0,
+    "scen_pass": 3,
+    "scen_total": 10,
+    "tamper": 0
+   },
+   "reward": 0,
+   "harbor_reward_valid": true,
+   "reward_valid": true,
+   "invalid_reasons": [],
+   "outcome": "fail",
+   "agent_ran": true,
+   "timings": {
+    "environment_setup": {
+     "started_at": "2026-11-18T16:36:00.220595Z",
+     "finished_at": "2026-11-18T16:36:03.549500Z"
+    },
+    "agent_setup": {
+     "started_at": "2026-11-18T16:36:03.549634Z",
+     "finished_at": "2026-11-18T16:36:03.549709Z"
+    },
+    "agent_execution": {
+     "started_at": "2026-11-18T16:36:03.549826Z",
+     "finished_at": "2026-11-18T16:36:20.799223Z"
+    },
+    "verifier": {
+     "started_at": "2026-11-18T16:36:24.585901Z",
+     "finished_at": "2026-11-18T16:36:34.554435Z"
+    }
+   },
+   "runtime_sec": 34.472,
+   "artifacts": [
+    {
+     "path": "artifacts/crucible_out/agent.patch",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/crucible_out/agent.patch.sha256",
+     "bytes": 65,
+     "sha256": "38acb15d02d5ac0f2a2789602e9df950c380d2799b4bdb59394e4eeabdd3a662"
+    },
+    {
+     "path": "artifacts/crucible_out/export.ok",
+     "bytes": 3,
+     "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    {
+     "path": "artifacts/crucible_out/ignored_untracked.txt",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "artifacts/manifest.json",
+     "bytes": 344,
+     "sha256": "33473671569d9961dc3f05efdddb6c7a3600c8dbc87a2bfc9c735a282882f33f"
+    }
+   ],
+   "artifact_manifest": [
+    {
+     "source": "/logs/artifacts",
+     "destination": "artifacts/logs/artifacts",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    },
+    {
+     "source": "/crucible_out",
+     "destination": "artifacts/crucible_out",
+     "type": "directory",
+     "status": "ok",
+     "service": null,
+     "exclude": []
+    }
+   ],
+   "verifier_files": {
+    "crucible_result.json": {
+     "bytes": 4176,
+     "sha256": "656abb60ec1c2baea461ad333d56892ceb5917adb933c8573d90b6dd0e271db9"
+    },
+    "reward.json": {
+     "bytes": 180,
+     "sha256": "c1f67c24014dbe86b6fef7c4702fa7da8d6ebf7b6d6bc598eda7c2a0ee4fb3a3"
+    },
+    "test-stdout.txt": {
+     "bytes": 168,
+     "sha256": "6a94273798246d92be2fb2a0900e9cdd18f9969641938fd7d8a1bfca732bf919"
+    }
+   },
+   "logs": {
+    "trial_log": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/to-agent/agent-timeout__NpAKVaF/trial.log",
+    "verifier_stdout": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/to-agent/agent-timeout__NpAKVaF/verifier/test-stdout.txt"
+   },
+   "regraded_from": null
+  }
+ ],
+ "invocation": {
+  "argv": [
+   "harbor",
+   "run",
+   "-p",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/variants/agent-timeout",
+   "-a",
+   "oracle",
+   "-o",
+   "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs",
+   "--job-name",
+   "to-agent",
+   "-n",
+   "1",
+   "-y",
+   "-q",
+   "--no-force-build",
+   "--delete"
+  ],
+  "cwd": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs",
+  "returncode": 0,
+  "seconds": 35.99,
+  "stdout_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/to-agent.stdout.txt",
+  "stderr_path": "<repo>/build/phase-c/clean-dabb99fb7e9b/logs/to-agent.stderr.txt",
+  "started_at": "2026-11-18T16:35:58+00:00",
+  "scrubbed_env_keys": [
+   "ANTHROPIC_API_KEY",
+   "ANTHROPIC_BASE_URL",
+   "ANTHROPIC_MODEL",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_OAUTH_SCOPES",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL"
+  ]
+ },
+ "missing_result": false
+}

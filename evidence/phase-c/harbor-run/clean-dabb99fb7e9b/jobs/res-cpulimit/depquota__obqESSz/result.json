@@ -1,0 +1,130 @@
+{
+    "schema_version": 1,
+    "id": "5af50d79-267b-44f0-8558-477b821a52d3",
+    "task_name": "crucible/depquota-fixture",
+    "trial_name": "depquota__obqESSz",
+    "trial_uri": "file://<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/res-cpulimit/depquota__obqESSz",
+    "task_id": {
+        "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota"
+    },
+    "source": null,
+    "task_checksum": "e17f6511ce638d825bfa4296e123977ae4de66dcb1e16a5d1f6e9c0297f76bc4",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/build/phase-c/clean-dabb99fb7e9b/tasks/depquota",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "depquota__obqESSz",
+        "trials_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/res-cpulimit",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "limit",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "fc247cbb-70c6-4c80-83eb-36eed5edfefe",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "ValueError",
+        "exception_message": "CPU resource mode 'limit' requires a task value or numeric override.",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 616, in run\n    await self._run()\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 52, in _run\n    await self._run_verifier()\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 102, in _run_verifier\n    self.result.verifier_result = await self._run_separate_verifier(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1053, in _run_separate_verifier\n    async with self._separate_verifier_env(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.12/3.12.12/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1115, in _separate_verifier_env\n    env = EnvironmentFactory.create_environment_from_config(\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/environments/factory.py\", line 477, in create_environment_from_config\n    return cls.create_environment(\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/environments/factory.py\", line 303, in create_environment\n    return environment_class(\n           ^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 248, in __init__\n    super().__init__(\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/environments/base.py\", line 397, in __init__\n    self._validate_resource_mode_support()\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/environments/base.py\", line 618, in _validate_resource_mode_support\n    validate_resource_values(\n  File \"<repo>/.venv/lib/python3.12/site-packages/harbor/environments/resource_policies.py\", line 73, in validate_resource_values\n    raise ValueError(\nValueError: CPU resource mode 'limit' requires a task value or numeric override.\n",
+        "occurred_at": "2026-11-18T16:34:32.078101Z",
+        "policy": {
+            "should_retry": true,
+            "should_grade": true,
+            "has_valid_reward": true
+        }
+    },
+    "started_at": "2026-11-18T16:34:22.255254Z",
+    "finished_at": "2026-11-18T16:34:32.079026Z",
+    "environment_setup": {
+        "started_at": "2026-11-18T16:34:22.389983Z",
+        "finished_at": "2026-11-18T16:34:25.735963Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-18T16:34:25.736122Z",
+        "finished_at": "2026-11-18T16:34:25.736187Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-18T16:34:25.736296Z",
+        "finished_at": "2026-11-18T16:34:28.300668Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-18T16:34:32.050475Z",
+        "finished_at": "2026-11-18T16:34:32.069957Z"
+    },
+    "step_results": null,
+    "reward_valid": false
+}

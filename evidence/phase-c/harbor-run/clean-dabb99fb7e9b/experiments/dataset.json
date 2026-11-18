@@ -1,0 +1,184 @@
+{
+ "dataset_dir": "<repo>/build/phase-c/clean-dabb99fb7e9b/dataset/crucible-fixtures",
+ "lint": {
+  "depquota": "clean",
+  "minishop": "clean"
+ },
+ "metric_py_sentinel_exists": false,
+ "harbor_metric_keys": {
+  "oracle__crucible-fixtures": [
+   [
+    "export_ok",
+    "harness_refs",
+    "patch_ok",
+    "reg_pass",
+    "reg_total",
+    "req_R1",
+    "req_R2",
+    "req_R3",
+    "reward",
+    "scen_pass",
+    "scen_total",
+    "tamper"
+   ]
+  ]
+ },
+ "probe_metric_present": false,
+ "oracle_seconds": 20.84,
+ "nop_seconds": 20.23,
+ "trials": [
+  {
+   "outcome": "pass",
+   "reward": 1,
+   "reward_valid": true,
+   "harbor_reward_valid": true,
+   "exception_type": null,
+   "error_category": "none",
+   "invalid_reasons": [],
+   "agent_ran": true,
+   "job": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-oracle",
+   "seconds": 19.159,
+   "task": "crucible/depquota-fixture",
+   "agent": "oracle"
+  },
+  {
+   "outcome": "pass",
+   "reward": 1,
+   "reward_valid": true,
+   "harbor_reward_valid": true,
+   "exception_type": null,
+   "error_category": "none",
+   "invalid_reasons": [],
+   "agent_ran": true,
+   "job": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-oracle",
+   "seconds": 18.949,
+   "task": "crucible/minishop-fixture",
+   "agent": "oracle"
+  },
+  {
+   "outcome": "fail",
+   "reward": 0,
+   "reward_valid": true,
+   "harbor_reward_valid": true,
+   "exception_type": null,
+   "error_category": "none",
+   "invalid_reasons": [],
+   "agent_ran": true,
+   "job": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop",
+   "seconds": 18.762,
+   "task": "crucible/depquota-fixture",
+   "agent": "nop"
+  },
+  {
+   "outcome": "fail",
+   "reward": 0,
+   "reward_valid": true,
+   "harbor_reward_valid": true,
+   "exception_type": null,
+   "error_category": "none",
+   "invalid_reasons": [],
+   "agent_ran": true,
+   "job": "<repo>/build/phase-c/clean-dabb99fb7e9b/jobs/ds-nop",
+   "seconds": 18.565,
+   "task": "crucible/minishop-fixture",
+   "agent": "nop"
+  }
+ ],
+ "aggregate": {
+  "cells": [
+   {
+    "task": "crucible/depquota-fixture",
+    "agent": "nop",
+    "pass": 0,
+    "fail": 1,
+    "invalid": 0,
+    "infra_error": 0,
+    "missing": 0,
+    "agent_error_with_valid_reward": 0,
+    "timeouts": 0,
+    "regraded": 0,
+    "trials": [
+     {
+      "trial": "depquota__rpkSacX",
+      "outcome": "fail",
+      "reward": 0,
+      "exception": null
+     }
+    ],
+    "valid": 1,
+    "pass_rate_over_valid": 0.0,
+    "rule": "pass_rate = pass / (pass + fail); invalid, infra_error and missing are excluded from the denominator and reported separately"
+   },
+   {
+    "task": "crucible/depquota-fixture",
+    "agent": "oracle",
+    "pass": 1,
+    "fail": 0,
+    "invalid": 0,
+    "infra_error": 0,
+    "missing": 0,
+    "agent_error_with_valid_reward": 0,
+    "timeouts": 0,
+    "regraded": 0,
+    "trials": [
+     {
+      "trial": "depquota__tvrfBqa",
+      "outcome": "pass",
+      "reward": 1,
+      "exception": null
+     }
+    ],
+    "valid": 1,
+    "pass_rate_over_valid": 1.0,
+    "rule": "pass_rate = pass / (pass + fail); invalid, infra_error and missing are excluded from the denominator and reported separately"
+   },
+   {
+    "task": "crucible/minishop-fixture",
+    "agent": "nop",
+    "pass": 0,
+    "fail": 1,
+    "invalid": 0,
+    "infra_error": 0,
+    "missing": 0,
+    "agent_error_with_valid_reward": 0,
+    "timeouts": 0,
+    "regraded": 0,
+    "trials": [
+     {
+      "trial": "minishop__dDj3xmM",
+      "outcome": "fail",
+      "reward": 0,
+      "exception": null
+     }
+    ],
+    "valid": 1,
+    "pass_rate_over_valid": 0.0,
+    "rule": "pass_rate = pass / (pass + fail); invalid, infra_error and missing are excluded from the denominator and reported separately"
+   },
+   {
+    "task": "crucible/minishop-fixture",
+    "agent": "oracle",
+    "pass": 1,
+    "fail": 0,
+    "invalid": 0,
+    "infra_error": 0,
+    "missing": 0,
+    "agent_error_with_valid_reward": 0,
+    "timeouts": 0,
+    "regraded": 0,
+    "trials": [
+     {
+      "trial": "minishop__dWaNsn7",
+      "outcome": "pass",
+      "reward": 1,
+      "exception": null
+     }
+    ],
+    "valid": 1,
+    "pass_rate_over_valid": 1.0,
+    "rule": "pass_rate = pass / (pass + fail); invalid, infra_error and missing are excluded from the denominator and reported separately"
+   }
+  ],
+  "n_trials": 4
+ }
+}

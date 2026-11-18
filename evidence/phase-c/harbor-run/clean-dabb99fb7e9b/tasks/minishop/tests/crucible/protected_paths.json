@@ -1,0 +1,7 @@
+[
+ "tests/**/*",
+ "**/conftest.py",
+ "pytest.ini",
+ "tox.ini",
+ "setup.cfg"
+]

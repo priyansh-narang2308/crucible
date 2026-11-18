@@ -1,0 +1,1 @@
+{"reward": 0, "export_ok": 1, "tamper": 0, "patch_ok": 1, "req_R1": 1, "req_R2": 0, "scen_pass": 9, "scen_total": 10, "reg_pass": 4, "reg_total": 4, "harness_refs": 0}

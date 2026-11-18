@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 616, in run
+    await self._run()
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py", line 52, in _run
+    await self._run_verifier()
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py", line 102, in _run_verifier
+    self.result.verifier_result = await self._run_separate_verifier(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1053, in _run_separate_verifier
+    async with self._separate_verifier_env(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.12/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1115, in _separate_verifier_env
+    env = EnvironmentFactory.create_environment_from_config(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/factory.py", line 477, in create_environment_from_config
+    return cls.create_environment(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/factory.py", line 303, in create_environment
+    return environment_class(
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 248, in __init__
+    super().__init__(
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/base.py", line 397, in __init__
+    self._validate_resource_mode_support()
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/base.py", line 618, in _validate_resource_mode_support
+    validate_resource_values(
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/resource_policies.py", line 73, in validate_resource_values
+    raise ValueError(
+ValueError: CPU resource mode 'limit' requires a task value or numeric override.
