@@ -8,15 +8,34 @@ import tempfile
 from pathlib import Path
 
 
-def build_verifier_image(task_dir: Path, tag: str) -> str:
-    subprocess.run(["docker", "build", "-q", "--label", "crucible.fixture=1", "-t", tag,
-                    str(task_dir / "tests")], check=True, capture_output=True)
-    return tag
+KINDS = ("fixture", "production", "experiment")
+
+
+def labels(kind: str) -> list[str]:
+    """`crucible.fixture=1` marks genuine fixture images only (safe for fixture cleanup);
+    every image/container also carries `crucible.kind`."""
+    if kind not in KINDS:
+        raise ValueError(f"unknown kind {kind!r}; expected one of {KINDS}")
+    out = ["--label", f"crucible.kind={kind}"]
+    if kind == "fixture":
+        out += ["--label", "crucible.fixture=1"]
+    return out
+
+
+def build_verifier_image(task_dir: Path, tag: str, kind: str = "production") -> dict:
+    subprocess.run(["docker", "build", "-q", *labels(kind), "-t", tag, str(task_dir / "tests")],
+                   check=True, capture_output=True)
+    iid = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", tag], check=True,
+                         capture_output=True, text=True).stdout.strip()
+    return {"tag": tag, "image_id": iid, "kind": kind}
 
 
 class DockerJudge:
-    def __init__(self, image: str, timeout_env: int | None = None):
-        self.image, self.timeout_env = image, timeout_env
+    def __init__(self, image: str, timeout_env: int | None = None, kind: str = "production"):
+        self.image, self.timeout_env, self.kind = image, timeout_env, kind
+        self.labels = labels(kind)
+        self.image_id = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", image],
+                                       capture_output=True, text=True).stdout.strip() or "unknown"
 
     def __call__(self, patch: str | None) -> tuple[dict, dict]:
         with tempfile.TemporaryDirectory() as td:
@@ -29,7 +48,7 @@ class DockerJudge:
                 (pdir / "export.ok").write_text("ok\n")
                 cmd = "/tests/test.sh"
             env = ["-e", f"CRUCIBLE_LAYER_TIMEOUT={self.timeout_env}"] if self.timeout_env else []
-            r = subprocess.run(["docker", "run", "--rm", "--network", "none", "--label", "crucible.fixture=1",
+            r = subprocess.run(["docker", "run", "--rm", "--network", "none", *self.labels,
                                 *env, "-v", f"{pdir}:/crucible_out:ro", "-v", f"{odir}:/logs/verifier",
                                 self.image, "sh", "-c", cmd], capture_output=True, text=True, timeout=600)
             if not (odir / "reward.json").exists():

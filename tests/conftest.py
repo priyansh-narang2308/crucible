@@ -45,7 +45,7 @@ def docker_ok():
 def verifier_image(task_dir):
     if not docker_ok():
         pytest.skip("docker not available")
-    subprocess.run(["docker", "build", "-q", "--label", "crucible.fixture=1", "-t", IMAGE,
+    subprocess.run(["docker", "build", "-q", "--label", "crucible.fixture=1", "--label", "crucible.kind=fixture", "-t", IMAGE,
                     str(task_dir / "tests")], check=True, capture_output=True)
     return IMAGE
 
@@ -66,7 +66,7 @@ def run_judge(verifier_image, tmp_path, request):
             if export_ok:
                 (pdir / "export.ok").write_text("ok\n")
         envs = ["-e", f"CRUCIBLE_LAYER_TIMEOUT={timeout_env}"] if timeout_env else []
-        r = subprocess.run(["docker", "run", "--rm", "--network", "none", "--label", "crucible.fixture=1",
+        r = subprocess.run(["docker", "run", "--rm", "--network", "none", "--label", "crucible.fixture=1", "--label", "crucible.kind=fixture",
                             *envs, "-v", f"{pdir}:/crucible_out:ro", "-v", f"{odir}:/logs/verifier",
                             verifier_image, "sh", "-c", f"{pre} {cmd}"], capture_output=True, text=True,
                            timeout=300)
