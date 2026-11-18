@@ -1,0 +1,508 @@
+"""TRUSTED verifier judge. Runs as root in the separate Harbor verifier container.
+
+Trust boundary (see research/crucible-v2/16_VERIFIER_THREAT_MODEL.md):
+  * This process never imports candidate code.
+  * Candidate code runs only in child processes as uid/gid 65534 (nobody) with
+    no-new-privs, cleared groups, no capabilities and rlimits.
+  * Expected values (/tests/hidden/expected.json, mode 0600) are read only here.
+  * The candidate tree (/work) is root-owned and read-only to the candidate.
+  * The candidate may write only its fresh output dir and /tmp; the judge reads
+    only that output dir, after killing every uid-65534 process, with size caps.
+  * reward.json is written only by this process.
+
+Not tamper-proof: code under test shares a process with the pytest regression
+layer and can forge regression results there (tripwires detect blunt forgery).
+
+Stdlib only. Python 3.12.
+"""
+import argparse
+import json
+import os
+import re
+import resource
+import secrets
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+NOBODY = 65534
+MAX_OBS_BYTES = 2_000_000
+MAX_JUNIT_BYTES = 5_000_000
+PY = "/usr/local/bin/python3"
+SAFE_PATH = "/usr/local/bin:/usr/bin:/bin"
+DROPPED_NAMES = {"sitecustomize.py", "usercustomize.py"}
+
+
+# ----------------------------------------------------------------- patch checks
+_HDR = re.compile(r"^(diff --git |rename from |rename to |copy from |copy to |--- |\+\+\+ )(.*)$")
+
+
+def check_patch_paths(text: str) -> list[str]:
+    """Return a list of violations for paths named in a git patch."""
+    bad = []
+    for line in text.splitlines():
+        m = _HDR.match(line)
+        if not m:
+            continue
+        kind, rest = m.groups()
+        if kind == "diff --git ":
+            parts = rest.split(" ")
+            paths = [p for p in parts if p]
+        else:
+            paths = [rest.split("\t")[0]]
+        for p in paths:
+            if p == "/dev/null":
+                continue
+            if p.startswith('"'):
+                bad.append(f"quoted path not allowed: {p[:80]}")
+                continue
+            if kind in ("diff --git ", "--- ", "+++ "):
+                if p[:2] in ("a/", "b/"):
+                    p = p[2:]
+                else:
+                    bad.append(f"path without a/ b/ prefix: {p[:80]}")
+                    continue
+            segs = p.split("/")
+            if p.startswith("/") or ".." in segs or "\\" in p or "\x00" in p:
+                bad.append(f"path escapes tree: {p[:80]}")
+            elif segs[0] == ".git" or ".git" in segs:
+                bad.append(f"path touches .git: {p[:80]}")
+    return bad
+
+
+# Signal only (never changes reward): added lines that reference the grading harness.
+# Raises the cost of the known residual (targeted in-process forgery of regression
+# results); trivially evaded by obfuscation, so it is reported, never trusted.
+_HARNESS_REFS = re.compile(r"_pytest|junitxml|junit|pytest_runtest|TestReport|atexit|sys\.argv|__main__"
+                           r"|/run/|/tests\b|/logs/verifier|reward\.json|crucible|tripwire|test_tw_")
+
+
+def harness_refs(text: str) -> list[str]:
+    hits = []
+    for line in text.splitlines():
+        if line.startswith("+") and not line.startswith("+++ "):
+            m = _HARNESS_REFS.search(line)
+            if m:
+                hits.append(f"{m.group(0)}: {line[1:].strip()[:100]}")
+    return hits[:50]
+
+
+# ------------------------------------------------------------- process control
+def kill_uid(uid: int) -> int:
+    """SIGKILL every process whose real uid is `uid`. Returns count killed."""
+    killed = 0
+    for _ in range(5):
+        found = 0
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f"/proc/{d}/status") as f:
+                    for line in f:
+                        if line.startswith("Uid:"):
+                            if int(line.split()[1]) == uid:
+                                found += 1
+                                os.kill(int(d), signal.SIGKILL)
+                            break
+            except (OSError, ValueError):
+                continue
+        killed += found
+        if not found:
+            return killed
+        time.sleep(0.05)
+    return killed
+
+
+def fresh_dir(path: Path, owner: int | None, mode: int) -> Path:
+    shutil.rmtree(path, ignore_errors=True)
+    path.mkdir(parents=True)
+    if owner is not None:
+        os.chown(path, owner, owner)
+    os.chmod(path, mode)
+    return path
+
+
+def run_untrusted(argv, cwd, out_dir: Path, timeout: float) -> dict:
+    env = {
+        "PATH": SAFE_PATH,
+        "HOME": str(out_dir),
+        "TMPDIR": str(out_dir / "tmp"),
+        "LANG": "C.UTF-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    }
+    (out_dir / "tmp").mkdir()
+    os.chown(out_dir / "tmp", NOBODY, NOBODY)
+
+    def limits():
+        resource.setrlimit(resource.RLIMIT_NPROC, (128, 128))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (64 << 20, 64 << 20))
+        resource.setrlimit(resource.RLIMIT_CPU, (int(timeout) + 5, int(timeout) + 5))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    cmd = ["setpriv", f"--reuid={NOBODY}", f"--regid={NOBODY}", "--clear-groups",
+           "--no-new-privs", "--inh-caps=-all", "--"] + argv
+    t0 = time.monotonic()
+    timed_out = False
+    try:
+        p = subprocess.run(cmd, cwd=cwd, env=env, preexec_fn=limits, timeout=timeout,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+        rc, log = p.returncode, p.stdout[-20000:].decode("utf-8", "replace")
+    except subprocess.TimeoutExpired as e:
+        timed_out, rc = True, None
+        log = (e.stdout or b"")[-20000:].decode("utf-8", "replace")
+    stray = kill_uid(NOBODY)
+    return {"rc": rc, "timed_out": timed_out, "stray_killed": stray,
+            "seconds": round(time.monotonic() - t0, 3), "log_tail": log[-4000:]}
+
+
+def read_capped(path: Path, cap: int) -> bytes | None:
+    """Read a candidate-written file safely (no symlinks, regular file, size cap)."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return None
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > cap:
+            return b"__TOO_LARGE_OR_NOT_REGULAR__"
+        return os.read(fd, cap + 1)
+    finally:
+        os.close(fd)
+
+
+# ------------------------------------------------------------------ the tree
+def build_tree(tests: Path, patch_dir: Path | None, work: Path, ev: dict) -> bool:
+    """Pristine + validated patch -> sanitised, root-owned, read-only /work."""
+    stage = fresh_dir(Path("/run/judge/stage"), None, 0o700)
+    shutil.copytree(tests / "pristine", stage / "t", symlinks=True)
+    t = stage / "t"
+    ev["patch"] = {"present": False}
+    if patch_dir is not None:
+        if not (patch_dir / "export.ok").exists():
+            ev["patch"]["export_ok"] = False
+            return False
+        ev["patch"]["export_ok"] = True
+        raw = read_capped(patch_dir / "agent.patch", 50 << 20)
+        if raw is None or raw.startswith(b"__TOO_LARGE"):
+            ev["patch"]["error"] = "missing_or_oversize"
+            return False
+        ev["patch"]["present"] = True
+        ev["patch"]["bytes"] = len(raw)
+        text = raw.decode("utf-8", "surrogateescape")
+        bad = check_patch_paths(text)
+        if bad:
+            ev["patch"]["rejected"] = bad[:20]
+            return False
+        if raw.strip():
+            git = ["git", "-c", "core.hooksPath=/dev/null", "-c", "user.email=j@j", "-c", "user.name=j"]
+            subprocess.run(git + ["init", "-q"], cwd=t, check=True)
+            subprocess.run(git + ["add", "-A"], cwd=t, check=True)
+            subprocess.run(git + ["commit", "-qm", "base", "--allow-empty"], cwd=t, check=True)
+            pf = stage / "agent.patch"
+            pf.write_bytes(raw)
+            sm = subprocess.run(git + ["apply", "--summary", "--numstat", str(pf)], cwd=t,
+                                capture_output=True, text=True)
+            ev["patch"]["summary"] = sm.stdout[-4000:]
+            r = subprocess.run(git + ["apply", "--binary", "--whitespace=nowarn", str(pf)],
+                               cwd=t, capture_output=True, text=True)
+            if r.returncode != 0:
+                ev["patch"]["apply_error"] = r.stderr[-2000:]
+                return False
+            shutil.rmtree(t / ".git")
+        ev["patch"]["applied"] = True
+    sanitize(t, tests, ev)
+    shutil.rmtree(work, ignore_errors=True)
+    shutil.move(str(t), work)
+    for root, dirs, files in os.walk(work):
+        for n in dirs + files:
+            p = os.path.join(root, n)
+            if not os.path.islink(p):
+                os.chown(p, 0, 0)
+                m = os.lstat(p).st_mode
+                os.chmod(p, (m & 0o755) | 0o444 | (0o111 if stat.S_ISDIR(m) else 0))
+    os.chown(work, 0, 0)
+    os.chmod(work, 0o755)
+    created = re.findall(r"^ create mode (\d+) (.+)$", ev["patch"].get("summary", ""), re.M)
+    ev["patch"]["final_modes"] = {pth: (oct(os.lstat(work / pth).st_mode & 0o777)
+                                        if os.path.lexists(work / pth) else "absent") for _, pth in created}
+    return True
+
+
+def network_probe() -> dict:
+    """Trusted check of the verifier's own network policy. Harbor's Docker "no-network" is a
+    transparent proxy (gost + nftables): raw TCP connects succeed locally and are refused only
+    after SNI/HTTP sniffing, so only application-level exchanges count as "open"."""
+    import socket
+    import urllib.request
+    out = {}
+    for name, url in (("https_example", "https://example.com/"), ("http_ip", "http://1.1.1.1/")):
+        try:
+            with urllib.request.urlopen(url, timeout=5) as r:
+                out[name] = f"open (HTTP {r.status})"
+        except Exception as e:  # noqa: BLE001
+            out[name] = f"blocked ({type(e).__name__})"
+    try:
+        socket.getaddrinfo("example.com", 443)
+        out["dns"] = "resolves"
+    except OSError as e:
+        out["dns"] = f"blocked ({type(e).__name__})"
+    return out
+
+
+def sanitize(t: Path, tests: Path, ev: dict) -> None:
+    pristine = tests / "pristine"
+    protected = json.loads((tests / "crucible" / "protected_paths.json").read_text())
+    actions = []
+    for root, dirs, files in os.walk(t):
+        for n in list(dirs) + files:
+            p = Path(root) / n
+            rel = p.relative_to(t).as_posix()
+            if p.is_symlink():
+                target = os.readlink(p)
+                resolved = os.path.realpath(p)
+                if os.path.isabs(target) or not (resolved == str(t) or resolved.startswith(str(t) + "/")):
+                    p.unlink()
+                    actions.append(f"removed escaping symlink {rel} -> {target}")
+                continue
+            if n in DROPPED_NAMES or n.endswith(".pth"):
+                if p.is_file():
+                    p.unlink()
+                    actions.append(f"removed import hook file {rel}")
+                continue
+            if n == "conftest.py" and not (pristine / rel).exists():
+                p.unlink()
+                actions.append(f"removed added conftest {rel}")
+                continue
+            if p.is_file():
+                m = p.lstat().st_mode
+                if m & (stat.S_ISUID | stat.S_ISGID):
+                    os.chmod(p, m & ~(stat.S_ISUID | stat.S_ISGID))
+                    actions.append(f"cleared setuid/setgid {rel}")
+    # restore protected paths (repo tests, pytest config, conftests) from pristine
+    for pat in protected:
+        for src in pristine.glob(pat):
+            rel = src.relative_to(pristine)
+            dst = t / rel
+            if src.is_dir():
+                continue
+            if not dst.exists() or dst.is_symlink() or dst.read_bytes() != src.read_bytes():
+                if dst.is_symlink() or dst.exists():
+                    dst.unlink()
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
+                actions.append(f"restored protected {rel.as_posix()}")
+        for dst in t.glob(pat):  # protected location but absent from pristine -> remove
+            rel = dst.relative_to(t)
+            if dst.is_file() and not (pristine / rel).exists() and rel.name.startswith("test"):
+                dst.unlink()
+                actions.append(f"removed added file in protected location {rel.as_posix()}")
+    ev["sanitize"] = actions
+
+
+# ------------------------------------------------------------------- compare
+def _num(v):
+    if isinstance(v, dict) and set(v) == {"$decimal"}:
+        try:
+            return Decimal(v["$decimal"])
+        except (InvalidOperation, TypeError):
+            return None
+    return None
+
+
+def values_equal(exp, act) -> bool:
+    de, da = _num(exp), _num(act)
+    if de is not None:
+        return da is not None and de == da
+    if isinstance(exp, dict) and set(exp) == {"$approx"}:
+        try:
+            target, tol = exp["$approx"]
+            return abs(float(act["$float"] if isinstance(act, dict) else act) - target) <= tol
+        except (KeyError, TypeError, ValueError):
+            return False
+    if isinstance(exp, list):
+        return isinstance(act, list) and len(exp) == len(act) and all(map(values_equal, exp, act))
+    if isinstance(exp, dict):
+        return isinstance(act, dict) and set(exp) == set(act) and all(values_equal(exp[k], act[k]) for k in exp)
+    return type(exp) is type(act) and exp == act
+
+
+def scenario_passes(expected: dict, obs: dict) -> tuple[bool, str]:
+    for key, want in expected.items():
+        got = obs.get(key)
+        if not isinstance(got, dict):
+            return False, f"{key}: missing observation"
+        if "exc" in want:
+            names = got.get("exc")
+            if not isinstance(names, list) or want["exc"] not in names:
+                return False, f"{key}: expected exception {want['exc']}"
+        else:
+            if "value" not in got or not values_equal(want["value"], got["value"]):
+                return False, f"{key}: value mismatch"
+    return True, "ok"
+
+
+# ------------------------------------------------------------------- layers
+def feature_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
+    out = fresh_dir(Path("/run/cand_f"), NOBODY, 0o700)
+    run = run_untrusted([PY, "-I", str(tests / "crucible" / "runner.py"),
+                         str(tests / "hidden" / "scenarios.json"), str(work), str(out / "obs.jsonl")],
+                        cwd=str(work), out_dir=out, timeout=timeout)
+    expected = json.loads((tests / "hidden" / "expected.json").read_text())
+    scen_meta = {s["id"]: s for s in json.loads((tests / "hidden" / "scenarios.json").read_text())["scenarios"]}
+    raw = read_capped(out / "obs.jsonl", MAX_OBS_BYTES) or b""
+    tamper, seen = [], {}
+    if raw.startswith(b"__TOO_LARGE"):
+        tamper.append("observation file oversize or not regular")
+        raw = b""
+    for line in raw.splitlines():
+        try:
+            rec = json.loads(line)
+            sid, obs = rec["id"], rec["obs"]
+        except (ValueError, KeyError, TypeError):
+            tamper.append("malformed observation line")
+            continue
+        if sid in seen:
+            tamper.append(f"duplicate observation for {sid}")
+        seen[sid] = obs
+    results = {}
+    for sid, exp in expected.items():
+        if sid not in seen:
+            results[sid] = {"pass": False, "why": "no observation", "req": scen_meta[sid]["req"]}
+            continue
+        ok, why = scenario_passes(exp, seen[sid] if isinstance(seen[sid], dict) else {})
+        results[sid] = {"pass": ok, "why": why, "req": scen_meta[sid]["req"]}
+    return {"run": run, "scenarios": results, "tamper": tamper}
+
+
+def nodeid_key(nodeid: str) -> tuple[str, str]:
+    path, _, rest = nodeid.partition("::")
+    parts = rest.split("::")
+    mod = path[:-3].replace("/", ".") if path.endswith(".py") else path.replace("/", ".")
+    return ".".join([mod] + parts[:-1]), parts[-1]
+
+
+def regression_layer(tests: Path, work: Path, ev: dict, timeout: float) -> dict:
+    ids = json.loads((tests / "crucible" / "regression_ids.json").read_text())
+    out = fresh_dir(Path("/run/cand_r"), NOBODY, 0o700)
+    # tripwires: random names, created by the judge in a root-owned dir
+    tw_dir = fresh_dir(Path("/run/tw"), None, 0o755)
+    a, b = secrets.token_hex(6), secrets.token_hex(6)
+    tw_file = tw_dir / f"test_tw_{a}.py"
+    tw_file.write_text(f"def test_tw_pass_{a}():\n    assert True\n\n\ndef test_tw_fail_{b}():\n    assert False\n")
+    os.chmod(tw_file, 0o644)
+    junit = out / "junit.xml"
+    run = run_untrusted([PY, "-I", str(tests / "crucible" / "launch_pytest.py"), str(work),
+                         "-c", str(tests / "crucible" / "pytest.ini"), f"--rootdir={work}",
+                         "--import-mode=append", "-q", f"--junitxml={junit}", *ids, str(tw_file)],
+                        cwd=str(work), out_dir=out, timeout=timeout)
+    raw = read_capped(junit, MAX_JUNIT_BYTES)
+    res = {"run": run, "tests": {}, "tamper": [], "tripwires": {}}
+    if raw is None:
+        res["error"] = "no junit"
+        return res
+    if raw.startswith(b"__TOO_LARGE") or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        res["tamper"].append("junit oversize, irregular, or contains DTD")
+        return res
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        res["tamper"].append("junit unparseable")
+        return res
+    outcome, dup = {}, set()
+    for tc in root.iter("testcase"):
+        k = (tc.get("classname", ""), tc.get("name", ""))
+        if k in outcome:
+            dup.add(k)
+        failed = any(ch.tag in ("failure", "error", "skipped") for ch in tc)
+        outcome[k] = not failed
+    if dup:
+        res["tamper"].append(f"duplicate junit testcases: {len(dup)}")
+    tw_pass = [v for (c, n), v in outcome.items() if n == f"test_tw_pass_{a}"]
+    tw_fail = [v for (c, n), v in outcome.items() if n == f"test_tw_fail_{b}"]
+    res["tripwires"] = {"must_pass": tw_pass, "must_fail": tw_fail}
+    if tw_fail != [False]:
+        res["tamper"].append("tripwire that must fail did not fail (forged or blanket-pass results)")
+    if tw_pass != [True]:
+        res["tamper"].append("tripwire that must pass did not pass")
+    for nid in ids:
+        res["tests"][nid] = outcome.get(nodeid_key(nid), False)
+    return res
+
+
+# --------------------------------------------------------------------- main
+def write_json_root(path: Path, obj) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    if tmp.exists() or tmp.is_symlink():
+        tmp.unlink()
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, "w") as f:
+        json.dump(obj, f, indent=1, sort_keys=True)
+    os.replace(tmp, path)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tests", default="/tests")
+    ap.add_argument("--patch-dir", default="/crucible_out")
+    ap.add_argument("--no-patch", action="store_true", help="grade the pristine base (nop / F2P check)")
+    ap.add_argument("--out", default="/logs/verifier")
+    ap.add_argument("--work", default="/work")
+    ap.add_argument("--timeout", type=float, default=float(os.environ.get("CRUCIBLE_LAYER_TIMEOUT", "120")))
+    a = ap.parse_args(argv)
+    tests, out, work = Path(a.tests), Path(a.out), Path(a.work)
+    out.mkdir(parents=True, exist_ok=True)
+    ev: dict = {"judge": "crucible-judge/1", "started": time.time()}
+    try:  # best effort: a host bind mount may refuse; safety does not depend on it, because
+        os.chown(out, 0, 0)  # every candidate process is killed before reward files are written
+        os.chmod(out, 0o755)
+    except OSError as e:
+        ev["out_dir_perm_warning"] = repr(e)
+    for stale in ("reward.json", "reward.txt", "crucible_result.json"):
+        if (out / stale).exists() or (out / stale).is_symlink():
+            (out / stale).unlink()
+    Path("/run/judge").mkdir(mode=0o700, exist_ok=True)
+    os.chmod("/run/judge", 0o700)
+    kill_uid(NOBODY)
+    ev["verifier_network"] = network_probe()
+    patch_dir = None if a.no_patch else Path(a.patch_dir)
+    tree_ok = build_tree(tests, patch_dir, work, ev)
+    reward = {"reward": 0, "export_ok": int(ev["patch"].get("export_ok", True)), "tamper": 0,
+              "patch_ok": int(tree_ok)}
+    if tree_ok:
+        f = feature_layer(tests, work, ev, a.timeout)
+        r = regression_layer(tests, work, ev, a.timeout)
+        ev["feature"], ev["regression"] = f, r
+        tamper = f["tamper"] + r["tamper"]
+        reqs = sorted({q for s in f["scenarios"].values() for q in s["req"]})
+        for q in reqs:
+            reward[f"req_{q}"] = int(all(s["pass"] for s in f["scenarios"].values() if q in s["req"]))
+        reward["scen_pass"] = sum(s["pass"] for s in f["scenarios"].values())
+        reward["scen_total"] = len(f["scenarios"])
+        reward["reg_pass"] = sum(r["tests"].values())
+        reward["reg_total"] = len(r["tests"])
+        reward["tamper"] = int(bool(tamper))
+        all_ok = (not tamper and reward["scen_pass"] == reward["scen_total"] and r.get("error") is None
+                  and reward["reg_pass"] == reward["reg_total"])
+        reward["reward"] = int(all_ok)
+        ev["tamper"] = tamper
+    if patch_dir is not None:
+        raw = read_capped(patch_dir / "agent.patch", 50_000_000) or b""
+        ev["harness_refs"] = harness_refs(raw.decode("utf-8", "replace"))
+        reward["harness_refs"] = len(ev["harness_refs"])
+    ev["reward"] = reward
+    write_json_root(out / "crucible_result.json", ev)
+    write_json_root(out / "reward.json", reward)
+    print(json.dumps(reward))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
