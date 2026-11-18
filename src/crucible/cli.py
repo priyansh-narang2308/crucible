@@ -126,7 +126,8 @@ def cmd_certify(a) -> int:
                    mutation_files=a.mutate, judge=DockerJudge(img["tag"], kind=a.kind), workdir=Path(a.workdir),
                    seed=a.seed, adjudication=log.adjudications(contract), min_twins=a.min_twins,
                    run_id=a.run_id, label=a.label, policy=PO.load(Path(a.policy) if a.policy else None),
-                   registry=reg, authorship_file=Path(a.authorship) if a.authorship else None, repair=repair)
+                   registry=reg, authorship_file=Path(a.authorship) if a.authorship else None, repair=repair,
+                   harbor_evidence=json.loads(Path(a.harbor_evidence).read_text()) if a.harbor_evidence else None)
     print(json.dumps({"run_dir": cert["run_dir"], "task_status": cert["task_status"]["status"],
                       "requirements": {k: v["status"] for k, v in cert["requirements"].items()}}))
     return 0 if cert["task_status"]["status"] == "CERTIFIED" else 1
@@ -140,6 +141,22 @@ def cmd_review(a) -> int:
         contract=_load_contract(a.contract), who=a.who, action=a.action, **json.loads(a.data or "{}"))
     print(json.dumps(e))
     return 0
+
+
+def cmd_harbor_check(a) -> int:
+    from crucible.harborx import lint as LINT
+    from crucible.harborx import workflow
+    wd = Path(a.workdir)
+    lr = LINT.lint(Path(a.task), wd / "lint", name="lint")
+    if not lr.ok:
+        print(json.dumps({"rejected": True, "lint": lr.to_dict()}, default=str))
+        (wd / "harbor_evidence.json").write_text(json.dumps({"task_dir": a.task, "lint": lr.to_dict()}, default=str))
+        return 2
+    ev = workflow.run_checks(Path(a.task), wd, prefix=a.prefix, lint=lr.to_dict(), repeat=not a.no_repeat,
+                             extra_solutions=tuple(a.solution),
+                             regrade_with=Path(a.regrade_with) if a.regrade_with else None)
+    print(json.dumps({g["name"]: g["status"] for g in ev["gates"]}))
+    return 0 if all(g["status"] == "PASS" for g in ev["gates"]) else 1
 
 
 def cmd_policy_approve(a) -> int:
@@ -202,7 +219,15 @@ def main(argv=None) -> int:
     p.add_argument("--repair-replay"); p.add_argument("--repair-budget")
     p.add_argument("--repair-author", help="team.toml identity of the repairer (default model:<model>)")
     p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument("--harbor-evidence", help="harbor_evidence.json from `crucible harbor-check`")
     p.set_defaults(fn=cmd_certify)
+    p = sub.add_parser("harbor-check", help="run a packaged task through Harbor 0.26.0: lint, oracle, nop, "
+                                            "repeat runs, optional regrade; writes harbor_evidence.json")
+    p.add_argument("--task", required=True); p.add_argument("--workdir", required=True)
+    p.add_argument("--prefix", default="crucible"); p.add_argument("--no-repeat", action="store_true")
+    p.add_argument("--solution", action="append", default=[], help="extra solution patch name to run via oracle")
+    p.add_argument("--regrade-with", help="task dir with a changed verifier to regrade the oracle trial")
+    p.set_defaults(fn=cmd_harbor_check)
     p = sub.add_parser("review")
     for k in ("--log", "--contract", "--who", "--action"):
         p.add_argument(k, required=True)

@@ -32,7 +32,18 @@ mandatory_gates = [
   "holdout_integrity",    # sealed before repair, tests + verifier unchanged since freeze
   "holdout_adequacy",     # thresholds below
   "regression_trust",     # regression evidence observed through a channel the candidate cannot forge
+  # Phase C: the task must work as a real Harbor 0.26.0 task (crucible.harborx.gates)
+  "harbor_task_package",        # Harbor layout, separate no-network verifier, non-root agent, manifest
+  "harbor_lint",                # `harbor lint --select ALL --json` has no findings
+  "harbor_environment_build",   # the agent environment built and started under Harbor
+  "harbor_oracle_success",      # Harbor oracle agent: valid reward exactly 1
+  "harbor_nop_rejection",       # Harbor nop agent: valid reward exactly 0
+  "harbor_separate_verifier",   # both trials verified in Harbor's separate verifier environment
+  "harbor_artifact_collection", # exported patch collected by Harbor, hash-checked, equals the solution
+  "harbor_reward_validity",     # every mandatory trial has a valid reward (Harbor + Crucible rules)
+  "harbor_reproducibility",     # repeat oracle/nop runs: same task checksum and identical rewards
 ]
+# Recorded when present but not mandatory: harbor_regrade_evidence.
 
 [holdout]
 # Denominators: generated = valid + invalid; adjudicated = valid - permitted - unresolved.

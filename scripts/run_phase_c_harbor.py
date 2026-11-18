@@ -53,6 +53,26 @@ def main():
     ev = workflow.run_checks(task, work, prefix="dq", lint=man["lint"] | {"json_path": man["lint"]["json_path"]},
                              repeat=not a.no_repeat, extra_solutions=("twin_R2_gt",), regrade_with=strict)
     print(json.dumps([{k: g[k] for k in ("name", "status", "reasons")} for g in ev["gates"]], indent=1))
+    cert = certify_with_harbor(task, work, ev, a.run_id)
+    print(json.dumps({"task_status": cert["task_status"]["status"], "blockers": cert["task_status"]["blockers"]},
+                     indent=1))
+
+
+def certify_with_harbor(task: Path, work: Path, ev: dict, run_id: str) -> dict:
+    """Crucible certificate for depquota with the Harbor gates attached. The twin, discovery and
+    holdout judging use the same packaged verifier image (DockerJudge); all Harbor gates come
+    from the real Harbor jobs above."""
+    import yaml
+    from crucible.certify import certify
+    from crucible.judgerun import DockerJudge, build_verifier_image
+    c = C.load(DQ / "contract.yaml")
+    img = build_verifier_image(task, f"crucible-fixture-depquota-verifier:{run_id}", kind="fixture")
+    twins = {"twin_R2_gt": ("R2", DQ / "variants" / "twin_R2_gt", True)}
+    return certify(task_dir=task, contract=c, review=yaml.safe_load((DQ / "review.yaml").read_text()),
+                   repo=task / "environment" / "repo", reference_overlay=DQ / "variants" / "reference",
+                   twins=twins, mutation_files=["src/depquota/quota.py"],
+                   judge=DockerJudge(img["tag"], timeout_env=60, kind="fixture"), workdir=work / "certify",
+                   seed=20261118, label="SYNTHETIC FIXTURE", run_id=run_id, harbor_evidence=ev)
 
 
 if __name__ == "__main__":

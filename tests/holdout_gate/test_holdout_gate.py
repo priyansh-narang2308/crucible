@@ -210,7 +210,9 @@ def test_certify_full_holdout_detection(pkg, tmp_path):
     cert = _run(pkg, tmp_path, lambda p, m: set() if _is_reference(p) else {"S1a"})
     assert _gate(cert, "holdout_adequacy")["status"] == "PASS"
     assert _gate(cert, "holdout_integrity")["status"] == "PASS"
-    assert cert["task_status"]["status"] in ("WEAK", "NOT_CERTIFIED")      # other gates still cap it
+    # other gates still cap it; without Harbor evidence the Harbor gates are missing -> NOT_RUN
+    assert cert["task_status"]["status"] in ("WEAK", "NOT_CERTIFIED", "NOT_RUN")
+    assert cert["task_status"]["status"] != "CERTIFIED"
     assert cert["requirements"]["R1"]["holdout_attributed"] == cert["holdout"]["counts"]["generated"]
     assert any("sealed holdout" in r for r in cert["requirements"]["R2"]["reasons"])
 
@@ -260,6 +262,10 @@ def test_certificate_records_policy_and_gates(pkg, tmp_path):
     cert = _run(pkg, tmp_path, lambda p, m: set() if _is_reference(p) else {"S1a"})
     assert cert["policy"]["sha256"] == POL.sha256
     names = {g["name"] for g in cert["gates"]}
-    assert set(ALL) <= names
-    assert cert["task_status"]["blockers"]
+    harbor = {n for n in ALL if n.startswith("harbor_")}
+    assert set(ALL) - harbor <= names
+    assert not harbor & names                         # no Harbor evidence supplied ...
+    assert cert["task_status"]["status"] == "NOT_RUN"  # ... so every Harbor gate is NOT_RUN, never PASS
+    for h in harbor:
+        assert f"gate {h}: missing (never executed)" in cert["task_status"]["blockers"]
     assert json.loads((Path(cert["run_dir"]) / "certificate.json").read_text())["task_status"] == cert["task_status"]

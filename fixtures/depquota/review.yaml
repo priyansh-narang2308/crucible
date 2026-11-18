@@ -1,0 +1,29 @@
+# NON-INDEPENDENT SYNTHETIC fixture review: the reviewer identity also wrote the contract.
+contract_sha256: 2845bca763469f36e825d8e521eeb9dd758c6820962708ba8b2dcb5492273df6
+reviewer:
+  id: agent:claude-opus-5-5-session
+  note: independence is computed from team.toml; this review is not independent
+verdicts:
+  S1a:
+    verdict: agree
+  S1b:
+    verdict: agree
+  S1c:
+    verdict: agree
+  S1d:
+    verdict: agree
+  S1e:
+    verdict: agree
+  S2a:
+    verdict: agree
+  S2b:
+    verdict: agree
+  S2c:
+    verdict: agree
+  S2d:
+    verdict: agree
+  S2e:
+    verdict: agree
+alt_readings:
+  - {req: R2, reading: "limit is exclusive (reaching the limit is rejected)", resolution: "refuted_by:S2a"}
+human: []

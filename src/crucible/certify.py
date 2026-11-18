@@ -82,6 +82,7 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
             controls: dict[str, tuple[str, Path]] | None = None, run_id: str | None = None,
             label: str | None = None, policy: PO.Policy | None = None, registry: T.Registry | None = None,
             authorship_file: Path | None = None, repair: dict | None = None,
+            harbor_evidence: dict | None = None,
             _tamper_after_freeze=None) -> dict:
     """`repo` is the base tree the agent starts from; pass the package's own snapshot
     (`task_dir/environment/repo`) so patches match the image byte for byte.
@@ -262,6 +263,19 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
                              "discovery_attributed": sum(1 for x in disc if x["req"] == q["id"]),
                              "holdout_attributed": h_att if hres is not None else None}
     cert["requirements"] = statuses
+    # Phase C: Harbor gates. Without Harbor evidence they are absent, hence NOT_RUN in decide().
+    if harbor_evidence is not None:
+        from crucible.harborx import gates as HG
+        hg_list = HG.all_gates(harbor_evidence)
+        gates += hg_list
+        cert["harbor"] = {"harbor_version": harbor_evidence.get("harbor_version"),
+                          "commands": harbor_evidence.get("commands"),
+                          "jobs": {k: {"job_id": (harbor_evidence.get(k) or {}).get("job_id"),
+                                       "job_dir": (harbor_evidence.get(k) or {}).get("job_dir")}
+                                   for k in ("oracle", "nop", "oracle_repeat", "nop_repeat", "regrade")
+                                   if harbor_evidence.get(k)}}
+    else:
+        cert["harbor"] = None
     cert["gates"] = [g.to_dict() for g in gates]
     ts, why = PO.decide(gates, {k: v["status"] for k, v in statuses.items()}, contract, pol)
     cert["task_status"] = {"status": ts, "blockers": why, "reasons": why,
