@@ -21,7 +21,20 @@ SCENARIO_KINDS = {"positive", "negative", "boundary"}
 
 
 def load(path: str | Path) -> dict:
-    return yaml.safe_load(Path(path).read_text())
+    return expand_setup(yaml.safe_load(Path(path).read_text()))
+
+
+def expand_setup(c: dict) -> dict:
+    """A contract may declare shared `setup` steps (Phase D). They are prepended to every
+    scenario, marked `_setup: true`, so the verifier runs them per scenario and the instruction
+    shows them once. Idempotent; contracts without `setup` are unchanged."""
+    setup = c.get("setup") or []
+    if not setup:
+        return c
+    for sc in c.get("scenarios", []):
+        if not any(st.get("_setup") for st in sc.get("steps", [])):
+            sc["steps"] = [{**st, "_setup": True} for st in setup] + list(sc.get("steps", []))
+    return c
 
 
 def sha256_of(contract: dict) -> str:
@@ -131,6 +144,8 @@ def grounding(c: dict, repo: Path) -> Report:
         f = repo / (mod.replace(".", "/") + ".py")
         syms = _module_symbols(f) if f.exists() else set()
         exists = attr in syms
+        if i["status"] == "stdlib":
+            continue
         if i["status"] == "existing" and not exists:
             r.errors.append(f"interface {i['symbol']} declared existing but not found in repo")
         if i["status"] == "new" and exists:
@@ -150,6 +165,8 @@ def _lit(v) -> str:
 def render_scenario(sc: dict) -> str:
     lines = []
     for st in sc["steps"]:
+        if st.get("_setup"):
+            continue
         call = st["call"]
         fn = call[1:] if call.startswith("$") else call.split(":")[1]
         args = ", ".join([_lit(a) for a in st.get("args", [])] +
@@ -175,6 +192,10 @@ def render_instruction(c: dict) -> str:
     for i in c["interfaces"]:
         sig = f" — `{i['signature']}`" if i.get("signature") else ""
         out.append(f"- `{i['symbol']}` ({i['status']}){sig}")
+    if c.get("setup"):
+        out += ["", "## Shared setup (runs before every example)", "", "```python",
+                render_scenario({"steps": [{k: v for k, v in st.items() if k != "_setup"} for st in c["setup"]],
+                                 "expect": {}}), "```"]
     out += ["", "## Rules", ""]
     pub = [s for s in c["scenarios"] if s["visibility"] == "public"]
     for q in c["requirements"]:
@@ -227,4 +248,77 @@ def validate_review(c: dict, review: dict) -> Report:
     for h in review.get("human", []):
         if not all(k in h for k in ("who", "when", "action")):
             r.errors.append("human intervention entry missing who/when/action")
+    return r
+
+
+# ------------------------------------------------------------ Phase D extended schema
+D_REQUIRED = ("contract_id", "contract_version", "provenance", "feature", "requirements", "invariants",
+              "non_goals", "regression_obligations", "scenarios")
+D_PROVENANCE = ("intel_sha256", "discovery_sha256", "candidate", "approval_entry_sha256")
+
+
+def _body(sc: dict) -> str:
+    return json.dumps([{k: v for k, v in st.items() if k not in ("observe", "_setup")}
+                       for st in sc["steps"] if not st.get("_setup")], sort_keys=True)
+
+
+def witnesses(c: dict) -> dict[str, dict[str, list[str]]]:
+    """Requirement -> {public, private, positive, negative, boundary} -> scenario ids."""
+    w = {q["id"]: {"public": [], "private": [], "positive": [], "negative": [], "boundary": []} for q in c["requirements"]}
+    for s in c["scenarios"]:
+        for r in s["req"]:
+            w[r][s["visibility"]].append(s["id"])
+            w[r][s["kind"]].append(s["id"])
+    return w
+
+
+def validate_extended(c: dict, *, intel_sha256: str | None = None, discovery: dict | None = None,
+                      approved_candidate: str | None = None) -> Report:
+    """Deterministic Phase D checks on top of `validate` (never a model judgement):
+    required sections; provenance bound to the analysed snapshot, the discovery record and the
+    human approval; error names declared as interfaces; every requirement witnessed; and
+    contradiction / ambiguity detection."""
+    r = validate(c)
+    for k in D_REQUIRED:
+        if not c.get(k):
+            r.errors.append(f"missing section {k!r}")
+    prov = c.get("provenance") or {}
+    for k in D_PROVENANCE:
+        if not prov.get(k):
+            r.errors.append(f"provenance.{k} missing")
+    if intel_sha256 and prov.get("intel_sha256") != intel_sha256:
+        r.errors.append("provenance.intel_sha256 does not match the analysed repository snapshot (stale contract)")
+    if discovery is not None and prov.get("discovery_sha256") != discovery.get("discovery_sha256"):
+        r.errors.append("provenance.discovery_sha256 does not match the discovery record")
+    if approved_candidate is not None and prov.get("candidate") != approved_candidate:
+        r.errors.append(f"contract is for candidate {prov.get('candidate')} but the approved candidate is {approved_candidate}")
+    if approved_candidate is None and discovery is not None:
+        r.errors.append("no human approval recorded for this discovery: contract generation is not allowed")
+    declared = {i["symbol"].split(":")[1].split(".")[-1] for i in c.get("interfaces", [])}
+    for q in c.get("requirements", []):
+        for e in (q.get("errors") or {}):
+            if e not in declared and e not in ("NotFound", "PermissionDenied", "InvalidState"):
+                r.errors.append(f"{q['id']}: error {e} is not a declared interface")
+        for k in ("rule",):
+            if len(str(q.get(k, "")).split()) < 8:
+                r.errors.append(f"{q['id']}: rule too short to be normative")
+    # contradictions: identical step sequences with different expectations
+    seen: dict[str, tuple[str, dict]] = {}
+    for s in c["scenarios"]:
+        b = _body(s)
+        exp = {st["observe"]: s["expect"].get(st["observe"]) for st in s["steps"] if st.get("observe")}
+        if b in seen and seen[b][1] != exp:
+            r.errors.append(f"contradiction: {seen[b][0]} and {s['id']} run identical steps but expect different results")
+        seen.setdefault(b, (s["id"], exp))
+    # ambiguity: comparison words in a rule need a boundary witness for that requirement
+    w = witnesses(c)
+    for q in c["requirements"]:
+        rule = q["rule"].lower()
+        if any(x in rule for x in ("before", "after", "at least", "at most", "more than", "less than", "greater", "threshold")):
+            if not w[q["id"]]["boundary"]:
+                r.errors.append(f"{q['id']}: comparison in the rule but no boundary scenario pins the interpretation")
+            if not any(x in rule for x in ("strictly", "inclusive", "or equal", "at least", "at most", "not overdue")):
+                r.warnings.append(f"{q['id']}: comparison without an explicit strict/inclusive qualifier")
+        if q["kind"] == "ordering-precedence" and len(w[q["id"]]["negative"] + w[q["id"]]["positive"]) < 3:
+            r.errors.append(f"{q['id']}: an ordering rule needs >=3 witnesses (one per adjacent pair)")
     return r

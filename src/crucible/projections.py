@@ -90,7 +90,8 @@ def private_guard(c: dict) -> dict:
         ids.add(s["id"])
         for ln in C.render_scenario(s).splitlines():
             ln = ln.strip()
-            if len(ln) >= 12 and ln not in pub_lines:
+            # a private line contained in a public line is already public text, not a secret
+            if len(ln) >= 12 and ln not in pub_lines and not any(ln in p for p in pub_lines):
                 lines.add(ln)
         values.add(_canon(s.get("expect")))
         values.add(yaml.safe_dump(s.get("expect"), sort_keys=False).strip())
