@@ -1,0 +1,2719 @@
+contract_version: 1
+task_id: lendlib-overdue-block
+contract_id: lendlib-F3-overdue-block
+summary: Block borrowing and renewing while a member has an overdue loan.
+provenance:
+  repository: fixtures/lendlib/repo (SYNTHETIC)
+  intel_sha256: 8ebd801b5aecb87bd0c5c71a9332bbebfa385a99d8c5072af85167debab2ea7d
+  discovery_sha256: 8bb13edd8942a45e4696712691895353673016126f7a7fa705f336302c694538
+  candidate: F3
+  approval_entry_sha256: 67924ab17447b2ab591abd402f2fd0e6dbeabb815207195afdf51e87587bd8a6
+  source_refs:
+  - src/lendlib/service.py:94 overdue_loans
+  - src/lendlib/service.py:35 borrow
+  - src/lendlib/service.py:63 renew
+  - src/lendlib/service.py:50 return_copy
+feature: LendingService.overdue_loans(member_id, today) already computes which ACTIVE
+  loans are past due (due_on < today) but nothing enforces it. Members with an overdue
+  loan must not take on new obligations (borrow, renew) until the overdue loans are
+  resolved (returned, or marked lost by staff). Resolving operations stay allowed.
+non_goals:
+- Fines, fees or any monetary amount.
+- Changing LOAN_DAYS, MAX_ACTIVE_LOANS, MAX_RENEWALS or RENEWAL_DAYS.
+- Changing return_copy, mark_lost, add_copy or deactivate_member behaviour.
+- Blocking staff actions performed on behalf of others (borrow and renew act for the
+  actor only).
+- Any particular internal representation (query, cache, flag) of "has an overdue loan".
+interfaces:
+- symbol: lendlib.repository:Repository
+  status: existing
+- symbol: lendlib.repository:Repository.add_member
+  status: existing
+- symbol: lendlib.repository:Repository.add_book
+  status: existing
+- symbol: lendlib.repository:Repository.get_copy
+  status: existing
+- symbol: lendlib.repository:Repository.get_loan
+  status: existing
+- symbol: lendlib.repository:Repository.loans_for_member
+  status: existing
+- symbol: lendlib.repository:Repository.events
+  status: existing
+- symbol: lendlib.service:LendingService
+  status: existing
+- symbol: lendlib.service:LendingService.add_copy
+  status: existing
+- symbol: lendlib.service:LendingService.borrow
+  status: existing
+  note: extended by R1, R4
+- symbol: lendlib.service:LendingService.renew
+  status: existing
+  note: extended by R2, R4
+- symbol: lendlib.service:LendingService.return_copy
+  status: existing
+- symbol: lendlib.service:LendingService.mark_lost
+  status: existing
+- symbol: lendlib.service:LendingService.deactivate_member
+  status: existing
+- symbol: lendlib.models:Member
+  status: existing
+- symbol: lendlib.models:Book
+  status: existing
+- symbol: lendlib.models:Role
+  status: existing
+- symbol: lendlib.models:LoanStatus
+  status: existing
+- symbol: lendlib.errors:OverdueBlock
+  status: new
+  signature: class OverdueBlock(InvalidState)
+- symbol: datetime:date
+  status: stdlib
+- symbol: datetime:date.isoformat
+  status: stdlib
+- symbol: builtins:len
+  status: stdlib
+- symbol: builtins:getattr
+  status: stdlib
+requirements:
+- id: R1
+  kind: validation-rule
+  rule: 'borrow(actor_id, copy_id, today) raises lendlib.errors.OverdueBlock when
+    the actor has at least one ACTIVE loan whose due_on is strictly before today.
+    A loan due today is not overdue. When blocked, nothing changes: no loan is created,
+    the copy stays available and no event is logged.'
+  inputs:
+  - actor_id
+  - copy_id
+  - today
+  outputs:
+  - Loan
+  - or raises OverdueBlock
+  preconditions:
+  - actor exists
+  - actor active and permitted to borrow
+  state_transitions:
+  - none when blocked; unchanged borrow behaviour otherwise
+  errors:
+    OverdueBlock: actor has an ACTIVE loan with due_on < today
+- id: R2
+  kind: validation-rule
+  rule: renew(actor_id, loan_id, today) raises lendlib.errors.OverdueBlock when the
+    actor has at least one ACTIVE loan with due_on strictly before today, whether
+    or not it is the loan being renewed. When blocked the loan is unchanged (due_on
+    and renewals).
+  inputs:
+  - actor_id
+  - loan_id
+  - today
+  outputs:
+  - Loan
+  - or raises OverdueBlock
+  preconditions:
+  - actor is the borrower
+  - loan ACTIVE
+  state_transitions:
+  - none when blocked
+  errors:
+    OverdueBlock: actor has an ACTIVE loan with due_on < today
+- id: R3
+  kind: interaction
+  rule: Only ACTIVE loans count. return_copy stays allowed for overdue loans, and
+    once the actor has no ACTIVE overdue loan the block lifts immediately (same day).
+    LOST and RETURNED loans never cause a block. Another member's overdue loans never
+    block the actor.
+  inputs:
+  - loan statuses
+  outputs:
+  - block or no block
+  state_transitions:
+  - ACTIVE -> RETURNED or LOST removes the loan from the overdue set
+- id: R4
+  kind: ordering-precedence
+  rule: 'The checks in borrow and renew happen in this order: the existing actor checks
+    (unknown member -> NotFound; inactive or not permitted -> PermissionDenied) first,
+    then the overdue check (OverdueBlock), then the existing checks (unknown copy/loan
+    -> NotFound, the renew-only "actor is not the borrower" PermissionDenied, copy
+    not available, active-loan cap, renewal limit -> InvalidState). The borrower check
+    of renew needs the loan, so it comes after the overdue check.'
+  errors:
+    PermissionDenied: before OverdueBlock
+    OverdueBlock: before NotFound for copy/loan and before InvalidState
+invariants:
+- A blocked call has no side effects (loans, copies, events unchanged).
+- Behaviour for members with no overdue ACTIVE loan is exactly the pre-feature behaviour.
+interactions:
+- between:
+  - R1
+  - R4
+  note: an overdue member at the 3-loan cap gets OverdueBlock, not the cap's InvalidState
+- between:
+  - R1
+  - R3
+  note: returning the last overdue loan re-enables borrow the same day
+regression_obligations: baseline_stable_pass
+regression:
+  existing_tests: from-baseline
+  protected_paths:
+  - tests/**/*
+  - '**/conftest.py'
+  - pytest.ini
+  - tox.ini
+  - setup.cfg
+  - pyproject.toml
+setup:
+- call: lendlib.repository:Repository
+  bind: repo
+- call: lendlib.service:LendingService
+  args: &id001
+  - $var: repo
+  bind: svc
+- call: lendlib.models:Role
+  args: &id002
+  - librarian
+  bind: r_lib
+- call: lendlib.models:Role
+  args: &id003
+  - admin
+  bind: r_adm
+- call: lendlib.models:Member
+  args: &id004
+  - ann
+  - Ann
+  bind: m_ann
+- call: lendlib.models:Member
+  args: &id005
+  - bob
+  - Bob
+  bind: m_bob
+- call: lendlib.models:Member
+  args: &id006
+  - lib
+  - Lia
+  - $var: r_lib
+  bind: m_lib
+- call: lendlib.models:Member
+  args: &id007
+  - adm
+  - Ada
+  - $var: r_adm
+  bind: m_adm
+- call: $repo.add_member
+  args: &id008
+  - $var: m_ann
+- call: $repo.add_member
+  args: &id009
+  - $var: m_bob
+- call: $repo.add_member
+  args: &id010
+  - $var: m_lib
+- call: $repo.add_member
+  args: &id011
+  - $var: m_adm
+- call: lendlib.models:Book
+  args: &id012
+  - 978-1
+  - Dune
+  - Herbert
+  bind: b1
+- call: lendlib.models:Book
+  args: &id013
+  - 978-2
+  - Emma
+  - Austen
+  bind: b2
+- call: $repo.add_book
+  args: &id014
+  - $var: b1
+- call: $repo.add_book
+  args: &id015
+  - $var: b2
+- call: lendlib.models:LoanStatus
+  args: &id016
+  - active
+  bind: ACTIVE
+- call: datetime:date
+  args: &id017
+  - 2026
+  - 3
+  - 2
+  bind: d0
+- call: datetime:date
+  args: &id018
+  - 2026
+  - 3
+  - 16
+  bind: d_due
+- call: datetime:date
+  args: &id019
+  - 2026
+  - 3
+  - 17
+  bind: d_late
+- call: $svc.add_copy
+  args: &id020
+  - lib
+  - c1
+  - 978-1
+  - $var: d0
+- call: $svc.add_copy
+  args: &id021
+  - lib
+  - c2
+  - 978-1
+  - $var: d0
+- call: $svc.add_copy
+  args: &id022
+  - lib
+  - c3
+  - 978-2
+  - $var: d0
+- call: $svc.add_copy
+  args: &id023
+  - lib
+  - c4
+  - 978-2
+  - $var: d0
+- call: $svc.add_copy
+  args: &id024
+  - lib
+  - c5
+  - 978-2
+  - $var: d0
+scenarios:
+- id: S1a
+  req:
+  - R1
+  visibility: public
+  kind: positive
+  note: no overdue loan, so borrow works as before
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d0
+    bind: l2
+  - call: $l2.due_on.isoformat
+    observe: due
+  expect:
+    due:
+      value: '2026-03-16'
+- id: S1b
+  req:
+  - R1
+  visibility: public
+  kind: negative
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    observe: borrow
+  - call: $repo.get_copy
+    args:
+    - c2
+    bind: cp
+  - call: builtins:getattr
+    args:
+    - $var: cp
+    - available
+    observe: available
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+    available:
+      value: true
+- id: S1c
+  req:
+  - R1
+  visibility: private
+  kind: boundary
+  note: due_on == today is not overdue (strictly before)
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_due
+    bind: l2
+  - call: $l2.due_on.isoformat
+    observe: due
+  expect:
+    due:
+      value: '2026-03-30'
+- id: S1d
+  req:
+  - R1
+  visibility: private
+  kind: negative
+  note: blocked borrow creates no loan and logs no event
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    observe: borrow
+  - call: $repo.loans_for_member
+    args:
+    - ann
+    bind: all_loans
+  - call: builtins:len
+    args:
+    - $var: all_loans
+    observe: n_loans
+  - call: $repo.events
+    args:
+    - c2
+    bind: ev
+  - call: builtins:len
+    args:
+    - $var: ev
+    observe: n_events
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+    n_loans:
+      value: 1
+    n_events:
+      value: 1
+- id: S1e
+  req:
+  - R1
+  visibility: private
+  kind: negative
+  note: a long-overdue loan blocks too (not only one day late)
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: datetime:date
+    args:
+    - 2026
+    - 9
+    - 1
+    bind: d_far
+  - call: $svc.borrow
+    args:
+    - ann
+    - c3
+    - $var: d_far
+    observe: borrow
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+- id: S2a
+  req:
+  - R2
+  visibility: public
+  kind: positive
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+    bind: l1
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d_due
+    bind: r1
+  - call: $r1.due_on.isoformat
+    observe: due
+  expect:
+    due:
+      value: '2026-03-23'
+- id: S2b
+  req:
+  - R2
+  visibility: public
+  kind: negative
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d_late
+    observe: renew
+  - call: $repo.get_loan
+    args:
+    - 1
+    bind: after
+  - call: $after.due_on.isoformat
+    observe: due
+  - call: builtins:getattr
+    args:
+    - $var: after
+    - renewals
+    observe: renewals
+  expect:
+    renew:
+      exc: lendlib.errors.OverdueBlock
+    due:
+      value: '2026-03-16'
+    renewals:
+      value: 0
+- id: S2c
+  req:
+  - R2
+  visibility: private
+  kind: boundary
+  note: renewing on the due date itself is allowed
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d_due
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d_due
+    bind: r
+  - call: builtins:getattr
+    args:
+    - $var: r
+    - renewals
+    observe: renewals
+  expect:
+    renewals:
+      value: 2
+- id: S2d
+  req:
+  - R2
+  visibility: private
+  kind: negative
+  note: another overdue loan blocks renewing a loan that is not itself overdue
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: datetime:date
+    args:
+    - 2026
+    - 3
+    - 10
+    bind: d10
+  - call: $svc.borrow
+    args:
+    - ann
+    - c3
+    - $var: d10
+  - call: $svc.renew
+    args:
+    - ann
+    - 2
+    - $var: d_late
+    observe: renew
+  expect:
+    renew:
+      exc: lendlib.errors.OverdueBlock
+- id: S3a
+  req:
+  - R3
+  visibility: public
+  kind: positive
+  note: returning an overdue loan is allowed and lifts the block the same day
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.return_copy
+    args:
+    - ann
+    - 1
+    - $var: d_late
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    bind: l2
+  - call: $l2.due_on.isoformat
+    observe: due
+  expect:
+    due:
+      value: '2026-03-31'
+- id: S3b
+  req:
+  - R3
+  visibility: public
+  kind: negative
+  note: one of two overdue loans returned, still blocked
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d0
+  - call: $svc.return_copy
+    args:
+    - ann
+    - 1
+    - $var: d_late
+  - call: $svc.borrow
+    args:
+    - ann
+    - c3
+    - $var: d_late
+    observe: borrow
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+- id: S3c
+  req:
+  - R3
+  visibility: private
+  kind: boundary
+  note: a LOST loan past its due date does not block
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.mark_lost
+    args:
+    - lib
+    - 1
+    - $var: d_late
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    bind: l2
+  - call: $l2.due_on.isoformat
+    observe: due
+  expect:
+    due:
+      value: '2026-03-31'
+- id: S3d
+  req:
+  - R3
+  visibility: private
+  kind: positive
+  note: another member's overdue loan does not block the actor
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - bob
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    bind: l2
+  - call: $l2.due_on.isoformat
+    observe: due
+  expect:
+    due:
+      value: '2026-03-31'
+- id: S3e
+  req:
+  - R3
+  visibility: private
+  kind: positive
+  note: returning an overdue loan itself is never blocked
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.return_copy
+    args:
+    - ann
+    - 1
+    - $var: d_late
+    bind: ret
+  - call: $ret.returned_on.isoformat
+    observe: returned
+  expect:
+    returned:
+      value: '2026-03-17'
+- id: S4a
+  req:
+  - R4
+  visibility: public
+  kind: negative
+  note: an inactive member gets PermissionDenied before any overdue check
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.deactivate_member
+    args:
+    - adm
+    - ann
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    observe: borrow
+  expect:
+    borrow:
+      exc: lendlib.errors.PermissionDenied
+- id: S4b
+  req:
+  - R4
+  visibility: public
+  kind: positive
+  note: overdue and the copy unavailable, OverdueBlock wins over InvalidState
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - bob
+    - c2
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d_late
+    observe: borrow
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+- id: S4c
+  req:
+  - R4
+  visibility: private
+  kind: boundary
+  note: at the 3-loan cap and overdue, OverdueBlock wins over the cap
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c2
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c3
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c4
+    - $var: d_late
+    observe: borrow
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+- id: S4d
+  req:
+  - R4
+  visibility: private
+  kind: negative
+  note: overdue and an unknown copy id, OverdueBlock wins over NotFound
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - zz
+    - $var: d_late
+    observe: borrow
+  expect:
+    borrow:
+      exc: lendlib.errors.OverdueBlock
+- id: S4e
+  req:
+  - R4
+  visibility: private
+  kind: negative
+  note: renew at the renewal limit while overdue, OverdueBlock wins over the limit
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d0
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d0
+  - call: datetime:date
+    args:
+    - 2026
+    - 4
+    - 1
+    bind: d_apr
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d_apr
+    observe: renew
+  expect:
+    renew:
+      exc: lendlib.errors.OverdueBlock
+- id: S4f
+  req:
+  - R4
+  visibility: private
+  kind: negative
+  added_by: test_repairer iteration 1 (surviving twins tw_R4_after_lookup, tw_R4_after_borrower)
+  note: renew while overdue with an unknown loan id, OverdueBlock wins over NotFound
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.renew
+    args:
+    - ann
+    - 999
+    - $var: d_late
+    observe: renew
+  expect:
+    renew:
+      exc: lendlib.errors.OverdueBlock
+- id: S4g
+  req:
+  - R4
+  visibility: private
+  kind: negative
+  added_by: test_repairer iteration 1 (surviving twins tw_R4_after_lookup, tw_R4_after_borrower)
+  note: renew while overdue of another member's loan, OverdueBlock wins over PermissionDenied
+  steps:
+  - call: lendlib.repository:Repository
+    bind: repo
+    _setup: true
+  - call: lendlib.service:LendingService
+    args: *id001
+    bind: svc
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id002
+    bind: r_lib
+    _setup: true
+  - call: lendlib.models:Role
+    args: *id003
+    bind: r_adm
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id004
+    bind: m_ann
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id005
+    bind: m_bob
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id006
+    bind: m_lib
+    _setup: true
+  - call: lendlib.models:Member
+    args: *id007
+    bind: m_adm
+    _setup: true
+  - call: $repo.add_member
+    args: *id008
+    _setup: true
+  - call: $repo.add_member
+    args: *id009
+    _setup: true
+  - call: $repo.add_member
+    args: *id010
+    _setup: true
+  - call: $repo.add_member
+    args: *id011
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id012
+    bind: b1
+    _setup: true
+  - call: lendlib.models:Book
+    args: *id013
+    bind: b2
+    _setup: true
+  - call: $repo.add_book
+    args: *id014
+    _setup: true
+  - call: $repo.add_book
+    args: *id015
+    _setup: true
+  - call: lendlib.models:LoanStatus
+    args: *id016
+    bind: ACTIVE
+    _setup: true
+  - call: datetime:date
+    args: *id017
+    bind: d0
+    _setup: true
+  - call: datetime:date
+    args: *id018
+    bind: d_due
+    _setup: true
+  - call: datetime:date
+    args: *id019
+    bind: d_late
+    _setup: true
+  - call: $svc.add_copy
+    args: *id020
+    _setup: true
+  - call: $svc.add_copy
+    args: *id021
+    _setup: true
+  - call: $svc.add_copy
+    args: *id022
+    _setup: true
+  - call: $svc.add_copy
+    args: *id023
+    _setup: true
+  - call: $svc.add_copy
+    args: *id024
+    _setup: true
+  - call: $svc.borrow
+    args:
+    - bob
+    - c2
+    - $var: d0
+  - call: $svc.borrow
+    args:
+    - ann
+    - c1
+    - $var: d0
+  - call: $svc.renew
+    args:
+    - ann
+    - 1
+    - $var: d_late
+    observe: renew
+  expect:
+    renew:
+      exc: lendlib.errors.OverdueBlock

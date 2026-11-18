@@ -1,0 +1,1752 @@
+{
+ "intel_sha256": "8ebd801b5aecb87bd0c5c71a9332bbebfa385a99d8c5072af85167debab2ea7d",
+ "modules": [
+  {
+   "classes": [],
+   "constants": {},
+   "doc": "lendlib: a small library-lending service (SYNTHETIC fixture).",
+   "functions": [],
+   "imports": [
+    "lendlib.errors",
+    "lendlib.models",
+    "lendlib.repository",
+    "lendlib.service"
+   ],
+   "name": "src.lendlib.__init__",
+   "path": "src/lendlib/__init__.py"
+  },
+  {
+   "classes": [
+    {
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "kind": "exception",
+     "members": [],
+     "methods": [],
+     "name": "LendError",
+     "ref": "src/lendlib/errors.py:1"
+    },
+    {
+     "bases": [
+      "LendError"
+     ],
+     "fields": [],
+     "kind": "exception",
+     "members": [],
+     "methods": [],
+     "name": "NotFound",
+     "ref": "src/lendlib/errors.py:5"
+    },
+    {
+     "bases": [
+      "LendError"
+     ],
+     "fields": [],
+     "kind": "exception",
+     "members": [],
+     "methods": [],
+     "name": "PermissionDenied",
+     "ref": "src/lendlib/errors.py:9"
+    },
+    {
+     "bases": [
+      "LendError"
+     ],
+     "fields": [],
+     "kind": "exception",
+     "members": [],
+     "methods": [],
+     "name": "InvalidState",
+     "ref": "src/lendlib/errors.py:13"
+    },
+    {
+     "bases": [
+      "LendError"
+     ],
+     "fields": [],
+     "kind": "exception",
+     "members": [],
+     "methods": [],
+     "name": "ValidationError",
+     "ref": "src/lendlib/errors.py:17"
+    }
+   ],
+   "constants": {},
+   "doc": "",
+   "functions": [],
+   "imports": [],
+   "name": "src.lendlib.errors",
+   "path": "src/lendlib/errors.py"
+  },
+  {
+   "classes": [
+    {
+     "bases": [
+      "str",
+      "enum.Enum"
+     ],
+     "fields": [],
+     "kind": "enum",
+     "members": [
+      "MEMBER",
+      "LIBRARIAN",
+      "ADMIN"
+     ],
+     "methods": [],
+     "name": "Role",
+     "ref": "src/lendlib/models.py:8"
+    },
+    {
+     "bases": [
+      "str",
+      "enum.Enum"
+     ],
+     "fields": [],
+     "kind": "enum",
+     "members": [
+      "ACTIVE",
+      "RETURNED",
+      "LOST"
+     ],
+     "methods": [],
+     "name": "LoanStatus",
+     "ref": "src/lendlib/models.py:14"
+    },
+    {
+     "bases": [],
+     "fields": [
+      "member_id",
+      "name",
+      "role",
+      "active"
+     ],
+     "kind": "dataclass",
+     "members": [],
+     "methods": [],
+     "name": "Member",
+     "ref": "src/lendlib/models.py:21"
+    },
+    {
+     "bases": [],
+     "fields": [
+      "isbn",
+      "title",
+      "author"
+     ],
+     "kind": "dataclass",
+     "members": [],
+     "methods": [],
+     "name": "Book",
+     "ref": "src/lendlib/models.py:29"
+    },
+    {
+     "bases": [],
+     "fields": [
+      "copy_id",
+      "isbn",
+      "available"
+     ],
+     "kind": "dataclass",
+     "members": [],
+     "methods": [],
+     "name": "Copy",
+     "ref": "src/lendlib/models.py:36"
+    },
+    {
+     "bases": [],
+     "fields": [
+      "loan_id",
+      "copy_id",
+      "member_id",
+      "borrowed_on",
+      "due_on",
+      "status",
+      "returned_on",
+      "renewals",
+      "events"
+     ],
+     "kind": "dataclass",
+     "members": [],
+     "methods": [],
+     "name": "Loan",
+     "ref": "src/lendlib/models.py:43"
+    }
+   ],
+   "constants": {},
+   "doc": "",
+   "functions": [],
+   "imports": [
+    "__future__",
+    "dataclasses",
+    "datetime",
+    "enum"
+   ],
+   "name": "src.lendlib.models",
+   "path": "src/lendlib/models.py"
+  },
+  {
+   "classes": [],
+   "constants": {
+    "LOAN_DAYS": {
+     "keys": [],
+     "kind": "Constant",
+     "ref": "src/lendlib/policy.py:4",
+     "value": 14
+    },
+    "MAX_ACTIVE_LOANS": {
+     "keys": [],
+     "kind": "Constant",
+     "ref": "src/lendlib/policy.py:5",
+     "value": 3
+    },
+    "MAX_RENEWALS": {
+     "keys": [],
+     "kind": "Constant",
+     "ref": "src/lendlib/policy.py:6",
+     "value": 2
+    },
+    "PERMISSIONS": {
+     "keys": [
+      "borrow",
+      "return",
+      "renew",
+      "mark_lost",
+      "add_copy",
+      "deactivate_member"
+     ],
+     "kind": "Dict",
+     "ref": "src/lendlib/policy.py:9",
+     "value": null
+    },
+    "RENEWAL_DAYS": {
+     "keys": [],
+     "kind": "Constant",
+     "ref": "src/lendlib/policy.py:7",
+     "value": 7
+    }
+   },
+   "doc": "Lending policy constants and the role permission table.",
+   "functions": [
+    {
+     "args": [
+      "action",
+      "role"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "PERMISSIONS.get",
+      "set"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "allowed",
+     "qualname": "allowed",
+     "raises": [],
+     "ref": "src/lendlib/policy.py:19",
+     "returns_value": true
+    }
+   ],
+   "imports": [
+    "lendlib.models"
+   ],
+   "name": "src.lendlib.policy",
+   "path": "src/lendlib/policy.py"
+  },
+  {
+   "classes": [
+    {
+     "bases": [],
+     "fields": [],
+     "kind": "class",
+     "members": [],
+     "methods": [
+      "__init__",
+      "add_member",
+      "get_member",
+      "set_member_active",
+      "add_book",
+      "get_book",
+      "add_copy",
+      "get_copy",
+      "set_copy_available",
+      "copies_of",
+      "insert_loan",
+      "update_loan",
+      "get_loan",
+      "loans_for_member",
+      "active_loan_for_copy",
+      "_loan",
+      "log",
+      "events"
+     ],
+     "name": "Repository",
+     "ref": "src/lendlib/repository.py:28"
+    }
+   ],
+   "constants": {
+    "SCHEMA": {
+     "keys": [],
+     "kind": "Constant",
+     "ref": "src/lendlib/repository.py:10",
+     "value": "\nCREATE TABLE IF NOT EXISTS members (member_id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL,\n                                    active INTEGER NOT NULL);\nCREATE TABLE IF NOT EXISTS books (isbn TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL);\nCREATE TABLE IF NOT EXISTS copies (copy_id TEXT PRIMARY KEY, isbn TEXT NOT NULL REFERENCES books(isbn),\n                                   available INTEGER NOT NULL);\nCREATE TABLE IF NOT EXISTS loans (loan_id INTEGER PRIMARY KEY AUTOINCREMENT, copy_id TEXT NOT NULL,\n                                  member_id TEXT NOT NULL, borrowed_on TEXT NOT NULL, due_on TEXT NOT NULL,\n                                  status TEXT NOT NULL, returned_on TEXT, renewals INTEGER NOT NULL);\nCREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL,\n                                   subject TEXT NOT NULL, actor TEXT NOT NULL, at TEXT NOT NULL);\n"
+    }
+   },
+   "doc": "SQLite persistence. One connection per Repository; the schema is created on open.",
+   "functions": [
+    {
+     "args": [
+      "s"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "dt.date.fromisoformat"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "_d",
+     "qualname": "_d",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:24",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "path"
+     ],
+     "attr_writes": [
+      "self.db"
+     ],
+     "calls": [
+      "self.db.executescript",
+      "sqlite3.connect"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "__init__",
+     "qualname": "Repository.__init__",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:29",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "m"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "int",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "add_member",
+     "qualname": "Repository.add_member",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:34",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "member_id"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "Member",
+      "NotFound",
+      "Role",
+      "bool",
+      "self.db.execute",
+      "self.db.execute.fetchone"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "get_member",
+     "qualname": "Repository.get_member",
+     "raises": [
+      "NotFound"
+     ],
+     "ref": "src/lendlib/repository.py:37",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "member_id",
+      "active"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "int",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "set_member_active",
+     "qualname": "Repository.set_member_active",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:43",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "b"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "add_book",
+     "qualname": "Repository.add_book",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:47",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "isbn"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "Book",
+      "NotFound",
+      "self.db.execute",
+      "self.db.execute.fetchone"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "get_book",
+     "qualname": "Repository.get_book",
+     "raises": [
+      "NotFound"
+     ],
+     "ref": "src/lendlib/repository.py:50",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "c"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "int",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "add_copy",
+     "qualname": "Repository.add_copy",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:56",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "copy_id"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "Copy",
+      "NotFound",
+      "bool",
+      "self.db.execute",
+      "self.db.execute.fetchone"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "get_copy",
+     "qualname": "Repository.get_copy",
+     "raises": [
+      "NotFound"
+     ],
+     "ref": "src/lendlib/repository.py:59",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "copy_id",
+      "available"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "int",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "set_copy_available",
+     "qualname": "Repository.set_copy_available",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:65",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "isbn"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "Copy",
+      "bool",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "copies_of",
+     "qualname": "Repository.copies_of",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:68",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "loan"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "int",
+      "loan.borrowed_on.isoformat",
+      "loan.due_on.isoformat",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "insert_loan",
+     "qualname": "Repository.insert_loan",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:73",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "loan"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "loan.due_on.isoformat",
+      "loan.returned_on.isoformat",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "update_loan",
+     "qualname": "Repository.update_loan",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:81",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "loan_id"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "NotFound",
+      "self._loan",
+      "self.db.execute",
+      "self.db.execute.fetchone"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "get_loan",
+     "qualname": "Repository.get_loan",
+     "raises": [
+      "NotFound"
+     ],
+     "ref": "src/lendlib/repository.py:86",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "member_id",
+      "status"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "self._loan",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "loans_for_member",
+     "qualname": "Repository.loans_for_member",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:92",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "copy_id"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "self._loan",
+      "self.db.execute",
+      "self.db.execute.fetchone"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "active_loan_for_copy",
+     "qualname": "Repository.active_loan_for_copy",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:98",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "r"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "Loan",
+      "LoanStatus",
+      "_d"
+     ],
+     "const_compares": [],
+     "decorators": [
+      "staticmethod"
+     ],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "_loan",
+     "qualname": "Repository._loan",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:104",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "kind",
+      "subject",
+      "actor",
+      "at"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "at.isoformat",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "log",
+     "qualname": "Repository.log",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:108",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "subject"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "list",
+      "self.db.execute"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "events",
+     "qualname": "Repository.events",
+     "raises": [],
+     "ref": "src/lendlib/repository.py:112",
+     "returns_value": true
+    }
+   ],
+   "imports": [
+    "__future__",
+    "datetime",
+    "lendlib.errors",
+    "lendlib.models",
+    "sqlite3"
+   ],
+   "name": "src.lendlib.repository",
+   "path": "src/lendlib/repository.py"
+  },
+  {
+   "classes": [
+    {
+     "bases": [],
+     "fields": [],
+     "kind": "class",
+     "members": [],
+     "methods": [
+      "__init__",
+      "_actor",
+      "add_copy",
+      "borrow",
+      "return_copy",
+      "renew",
+      "mark_lost",
+      "deactivate_member",
+      "overdue_loans"
+     ],
+     "name": "LendingService",
+     "ref": "src/lendlib/service.py:13"
+    }
+   ],
+   "constants": {},
+   "doc": "LendingService: the business rules. Every mutating call takes the acting member id and the",
+   "functions": [
+    {
+     "args": [
+      "self",
+      "repo"
+     ],
+     "attr_writes": [
+      "self.repo"
+     ],
+     "calls": [],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "__init__",
+     "qualname": "LendingService.__init__",
+     "raises": [],
+     "ref": "src/lendlib/service.py:14",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "action"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "PermissionDenied",
+      "policy.allowed",
+      "self.repo.get_member"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "_actor",
+     "qualname": "LendingService._actor",
+     "raises": [
+      "PermissionDenied"
+     ],
+     "ref": "src/lendlib/service.py:17",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "copy_id",
+      "isbn",
+      "today"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "Copy",
+      "ValidationError",
+      "copy_id.strip",
+      "self._actor",
+      "self.repo.add_copy",
+      "self.repo.get_book",
+      "self.repo.log"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "add_copy",
+     "qualname": "LendingService.add_copy",
+     "raises": [
+      "ValidationError"
+     ],
+     "ref": "src/lendlib/service.py:25",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "copy_id",
+      "today"
+     ],
+     "attr_writes": [
+      "loan.loan_id"
+     ],
+     "calls": [
+      "InvalidState",
+      "Loan",
+      "dt.timedelta",
+      "len",
+      "self._actor",
+      "self.repo.get_copy",
+      "self.repo.insert_loan",
+      "self.repo.loans_for_member",
+      "self.repo.log",
+      "self.repo.set_copy_available"
+     ],
+     "const_compares": [
+      "MAX_ACTIVE_LOANS"
+     ],
+     "decorators": [],
+     "doc": "The actor borrows a copy for themself.",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "borrow",
+     "qualname": "LendingService.borrow",
+     "raises": [
+      "InvalidState"
+     ],
+     "ref": "src/lendlib/service.py:35",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "loan_id",
+      "today"
+     ],
+     "attr_writes": [
+      "loan.returned_on",
+      "loan.status"
+     ],
+     "calls": [
+      "InvalidState",
+      "PermissionDenied",
+      "policy.allowed",
+      "self._actor",
+      "self.repo.get_loan",
+      "self.repo.log",
+      "self.repo.set_copy_available",
+      "self.repo.update_loan"
+     ],
+     "const_compares": [
+      "ACTIVE"
+     ],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [
+      "LoanStatus.RETURNED"
+     ],
+     "enum_guards": [
+      "LoanStatus.ACTIVE"
+     ],
+     "is_test": false,
+     "name": "return_copy",
+     "qualname": "LendingService.return_copy",
+     "raises": [
+      "InvalidState",
+      "PermissionDenied"
+     ],
+     "ref": "src/lendlib/service.py:50",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "loan_id",
+      "today"
+     ],
+     "attr_writes": [
+      "loan.due_on",
+      "loan.renewals"
+     ],
+     "calls": [
+      "InvalidState",
+      "PermissionDenied",
+      "dt.timedelta",
+      "self._actor",
+      "self.repo.get_loan",
+      "self.repo.log",
+      "self.repo.update_loan"
+     ],
+     "const_compares": [
+      "ACTIVE",
+      "MAX_RENEWALS"
+     ],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [
+      "LoanStatus.ACTIVE"
+     ],
+     "is_test": false,
+     "name": "renew",
+     "qualname": "LendingService.renew",
+     "raises": [
+      "InvalidState",
+      "PermissionDenied"
+     ],
+     "ref": "src/lendlib/service.py:63",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "loan_id",
+      "today"
+     ],
+     "attr_writes": [
+      "loan.status"
+     ],
+     "calls": [
+      "InvalidState",
+      "self._actor",
+      "self.repo.get_loan",
+      "self.repo.log",
+      "self.repo.update_loan"
+     ],
+     "const_compares": [
+      "ACTIVE"
+     ],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [
+      "LoanStatus.LOST"
+     ],
+     "enum_guards": [
+      "LoanStatus.ACTIVE"
+     ],
+     "is_test": false,
+     "name": "mark_lost",
+     "qualname": "LendingService.mark_lost",
+     "raises": [
+      "InvalidState"
+     ],
+     "ref": "src/lendlib/service.py:78",
+     "returns_value": true
+    },
+    {
+     "args": [
+      "self",
+      "actor_id",
+      "member_id",
+      "today"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "self._actor",
+      "self.repo.get_member",
+      "self.repo.log",
+      "self.repo.set_member_active"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "deactivate_member",
+     "qualname": "LendingService.deactivate_member",
+     "raises": [],
+     "ref": "src/lendlib/service.py:88",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "self",
+      "member_id",
+      "today"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "self.repo.loans_for_member"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "overdue_loans",
+     "qualname": "LendingService.overdue_loans",
+     "raises": [],
+     "ref": "src/lendlib/service.py:94",
+     "returns_value": true
+    }
+   ],
+   "imports": [
+    "__future__",
+    "datetime",
+    "lendlib",
+    "lendlib.errors",
+    "lendlib.models",
+    "lendlib.repository"
+   ],
+   "name": "src.lendlib.service",
+   "path": "src/lendlib/service.py"
+  },
+  {
+   "classes": [],
+   "constants": {
+    "D0": {
+     "keys": [],
+     "kind": "Call",
+     "ref": "tests/conftest.py:7",
+     "value": null
+    }
+   },
+   "doc": "",
+   "functions": [
+    {
+     "args": [],
+     "attr_writes": [],
+     "calls": [
+      "Book",
+      "LendingService",
+      "Member",
+      "Repository",
+      "repo.add_book",
+      "repo.add_member",
+      "s.add_copy"
+     ],
+     "const_compares": [],
+     "decorators": [
+      "pytest.fixture"
+     ],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": false,
+     "name": "svc",
+     "qualname": "svc",
+     "raises": [],
+     "ref": "tests/conftest.py:11",
+     "returns_value": true
+    }
+   ],
+   "imports": [
+    "datetime",
+    "lendlib",
+    "pytest"
+   ],
+   "name": "tests.conftest",
+   "path": "tests/conftest.py"
+  },
+  {
+   "classes": [],
+   "constants": {},
+   "doc": "",
+   "functions": [
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "dt.timedelta",
+      "svc.borrow",
+      "svc.repo.get_copy"
+     ],
+     "const_compares": [
+      "D0"
+     ],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_borrow_sets_due_date_and_unavailable",
+     "qualname": "test_borrow_sets_due_date_and_unavailable",
+     "raises": [],
+     "ref": "tests/test_service.py:9",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "pytest.raises",
+      "svc.borrow"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_cannot_borrow_unavailable_copy",
+     "qualname": "test_cannot_borrow_unavailable_copy",
+     "raises": [],
+     "ref": "tests/test_service.py:15",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "pytest.raises",
+      "svc.borrow"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_max_active_loans",
+     "qualname": "test_max_active_loans",
+     "raises": [],
+     "ref": "tests/test_service.py:21",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "svc.borrow",
+      "svc.repo.get_copy",
+      "svc.repo.get_loan",
+      "svc.return_copy"
+     ],
+     "const_compares": [
+      "RETURNED"
+     ],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [
+      "LoanStatus.RETURNED"
+     ],
+     "is_test": true,
+     "name": "test_return_frees_copy",
+     "qualname": "test_return_frees_copy",
+     "raises": [],
+     "ref": "tests/test_service.py:28",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "pytest.raises",
+      "svc.borrow",
+      "svc.return_copy"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_other_member_cannot_return",
+     "qualname": "test_other_member_cannot_return",
+     "raises": [],
+     "ref": "tests/test_service.py:34",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "dt.timedelta",
+      "pytest.raises",
+      "svc.borrow",
+      "svc.renew"
+     ],
+     "const_compares": [
+      "D0"
+     ],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_renew_extends_and_is_bounded",
+     "qualname": "test_renew_extends_and_is_bounded",
+     "raises": [],
+     "ref": "tests/test_service.py:40",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "pytest.raises",
+      "svc.borrow",
+      "svc.mark_lost"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_member_cannot_mark_lost",
+     "qualname": "test_member_cannot_mark_lost",
+     "raises": [],
+     "ref": "tests/test_service.py:49",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "pytest.raises",
+      "svc.borrow",
+      "svc.deactivate_member"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_inactive_member_cannot_borrow",
+     "qualname": "test_inactive_member_cannot_borrow",
+     "raises": [],
+     "ref": "tests/test_service.py:55",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "pytest.raises",
+      "svc.borrow"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_unknown_copy",
+     "qualname": "test_unknown_copy",
+     "raises": [],
+     "ref": "tests/test_service.py:61",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "dt.timedelta",
+      "svc.borrow",
+      "svc.overdue_loans"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_overdue_loans",
+     "qualname": "test_overdue_loans",
+     "raises": [],
+     "ref": "tests/test_service.py:66",
+     "returns_value": false
+    },
+    {
+     "args": [
+      "svc"
+     ],
+     "attr_writes": [],
+     "calls": [
+      "svc.borrow",
+      "svc.repo.events",
+      "svc.return_copy"
+     ],
+     "const_compares": [],
+     "decorators": [],
+     "doc": "",
+     "enum_assigns": [],
+     "enum_guards": [],
+     "is_test": true,
+     "name": "test_events_logged",
+     "qualname": "test_events_logged",
+     "raises": [],
+     "ref": "tests/test_service.py:72",
+     "returns_value": false
+    }
+   ],
+   "imports": [
+    "conftest",
+    "datetime",
+    "lendlib",
+    "pytest"
+   ],
+   "name": "tests.test_service",
+   "path": "tests/test_service.py"
+  }
+ ],
+ "schema": "crucible-intel/1",
+ "views": {
+  "domain_models": [
+   {
+    "fields": [],
+    "kind": "enum",
+    "members": [
+     "MEMBER",
+     "LIBRARIAN",
+     "ADMIN"
+    ],
+    "name": "Role",
+    "ref": "src/lendlib/models.py:8"
+   },
+   {
+    "fields": [],
+    "kind": "enum",
+    "members": [
+     "ACTIVE",
+     "RETURNED",
+     "LOST"
+    ],
+    "name": "LoanStatus",
+    "ref": "src/lendlib/models.py:14"
+   },
+   {
+    "fields": [
+     "member_id",
+     "name",
+     "role",
+     "active"
+    ],
+    "kind": "dataclass",
+    "members": [],
+    "name": "Member",
+    "ref": "src/lendlib/models.py:21"
+   },
+   {
+    "fields": [
+     "isbn",
+     "title",
+     "author"
+    ],
+    "kind": "dataclass",
+    "members": [],
+    "name": "Book",
+    "ref": "src/lendlib/models.py:29"
+   },
+   {
+    "fields": [
+     "copy_id",
+     "isbn",
+     "available"
+    ],
+    "kind": "dataclass",
+    "members": [],
+    "name": "Copy",
+    "ref": "src/lendlib/models.py:36"
+   },
+   {
+    "fields": [
+     "loan_id",
+     "copy_id",
+     "member_id",
+     "borrowed_on",
+     "due_on",
+     "status",
+     "returned_on",
+     "renewals",
+     "events"
+    ],
+    "kind": "dataclass",
+    "members": [],
+    "name": "Loan",
+    "ref": "src/lendlib/models.py:43"
+   }
+  ],
+  "exceptions": [
+   {
+    "bases": [
+     "Exception"
+    ],
+    "name": "LendError",
+    "ref": "src/lendlib/errors.py:1"
+   },
+   {
+    "bases": [
+     "LendError"
+    ],
+    "name": "NotFound",
+    "ref": "src/lendlib/errors.py:5"
+   },
+   {
+    "bases": [
+     "LendError"
+    ],
+    "name": "PermissionDenied",
+    "ref": "src/lendlib/errors.py:9"
+   },
+   {
+    "bases": [
+     "LendError"
+    ],
+    "name": "InvalidState",
+    "ref": "src/lendlib/errors.py:13"
+   },
+   {
+    "bases": [
+     "LendError"
+    ],
+    "name": "ValidationError",
+    "ref": "src/lendlib/errors.py:17"
+   }
+  ],
+  "mutators": [
+   "LendingService.add_copy",
+   "LendingService.borrow",
+   "LendingService.return_copy",
+   "LendingService.renew",
+   "LendingService.mark_lost",
+   "LendingService.deactivate_member"
+  ],
+  "persistence": [
+   "sqlite3"
+  ],
+  "policy_constants": [
+   {
+    "keys": [],
+    "kind": "Constant",
+    "module": "src/lendlib/policy.py",
+    "name": "LOAN_DAYS",
+    "ref": "src/lendlib/policy.py:4",
+    "value": 14
+   },
+   {
+    "keys": [],
+    "kind": "Constant",
+    "module": "src/lendlib/policy.py",
+    "name": "MAX_ACTIVE_LOANS",
+    "ref": "src/lendlib/policy.py:5",
+    "value": 3
+   },
+   {
+    "keys": [],
+    "kind": "Constant",
+    "module": "src/lendlib/policy.py",
+    "name": "MAX_RENEWALS",
+    "ref": "src/lendlib/policy.py:6",
+    "value": 2
+   },
+   {
+    "keys": [],
+    "kind": "Constant",
+    "module": "src/lendlib/policy.py",
+    "name": "RENEWAL_DAYS",
+    "ref": "src/lendlib/policy.py:7",
+    "value": 7
+   }
+  ],
+  "policy_tables": [
+   {
+    "keys": [
+     "borrow",
+     "return",
+     "renew",
+     "mark_lost",
+     "add_copy",
+     "deactivate_member"
+    ],
+    "kind": "Dict",
+    "module": "src/lendlib/policy.py",
+    "name": "PERMISSIONS",
+    "ref": "src/lendlib/policy.py:9",
+    "value": null
+   }
+  ],
+  "public_api": [
+   "Book",
+   "Copy",
+   "InvalidState",
+   "LendError",
+   "LendingService",
+   "Loan",
+   "LoanStatus",
+   "Member",
+   "NotFound",
+   "PermissionDenied",
+   "Repository",
+   "Role",
+   "ValidationError"
+  ],
+  "queries": [
+   "LendingService.overdue_loans"
+  ],
+  "services": {
+   "LendingService": [
+    "src/lendlib/service.py:14",
+    "src/lendlib/service.py:17",
+    "src/lendlib/service.py:25",
+    "src/lendlib/service.py:35",
+    "src/lendlib/service.py:50",
+    "src/lendlib/service.py:63",
+    "src/lendlib/service.py:78",
+    "src/lendlib/service.py:88",
+    "src/lendlib/service.py:94"
+   ]
+  },
+  "state_machines": [
+   {
+    "entered_by": {
+     "ACTIVE": [],
+     "LOST": [
+      "LendingService.mark_lost"
+     ],
+     "RETURNED": [
+      "LendingService.return_copy"
+     ]
+    },
+    "enum": "LoanStatus",
+    "guarded_by": {
+     "ACTIVE": [
+      "LendingService.return_copy",
+      "LendingService.renew",
+      "LendingService.mark_lost"
+     ],
+     "LOST": [],
+     "RETURNED": []
+    },
+    "ref": "src/lendlib/models.py:14",
+    "states": [
+     "ACTIVE",
+     "RETURNED",
+     "LOST"
+    ]
+   }
+  ],
+  "tests": {
+   "count": 11,
+   "files": [
+    "tests/conftest.py",
+    "tests/test_service.py"
+   ],
+   "functions": [
+    {
+     "calls": [
+      "dt.timedelta",
+      "svc.borrow",
+      "svc.repo.get_copy"
+     ],
+     "name": "test_borrow_sets_due_date_and_unavailable",
+     "ref": "tests/test_service.py:9"
+    },
+    {
+     "calls": [
+      "pytest.raises",
+      "svc.borrow"
+     ],
+     "name": "test_cannot_borrow_unavailable_copy",
+     "ref": "tests/test_service.py:15"
+    },
+    {
+     "calls": [
+      "pytest.raises",
+      "svc.borrow"
+     ],
+     "name": "test_max_active_loans",
+     "ref": "tests/test_service.py:21"
+    },
+    {
+     "calls": [
+      "svc.borrow",
+      "svc.repo.get_copy",
+      "svc.repo.get_loan",
+      "svc.return_copy"
+     ],
+     "name": "test_return_frees_copy",
+     "ref": "tests/test_service.py:28"
+    },
+    {
+     "calls": [
+      "pytest.raises",
+      "svc.borrow",
+      "svc.return_copy"
+     ],
+     "name": "test_other_member_cannot_return",
+     "ref": "tests/test_service.py:34"
+    },
+    {
+     "calls": [
+      "dt.timedelta",
+      "pytest.raises",
+      "svc.borrow",
+      "svc.renew"
+     ],
+     "name": "test_renew_extends_and_is_bounded",
+     "ref": "tests/test_service.py:40"
+    },
+    {
+     "calls": [
+      "pytest.raises",
+      "svc.borrow",
+      "svc.mark_lost"
+     ],
+     "name": "test_member_cannot_mark_lost",
+     "ref": "tests/test_service.py:49"
+    },
+    {
+     "calls": [
+      "pytest.raises",
+      "svc.borrow",
+      "svc.deactivate_member"
+     ],
+     "name": "test_inactive_member_cannot_borrow",
+     "ref": "tests/test_service.py:55"
+    },
+    {
+     "calls": [
+      "pytest.raises",
+      "svc.borrow"
+     ],
+     "name": "test_unknown_copy",
+     "ref": "tests/test_service.py:61"
+    },
+    {
+     "calls": [
+      "dt.timedelta",
+      "svc.borrow",
+      "svc.overdue_loans"
+     ],
+     "name": "test_overdue_loans",
+     "ref": "tests/test_service.py:66"
+    },
+    {
+     "calls": [
+      "svc.borrow",
+      "svc.repo.events",
+      "svc.return_copy"
+     ],
+     "name": "test_events_logged",
+     "ref": "tests/test_service.py:72"
+    }
+   ],
+   "service_methods_exercised": [
+    "borrow",
+    "deactivate_member",
+    "events",
+    "get_copy",
+    "get_loan",
+    "mark_lost",
+    "overdue_loans",
+    "raises",
+    "renew",
+    "return_copy",
+    "timedelta"
+   ]
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "S1a": {
+  "due": {
+   "value": "2026-03-16"
+  }
+ },
+ "S1b": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  },
+  "available": {
+   "value": true
+  }
+ },
+ "S1c": {
+  "due": {
+   "value": "2026-03-30"
+  }
+ },
+ "S1d": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  },
+  "n_loans": {
+   "value": 1
+  },
+  "n_events": {
+   "value": 1
+  }
+ },
+ "S1e": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S2a": {
+  "due": {
+   "value": "2026-03-23"
+  }
+ },
+ "S2b": {
+  "renew": {
+   "exc": "lendlib.errors.OverdueBlock"
+  },
+  "due": {
+   "value": "2026-03-16"
+  },
+  "renewals": {
+   "value": 0
+  }
+ },
+ "S2c": {
+  "renewals": {
+   "value": 2
+  }
+ },
+ "S2d": {
+  "renew": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S3a": {
+  "due": {
+   "value": "2026-03-31"
+  }
+ },
+ "S3b": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S3c": {
+  "due": {
+   "value": "2026-03-31"
+  }
+ },
+ "S3d": {
+  "due": {
+   "value": "2026-03-31"
+  }
+ },
+ "S3e": {
+  "returned": {
+   "value": "2026-03-17"
+  }
+ },
+ "S4a": {
+  "borrow": {
+   "exc": "lendlib.errors.PermissionDenied"
+  }
+ },
+ "S4b": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S4c": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S4d": {
+  "borrow": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S4e": {
+  "renew": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S4f": {
+  "renew": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ },
+ "S4g": {
+  "renew": {
+   "exc": "lendlib.errors.OverdueBlock"
+  }
+ }
+}

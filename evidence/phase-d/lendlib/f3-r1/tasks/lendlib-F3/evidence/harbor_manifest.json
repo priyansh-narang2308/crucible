@@ -1,0 +1,38 @@
+{
+ "certification_run_id": "f3-r1",
+ "contract_sha256": "9c0f6ff3731a1ebdd03d3e85b7dc72ae89efa6437ba7b3b55d93c3c4b2063941",
+ "crucible_commit": "1de5fa121d4d8d766d5c8a82a7ac4852ff255ca9+dirty",
+ "crucible_version": "0.1.0",
+ "environment": {
+  "agent_dockerfile_sha256": "186e7b65dd5958892d51d9d819c1e28e9d8e2842af6de73aec83bd543622f269",
+  "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "environment_tree_sha256": "0c8b0b52d1634dc7f66674f1461b13144ef77aff3b7afb007f43630ebec5f3ff",
+  "import_roots": [
+   "src"
+  ],
+  "requirements": [],
+  "requirements_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "verifier_dockerfile_sha256": "0105109733ed3f8e7d807a17845367552f1650b2014ad1315ca669d165f78991",
+  "verifier_tree_sha256": "ff9c73f108f82d1a4f5507859ce25ecd673beb8766b20e306a126bcf41c0ecc4"
+ },
+ "harbor_pinned": "0.26.0",
+ "harbor_task_name": "crucible/lendlib-f3-fixture",
+ "harbor_version": "0.26.0",
+ "label": "SYNTHETIC FIXTURE",
+ "lint": {
+  "findings": [],
+  "json_path": "<REPO>/build/phase-d/lendlib/f3-r1/lint/lint-lendlib-F3.json",
+  "returncode": 0,
+  "selection": "ALL",
+  "status": "clean"
+ },
+ "schema": "crucible-harbor-manifest/1",
+ "starting_repository": {
+  "commit": "1de5fa121d4d8d766d5c8a82a7ac4852ff255ca9",
+  "dirty": false,
+  "subpath": "fixtures/lendlib/repo",
+  "tree_sha256": "9cbf5daf119788f7e47e9a6821875b3aeed5c15d4cf9577450f585ee253fafd9"
+ },
+ "task_id": "lendlib-overdue-block",
+ "task_toml_sha256": "01c995fe4072763980ac503a376eb0ffdcb79ec8d13b613934307fb6737213e3"
+}

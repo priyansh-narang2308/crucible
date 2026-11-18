@@ -58,16 +58,67 @@ def stage_discover(repo: Path) -> dict:
     return disc
 
 
+def stage_factory(repo: Path, feature: str, run_id: str) -> dict:
+    """Contract -> extended validation -> twins -> Harbor package/lint -> oracle/nop/twin jobs
+    -> certificate. Refuses to run without a recorded human approval of `feature`."""
+    import yaml
+    from crucible import contract as C
+    from crucible import twingen as TG
+    from crucible.certify import certify
+    from crucible.harborx import factory, workflow
+    from crucible.judgerun import DockerJudge, build_verifier_image
+    from crucible.package import make_patch
+    w = work_for(repo)
+    fx = repo.parent
+    disc = json.loads((w / "discovery.json").read_text())
+    appr = D.approved(w / "feature_approvals.jsonl", disc)
+    if appr != feature:
+        raise SystemExit(f"no recorded human approval for {feature}")
+    c = C.load(fx / f"contract_{feature}.yaml")
+    rep = C.validate_extended(c, intel_sha256=disc["intel_sha256"], discovery=disc, approved_candidate=appr)
+    if rep.errors:
+        raise SystemExit(f"contract invalid: {rep.errors}")
+    ref = fx / f"variants_{feature}" / "reference"
+    specs = TG.load_specs(fx / f"twins_{feature}.json")
+    tw_dir = w / run_id / "twins"
+    TG.generate(ref, specs, tw_dir)
+    bl = json.loads((w / "baseline.json").read_text())
+    task, man = factory.build_harbor_task(
+        w / run_id / "tasks" / f"lendlib-{feature}", name=f"crucible/lendlib-{feature.lower()}-fixture",
+        repo=repo, reference_overlay=ref, contract=c, regression_ids=sorted(bl["stable_pass"]), run_id=run_id,
+        lint_dir=w / run_id / "lint", import_roots=("src",), label="SYNTHETIC FIXTURE",
+        extra_solutions={s.twin_id: make_patch(repo, tw_dir / s.twin_id) for s in specs})
+    ev = workflow.run_checks(task, w / run_id, prefix=feature.lower(), lint=man["lint"], repeat=False,
+                             extra_solutions=tuple(s.twin_id for s in specs))
+    img = build_verifier_image(task, f"crucible-fixture-lendlib-{feature.lower()}-verifier:{run_id}", kind="fixture")
+    twins = {s.twin_id: (s.target, tw_dir / s.twin_id, False) for s in specs}
+    cert = certify(task_dir=task, contract=c, review=yaml.safe_load((fx / f"review_{feature}.yaml").read_text()),
+                   repo=task / "environment" / "repo", reference_overlay=ref, twins=twins,
+                   mutation_files=["src/lendlib/service.py", "src/lendlib/errors.py"],
+                   judge=DockerJudge(img["tag"], timeout_env=60, kind="fixture"), workdir=w / run_id / "certify",
+                   seed=20261118, label="SYNTHETIC FIXTURE", run_id=run_id, harbor_evidence=ev)
+    out = {"validate_extended": {"errors": rep.errors, "warnings": rep.warnings},
+           "harbor_gates": [{k: g[k] for k in ("name", "status", "reasons")} for g in ev["gates"]],
+           "twins": cert["twins"], "task_status": cert["task_status"]}
+    (w / run_id / "factory_summary.json").write_text(json.dumps(out, indent=1, sort_keys=True))
+    print(json.dumps(out, indent=1)[:6000])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["discover", "approve"])
+    ap.add_argument("stage", choices=["discover", "approve", "factory"])
     ap.add_argument("--repo", required=True, type=Path)
     ap.add_argument("--candidate")
     ap.add_argument("--approver")
     ap.add_argument("--quote")
+    ap.add_argument("--feature")
+    ap.add_argument("--run-id")
     a = ap.parse_args()
     if a.stage == "discover":
         stage_discover(a.repo)
+    elif a.stage == "factory":
+        stage_factory(a.repo, a.feature, a.run_id)
     else:
         w = work_for(a.repo)
         disc = json.loads((w / "discovery.json").read_text())

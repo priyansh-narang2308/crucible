@@ -1,0 +1,59 @@
+diff --git a/src/lendlib/errors.py b/src/lendlib/errors.py
+index b40bb1e..8319204 100644
+--- a/src/lendlib/errors.py
++++ b/src/lendlib/errors.py
+@@ -16,3 +16,7 @@ class InvalidState(LendError):
+ 
+ class ValidationError(LendError):
+     pass
++
++
++class OverdueBlock(InvalidState):
++    """The actor has an ACTIVE loan past its due date, so new obligations are refused."""
+diff --git a/src/lendlib/service.py b/src/lendlib/service.py
+index cda2fd8..91869a7 100644
+--- a/src/lendlib/service.py
++++ b/src/lendlib/service.py
+@@ -5,7 +5,7 @@ from __future__ import annotations
+ import datetime as dt
+ 
+ from lendlib import policy
+-from lendlib.errors import InvalidState, PermissionDenied, ValidationError
++from lendlib.errors import InvalidState, OverdueBlock, PermissionDenied, ValidationError
+ from lendlib.models import Copy, Loan, LoanStatus, Member
+ from lendlib.repository import Repository
+ 
+@@ -22,6 +22,11 @@ class LendingService:
+             raise PermissionDenied(f"{actor_id} ({m.role.value}) may not {action}")
+         return m
+ 
++    def _require_no_overdue(self, member_id: str, today: dt.date) -> None:
++        overdue = self.overdue_loans(member_id, today)
++        if overdue:
++            raise OverdueBlock(f"{member_id} has {len(overdue)} overdue loan(s)")
++
+     def add_copy(self, actor_id: str, copy_id: str, isbn: str, today: dt.date) -> Copy:
+         self._actor(actor_id, "add_copy")
+         self.repo.get_book(isbn)
+@@ -35,6 +40,7 @@ class LendingService:
+     def borrow(self, actor_id: str, copy_id: str, today: dt.date) -> Loan:
+         """The actor borrows a copy for themself."""
+         m = self._actor(actor_id, "borrow")
++        self._require_no_overdue(m.member_id, today)
+         copy = self.repo.get_copy(copy_id)
+         if not copy.available:
+             raise InvalidState(f"copy {copy_id} is not available")
+@@ -62,6 +68,7 @@ class LendingService:
+ 
+     def renew(self, actor_id: str, loan_id: int, today: dt.date) -> Loan:
+         actor = self._actor(actor_id, "renew")
++        self._require_no_overdue(actor.member_id, today)
+         loan = self.repo.get_loan(loan_id)
+         if loan.member_id != actor.member_id:
+             raise PermissionDenied("only the borrower may renew")
+@@ -92,4 +99,4 @@ class LendingService:
+         self.repo.log("deactivate_member", member_id, actor_id, today)
+ 
+     def overdue_loans(self, member_id: str, today: dt.date) -> list[Loan]:
+-        return [l for l in self.repo.loans_for_member(member_id, LoanStatus.ACTIVE) if l.due_on < today]
++        return [l for l in [l for st in LoanStatus for l in self.repo.loans_for_member(member_id, st)] if l.due_on < today]

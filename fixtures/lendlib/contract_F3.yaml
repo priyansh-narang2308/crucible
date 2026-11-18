@@ -98,6 +98,9 @@ interactions:
   - {between: [R1, R4], note: "an overdue member at the 3-loan cap gets OverdueBlock, not the cap's InvalidState"}
   - {between: [R1, R3], note: "returning the last overdue loan re-enables borrow the same day"}
 regression_obligations: baseline_stable_pass
+regression:
+  existing_tests: from-baseline
+  protected_paths: ["tests/**/*", "**/conftest.py", "pytest.ini", "tox.ini", "setup.cfg", "pyproject.toml"]
 setup:
   - {call: "lendlib.repository:Repository", bind: repo}
   - {call: "lendlib.service:LendingService", args: [{$var: repo}], bind: svc}
@@ -328,4 +331,25 @@ scenarios:
       - {call: "$svc.renew", args: ["ann", 1, {$var: d0}]}
       - {call: "datetime:date", args: [2026, 4, 1], bind: d_apr}
       - {call: "$svc.renew", args: ["ann", 1, {$var: d_apr}], observe: renew}
+    expect: {renew: {exc: "lendlib.errors.OverdueBlock"}}
+  - id: S4f
+    req: [R4]
+    visibility: private
+    kind: negative
+    added_by: "test_repairer iteration 1 (surviving twins tw_R4_after_lookup, tw_R4_after_borrower)"
+    note: renew while overdue with an unknown loan id, OverdueBlock wins over NotFound
+    steps:
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.renew", args: ["ann", 999, {$var: d_late}], observe: renew}
+    expect: {renew: {exc: "lendlib.errors.OverdueBlock"}}
+  - id: S4g
+    req: [R4]
+    visibility: private
+    kind: negative
+    added_by: "test_repairer iteration 1 (surviving twins tw_R4_after_lookup, tw_R4_after_borrower)"
+    note: renew while overdue of another member's loan, OverdueBlock wins over PermissionDenied
+    steps:
+      - {call: "$svc.borrow", args: ["bob", "c2", {$var: d0}]}
+      - {call: "$svc.borrow", args: ["ann", "c1", {$var: d0}]}
+      - {call: "$svc.renew", args: ["ann", 1, {$var: d_late}], observe: renew}
     expect: {renew: {exc: "lendlib.errors.OverdueBlock"}}

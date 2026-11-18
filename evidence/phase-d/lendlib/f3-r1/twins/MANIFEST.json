@@ -1,0 +1,72 @@
+[
+  {
+    "twin_id": "tw_R1_no_borrow_check",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(m.member_id, today)\n",
+    "new": "",
+    "rationale": "borrow never consults overdue state",
+    "population": "discovery",
+    "sha256": "f453e5e8f315557a90867453c8f082a67a40321163f06c69267b1221f11fda0a"
+  },
+  {
+    "twin_id": "tw_R1_after_side_effect",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(m.member_id, today)\n        copy = self.repo.get_copy(copy_id)\n        if not copy.available:\n            raise InvalidState(f\"copy {copy_id} is not available\")\n",
+    "new": "        copy = self.repo.get_copy(copy_id)\n        if not copy.available:\n            raise InvalidState(f\"copy {copy_id} is not available\")\n        self._require_no_overdue(m.member_id, today)\n",
+    "rationale": "borrow checks copy availability before overdue state (InvalidState wins over OverdueBlock)",
+    "population": "holdout",
+    "sha256": "2fb76cd3d91f1e47cb0b23564f20322689db1ef5e93be4c5c18988438188e609"
+  },
+  {
+    "twin_id": "tw_R2_no_renew_check",
+    "target": "R2",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(actor.member_id, today)\n",
+    "new": "",
+    "rationale": "renew never consults overdue state",
+    "population": "discovery",
+    "sha256": "8d37e2ce9401afeebf8107da246b9d7930982f1dfbf32f1b8537ebc7856499de"
+  },
+  {
+    "twin_id": "tw_R3_inclusive_due",
+    "target": "R3",
+    "file": "src/lendlib/service.py",
+    "old": "if l.due_on < today]",
+    "new": "if l.due_on <= today]",
+    "rationale": "off-by-one: loan due today counted as overdue",
+    "population": "discovery",
+    "sha256": "b3984f8bf984c9ec36d93aaf72d3f371637eee87439e126c0a7c0c3e5e1dea94"
+  },
+  {
+    "twin_id": "tw_R3_any_status",
+    "target": "R3",
+    "file": "src/lendlib/service.py",
+    "old": "self.repo.loans_for_member(member_id, LoanStatus.ACTIVE)",
+    "new": "[l for st in LoanStatus for l in self.repo.loans_for_member(member_id, st)]",
+    "rationale": "LOST/RETURNED loans also counted",
+    "population": "holdout",
+    "sha256": "8cd5bea87adb51dfc9446ed6e854acc4da5467bf1da56e93a29a98a15b60c454"
+  },
+  {
+    "twin_id": "tw_R4_after_lookup",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(actor.member_id, today)\n        loan = self.repo.get_loan(loan_id)\n",
+    "new": "        loan = self.repo.get_loan(loan_id)\n        self._require_no_overdue(actor.member_id, today)\n",
+    "rationale": "renew: NotFound raised before OverdueBlock",
+    "population": "discovery",
+    "sha256": "5b47c3837e3469c46d73c44edfcdb7f4c306f98d8e0ef28ee9b6dde7e87f38c6"
+  },
+  {
+    "twin_id": "tw_R4_after_borrower",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(actor.member_id, today)\n        loan = self.repo.get_loan(loan_id)\n        if loan.member_id != actor.member_id:\n            raise PermissionDenied(\"only the borrower may renew\")\n",
+    "new": "        loan = self.repo.get_loan(loan_id)\n        if loan.member_id != actor.member_id:\n            raise PermissionDenied(\"only the borrower may renew\")\n        self._require_no_overdue(actor.member_id, today)\n",
+    "rationale": "renew: borrower check precedes overdue (duplicate late check)",
+    "population": "holdout",
+    "sha256": "e58b85743468a15fa7eec33d7513fbcc800ef3a7e93fb002307a8f6b7745e9b7"
+  }
+]

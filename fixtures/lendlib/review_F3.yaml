@@ -1,0 +1,53 @@
+# NON-INDEPENDENT SYNTHETIC fixture review: the reviewer identity also wrote the contract (scripted, $0).
+contract_sha256: 9c0f6ff3731a1ebdd03d3e85b7dc72ae89efa6437ba7b3b55d93c3c4b2063941
+reviewer:
+  id: agent:claude-opus-5-5-session
+  note: independence is computed from team.toml; this review is not independent
+verdicts:
+  S1a:
+    verdict: agree
+  S1b:
+    verdict: agree
+  S1c:
+    verdict: agree
+  S1d:
+    verdict: agree
+  S1e:
+    verdict: agree
+  S2a:
+    verdict: agree
+  S2b:
+    verdict: agree
+  S2c:
+    verdict: agree
+  S2d:
+    verdict: agree
+  S3a:
+    verdict: agree
+  S3b:
+    verdict: agree
+  S3c:
+    verdict: agree
+  S3d:
+    verdict: agree
+  S3e:
+    verdict: agree
+  S4a:
+    verdict: agree
+  S4b:
+    verdict: agree
+  S4c:
+    verdict: agree
+  S4d:
+    verdict: agree
+  S4e:
+    verdict: agree
+  S4f:
+    verdict: agree
+  S4g:
+    verdict: agree
+alt_readings:
+  - {req: R1, reading: "a loan due today is already overdue", resolution: "refuted_by:S1c"}
+  - {req: R3, reading: "LOST loans past due also block", resolution: "refuted_by:S3c"}
+  - {req: R4, reading: "renew checks loan existence before overdue", resolution: "refuted_by:S4f"}
+human: []

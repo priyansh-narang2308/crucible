@@ -1,0 +1,495 @@
+{
+ "approval_required": true,
+ "baseline_healthy": true,
+ "candidates": [
+  {
+   "adds": [
+    "new state transition",
+    "permission check",
+    "side-effect reversal",
+    "audit event",
+    "invalid-state errors"
+   ],
+   "builds_on": [
+    "LendingService.return_copy",
+    "LendingService.mark_lost",
+    "LendingService.renew",
+    "LendingService.return_copy"
+   ],
+   "detector": "D1",
+   "evidence": {
+    "entered_by": [
+     "LendingService.return_copy"
+    ],
+    "guards": [
+     "LendingService.mark_lost",
+     "LendingService.renew",
+     "LendingService.return_copy"
+    ],
+    "leaving_methods": []
+   },
+   "id": "F1",
+   "kind": "state-transition",
+   "natural_terminal": true,
+   "refs": [
+    "src/lendlib/models.py:14",
+    "src/lendlib/service.py:50"
+   ],
+   "rejected": [
+    "the state is a natural completion (entered by a completion verb); reopening it is not a meaningful feature"
+   ],
+   "scores": {
+    "edge_case_richness": {
+     "score": 4,
+     "why": "state guards, permissions, side-effect reversal"
+    },
+    "evaluation_value": {
+     "score": 4,
+     "why": "several independent requirements that twins can violate one at a time"
+    },
+    "feasibility": {
+     "score": 4,
+     "why": "fits inside the existing service"
+    },
+    "independent_testability": {
+     "score": 5,
+     "why": "deterministic: explicit date argument and in-memory repository"
+    },
+    "novel_behaviour": {
+     "score": 5,
+     "why": "5 new behaviours: new state transition, permission check, side-effect reversal, audit event, invalid-state errors"
+    },
+    "practical_relevance": {
+     "score": 4,
+     "why": "recovering records from a dead-end state is routine maintenance"
+    },
+    "regression_risk": {
+     "score": 2,
+     "why": "touches 4 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 5,
+     "why": "builds on 4 existing operations"
+    }
+   },
+   "summary": "LoanStatus.RETURNED is entered by LendingService.return_copy but no operation ever leaves it. Add an operation that moves a RETURNED record back to a live state, restoring every side effect the entering operation changed, with the same permission and audit rules.",
+   "title": "Recovery transition out of LoanStatus.RETURNED",
+   "total": 33
+  },
+  {
+   "adds": [
+    "new state transition",
+    "permission check",
+    "side-effect reversal",
+    "audit event",
+    "invalid-state errors"
+   ],
+   "builds_on": [
+    "LendingService.mark_lost",
+    "LendingService.mark_lost",
+    "LendingService.renew",
+    "LendingService.return_copy"
+   ],
+   "detector": "D1",
+   "evidence": {
+    "entered_by": [
+     "LendingService.mark_lost"
+    ],
+    "guards": [
+     "LendingService.mark_lost",
+     "LendingService.renew",
+     "LendingService.return_copy"
+    ],
+    "leaving_methods": []
+   },
+   "id": "F2",
+   "kind": "state-transition",
+   "natural_terminal": false,
+   "refs": [
+    "src/lendlib/models.py:14",
+    "src/lendlib/service.py:78"
+   ],
+   "rejected": [],
+   "scores": {
+    "edge_case_richness": {
+     "score": 4,
+     "why": "state guards, permissions, side-effect reversal"
+    },
+    "evaluation_value": {
+     "score": 4,
+     "why": "several independent requirements that twins can violate one at a time"
+    },
+    "feasibility": {
+     "score": 4,
+     "why": "fits inside the existing service"
+    },
+    "independent_testability": {
+     "score": 5,
+     "why": "deterministic: explicit date argument and in-memory repository"
+    },
+    "novel_behaviour": {
+     "score": 5,
+     "why": "5 new behaviours: new state transition, permission check, side-effect reversal, audit event, invalid-state errors"
+    },
+    "practical_relevance": {
+     "score": 4,
+     "why": "recovering records from a dead-end state is routine maintenance"
+    },
+    "regression_risk": {
+     "score": 2,
+     "why": "touches 4 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 5,
+     "why": "builds on 4 existing operations"
+    }
+   },
+   "summary": "LoanStatus.LOST is entered by LendingService.mark_lost but no operation ever leaves it. Add an operation that moves a LOST record back to a live state, restoring every side effect the entering operation changed, with the same permission and audit rules.",
+   "title": "Recovery transition out of LoanStatus.LOST",
+   "total": 33
+  },
+  {
+   "adds": [
+    "new precondition",
+    "boundary on dates/thresholds",
+    "error type",
+    "interaction with existing limits"
+   ],
+   "builds_on": [
+    "LendingService.overdue_loans",
+    "LendingService.borrow",
+    "LendingService.renew"
+   ],
+   "detector": "D2",
+   "evidence": {
+    "candidate_gates": [
+     "LendingService.borrow",
+     "LendingService.renew"
+    ],
+    "query": "LendingService.overdue_loans",
+    "query_tested": true,
+    "uncalled_by": [
+     "LendingService.add_copy",
+     "LendingService.borrow",
+     "LendingService.return_copy",
+     "LendingService.renew",
+     "LendingService.mark_lost",
+     "LendingService.deactivate_member"
+    ]
+   },
+   "id": "F3",
+   "kind": "business-rule",
+   "refs": [
+    "src/lendlib/service.py:94",
+    "src/lendlib/service.py:35",
+    "src/lendlib/service.py:63"
+   ],
+   "rejected": [],
+   "scores": {
+    "edge_case_richness": {
+     "score": 5,
+     "why": "date boundary (due vs today), interaction with the active-loan cap, permissions"
+    },
+    "evaluation_value": {
+     "score": 5,
+     "why": "small, crisp spec whose wrong twins (off-by-one date, wrong error, missing gate) are realistic"
+    },
+    "feasibility": {
+     "score": 4,
+     "why": "fits inside the existing service"
+    },
+    "independent_testability": {
+     "score": 5,
+     "why": "deterministic: explicit date argument and in-memory repository"
+    },
+    "novel_behaviour": {
+     "score": 5,
+     "why": "4 new behaviours: new precondition, boundary on dates/thresholds, error type, interaction with existing limits"
+    },
+    "practical_relevance": {
+     "score": 5,
+     "why": "enforcing an existing computed condition is a common real request"
+    },
+    "regression_risk": {
+     "score": 2,
+     "why": "touches 3 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 4,
+     "why": "builds on 3 existing operations"
+    }
+   },
+   "summary": "LendingService.overdue_loans computes a condition per member_id but no mutator consults it. Make the mutators that start new obligations (borrow, renew) refuse while the condition holds, with a dedicated error, while operations that resolve it stay allowed.",
+   "title": "Enforce overdue_loans as a precondition",
+   "total": 35
+  },
+  {
+   "adds": [
+    "consistency precondition",
+    "optional cascade",
+    "error type"
+   ],
+   "builds_on": [
+    "LendingService.deactivate_member",
+    "Repository.loans_for_member"
+   ],
+   "detector": "D3",
+   "evidence": {
+    "mutator": "LendingService.deactivate_member",
+    "related_queries_available": [
+     "Repository.loans_for_member"
+    ]
+   },
+   "id": "F4",
+   "kind": "data-consistency",
+   "refs": [
+    "src/lendlib/service.py:88",
+    "src/lendlib/repository.py:92"
+   ],
+   "rejected": [],
+   "scores": {
+    "edge_case_richness": {
+     "score": 4,
+     "why": "with/without open records, option flag, permissions"
+    },
+    "evaluation_value": {
+     "score": 4,
+     "why": "several independent requirements that twins can violate one at a time"
+    },
+    "feasibility": {
+     "score": 5,
+     "why": "fits inside the existing service"
+    },
+    "independent_testability": {
+     "score": 5,
+     "why": "deterministic: explicit date argument and in-memory repository"
+    },
+    "novel_behaviour": {
+     "score": 4,
+     "why": "3 new behaviours: consistency precondition, optional cascade, error type"
+    },
+    "practical_relevance": {
+     "score": 4,
+     "why": "orphaned open records after disabling an entity is a frequent bug class"
+    },
+    "regression_risk": {
+     "score": 4,
+     "why": "touches 1 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 3,
+     "why": "builds on 2 existing operations"
+    }
+   },
+   "summary": "LendingService.deactivate_member changes a member without looking at records that reference it (loans_for_member). Define what happens to open records: refuse with a clear error unless an explicit option resolves them.",
+   "title": "deactivate_member must account for the member's open records",
+   "total": 33
+  },
+  {
+   "adds": [
+    "new entity",
+    "new table",
+    "queue ordering",
+    "allocation on return",
+    "expiry",
+    "permissions"
+   ],
+   "builds_on": [
+    "LendingService.borrow"
+   ],
+   "detector": "D4",
+   "evidence": {
+    "mutator": "LendingService.borrow"
+   },
+   "existing_similar": [],
+   "id": "F5",
+   "kind": "missing-workflow",
+   "refs": [
+    "src/lendlib/service.py:35"
+   ],
+   "rejected": [
+    "excessively broad for one task (new entity, table, ordering, allocation and expiry)"
+   ],
+   "scores": {
+    "edge_case_richness": {
+     "score": 5,
+     "why": "FIFO, cancel, expiry, concurrency"
+    },
+    "evaluation_value": {
+     "score": 3,
+     "why": "several independent requirements that twins can violate one at a time"
+    },
+    "feasibility": {
+     "score": 2,
+     "why": "needs a new entity, table and allocation logic"
+    },
+    "independent_testability": {
+     "score": 3,
+     "why": "testable but ordering/expiry need many fixtures"
+    },
+    "novel_behaviour": {
+     "score": 5,
+     "why": "6 new behaviours: new entity, new table, queue ordering, allocation on return, expiry, permissions"
+    },
+    "practical_relevance": {
+     "score": 4,
+     "why": "queues for scarce resources are common"
+    },
+    "regression_risk": {
+     "score": 4,
+     "why": "touches 1 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 2,
+     "why": "builds on 1 existing operations"
+    }
+   },
+   "summary": "LendingService.borrow fails when the resource is unavailable and there is no way to queue for it. Add holds: place/cancel, FIFO allocation when the resource frees up, expiry.",
+   "title": "Reservation queue for unavailable resources",
+   "total": 28
+  },
+  {
+   "adds": [
+    "repeat detection",
+    "no duplicate side effects"
+   ],
+   "builds_on": [
+    "LendingService.return_copy"
+   ],
+   "detector": "D5",
+   "evidence": {
+    "assigns": [
+     "LoanStatus.RETURNED"
+    ],
+    "mutator": "LendingService.return_copy"
+   },
+   "id": "F6",
+   "kind": "idempotency",
+   "refs": [
+    "src/lendlib/service.py:50"
+   ],
+   "rejected": [
+    "changes the error contract of an existing operation; ambiguous whether callers rely on the error"
+   ],
+   "scores": {
+    "edge_case_richness": {
+     "score": 2,
+     "why": "repeat only"
+    },
+    "evaluation_value": {
+     "score": 2,
+     "why": "several independent requirements that twins can violate one at a time"
+    },
+    "feasibility": {
+     "score": 5,
+     "why": "fits inside the existing service"
+    },
+    "independent_testability": {
+     "score": 3,
+     "why": "deterministic: explicit date argument and in-memory repository"
+    },
+    "novel_behaviour": {
+     "score": 3,
+     "why": "2 new behaviours: repeat detection, no duplicate side effects"
+    },
+    "practical_relevance": {
+     "score": 3,
+     "why": "retry safety"
+    },
+    "regression_risk": {
+     "score": 4,
+     "why": "touches 1 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 2,
+     "why": "builds on 1 existing operations"
+    }
+   },
+   "summary": "Repeating LendingService.return_copy raises InvalidState. Make a repeat with the same arguments a no-op returning the existing result, without a duplicate audit event.",
+   "title": "Idempotent return_copy",
+   "total": 24
+  },
+  {
+   "adds": [
+    "repeat detection",
+    "no duplicate side effects"
+   ],
+   "builds_on": [
+    "LendingService.mark_lost"
+   ],
+   "detector": "D5",
+   "evidence": {
+    "assigns": [
+     "LoanStatus.LOST"
+    ],
+    "mutator": "LendingService.mark_lost"
+   },
+   "id": "F7",
+   "kind": "idempotency",
+   "refs": [
+    "src/lendlib/service.py:78"
+   ],
+   "rejected": [
+    "changes the error contract of an existing operation; ambiguous whether callers rely on the error"
+   ],
+   "scores": {
+    "edge_case_richness": {
+     "score": 2,
+     "why": "repeat only"
+    },
+    "evaluation_value": {
+     "score": 2,
+     "why": "several independent requirements that twins can violate one at a time"
+    },
+    "feasibility": {
+     "score": 5,
+     "why": "fits inside the existing service"
+    },
+    "independent_testability": {
+     "score": 3,
+     "why": "deterministic: explicit date argument and in-memory repository"
+    },
+    "novel_behaviour": {
+     "score": 3,
+     "why": "2 new behaviours: repeat detection, no duplicate side effects"
+    },
+    "practical_relevance": {
+     "score": 3,
+     "why": "retry safety"
+    },
+    "regression_risk": {
+     "score": 4,
+     "why": "touches 1 tested operations (higher score = lower regression risk)"
+    },
+    "repository_fit": {
+     "score": 2,
+     "why": "builds on 1 existing operations"
+    }
+   },
+   "summary": "Repeating LendingService.mark_lost raises InvalidState. Make a repeat with the same arguments a no-op returning the existing result, without a duplicate audit event.",
+   "title": "Idempotent mark_lost",
+   "total": 24
+  }
+ ],
+ "criteria": [
+  "practical_relevance",
+  "novel_behaviour",
+  "repository_fit",
+  "feasibility",
+  "independent_testability",
+  "edge_case_richness",
+  "regression_risk",
+  "evaluation_value"
+ ],
+ "discovery_sha256": "8bb13edd8942a45e4696712691895353673016126f7a7fa705f336302c694538",
+ "generated_by": "deterministic detectors D1-D5 (no model)",
+ "intel_sha256": "8ebd801b5aecb87bd0c5c71a9332bbebfa385a99d8c5072af85167debab2ea7d",
+ "ranking": [
+  "F3",
+  "F2",
+  "F4"
+ ],
+ "recommendation_reason": "F3: highest total (35/40) among non-rejected candidates; practical_relevance 5: enforcing an existing computed condition is a common real request; novel_behaviour 5: 4 new behaviours: new precondition, boundary on dates/thresholds, error type, interaction with existing limits; repository_fit 4: builds on 3 existing operations; feasibility 4: fits inside the existing service; independent_testability 5: deterministic: explicit date argument and in-memory repository; edge_case_richness 5: date boundary (due vs today), interaction with the active-loan cap, permissions; regression_risk 2: touches 3 tested operations (higher score = lower regression risk); evaluation_value 5: small, crisp spec whose wrong twins (off-by-one date, wrong error, missing gate) are realistic",
+ "recommended": "F3",
+ "schema": "crucible-discovery/1"
+}

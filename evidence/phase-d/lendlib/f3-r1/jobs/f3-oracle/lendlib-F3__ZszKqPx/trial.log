@@ -1,0 +1,6 @@
+Skipping image OS validation for hb__59162b331562ecc40be93fb52621a093: docker inspect returned 1
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Running collect hook in service 'main': '/opt/crucible/export_patch.sh'
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__5999a7f925cd0a508b87cc499942b042: docker inspect returned 1

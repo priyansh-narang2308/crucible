@@ -1,0 +1,195 @@
+{
+ "harbor_gates": [
+  {
+   "name": "harbor_task_package",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_lint",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_environment_build",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_oracle_success",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_nop_rejection",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_separate_verifier",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_artifact_collection",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_reward_validity",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "name": "harbor_reproducibility",
+   "reasons": [
+    "repeat runs missing"
+   ],
+   "status": "NOT_RUN"
+  }
+ ],
+ "task_status": {
+  "blockers": [
+   "requirement R1: NOT_CERTIFIED",
+   "requirement R3: NOT_CERTIFIED",
+   "gate review_independence NOT_RUN: contract authorship is not recorded (team.toml [[contract]] or authorship.json)",
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 1 < min_valid 5",
+   "gate harbor_reproducibility NOT_RUN: repeat runs missing",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R2: WEAK",
+   "requirement R4: WEAK"
+  ],
+  "reasons": [
+   "requirement R1: NOT_CERTIFIED",
+   "requirement R3: NOT_CERTIFIED",
+   "gate review_independence NOT_RUN: contract authorship is not recorded (team.toml [[contract]] or authorship.json)",
+   "gate holdout_adequacy NOT_RUN: valid holdout denominator 1 < min_valid 5",
+   "gate harbor_reproducibility NOT_RUN: repeat runs missing",
+   "gate policy_review WEAK: no eligible approval of policy content 7f2c5528451e",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked",
+   "requirement R2: WEAK",
+   "requirement R4: WEAK"
+  ],
+  "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED",
+  "status": "NOT_CERTIFIED"
+ },
+ "twins": [
+  {
+   "classification": "collateral",
+   "failing_other": [
+    "S3b",
+    "S4b",
+    "S4c",
+    "S4d"
+   ],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S1b",
+    "S1d",
+    "S1e"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R1",
+   "twin_id": "tw_R1_no_borrow_check"
+  },
+  {
+   "classification": "misattributed",
+   "failing_other": [
+    "S4b",
+    "S4d"
+   ],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R1",
+   "twin_id": "tw_R1_after_side_effect"
+  },
+  {
+   "classification": "collateral",
+   "failing_other": [
+    "S4e",
+    "S4f",
+    "S4g"
+   ],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S2b",
+    "S2d"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R2",
+   "twin_id": "tw_R2_no_renew_check"
+  },
+  {
+   "classification": "misattributed",
+   "failing_other": [
+    "S1c",
+    "S2a",
+    "S2c"
+   ],
+   "failing_regression": [
+    "tests/test_service.py::test_overdue_loans"
+   ],
+   "failing_shared": [],
+   "failing_target_only": [],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R3",
+   "twin_id": "tw_R3_inclusive_due"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S3a",
+    "S3c"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R3",
+   "twin_id": "tw_R3_any_status"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S4f"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R4",
+   "twin_id": "tw_R4_after_lookup"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S4f",
+    "S4g"
+   ],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R4",
+   "twin_id": "tw_R4_after_borrower"
+  }
+ ],
+ "validate_extended": {
+  "errors": [],
+  "warnings": [
+   "R4: comparison without an explicit strict/inclusive qualifier"
+  ]
+ }
+}

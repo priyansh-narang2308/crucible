@@ -1,0 +1,65 @@
+[
+  {
+    "twin_id": "tw_R1_no_borrow_check",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(m.member_id, today)\n",
+    "new": "",
+    "rationale": "borrow never consults overdue state",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R1_after_side_effect",
+    "target": "R1",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(m.member_id, today)\n        copy = self.repo.get_copy(copy_id)\n        if not copy.available:\n            raise InvalidState(f\"copy {copy_id} is not available\")\n",
+    "new": "        copy = self.repo.get_copy(copy_id)\n        if not copy.available:\n            raise InvalidState(f\"copy {copy_id} is not available\")\n        self._require_no_overdue(m.member_id, today)\n",
+    "rationale": "borrow checks copy availability before overdue state (InvalidState wins over OverdueBlock)",
+    "population": "holdout"
+  },
+  {
+    "twin_id": "tw_R2_no_renew_check",
+    "target": "R2",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(actor.member_id, today)\n",
+    "new": "",
+    "rationale": "renew never consults overdue state",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R3_inclusive_due",
+    "target": "R3",
+    "file": "src/lendlib/service.py",
+    "old": "if l.due_on < today]",
+    "new": "if l.due_on <= today]",
+    "rationale": "off-by-one: loan due today counted as overdue",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R3_any_status",
+    "target": "R3",
+    "file": "src/lendlib/service.py",
+    "old": "self.repo.loans_for_member(member_id, LoanStatus.ACTIVE)",
+    "new": "[l for st in LoanStatus for l in self.repo.loans_for_member(member_id, st)]",
+    "rationale": "LOST/RETURNED loans also counted",
+    "population": "holdout"
+  },
+  {
+    "twin_id": "tw_R4_after_lookup",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(actor.member_id, today)\n        loan = self.repo.get_loan(loan_id)\n",
+    "new": "        loan = self.repo.get_loan(loan_id)\n        self._require_no_overdue(actor.member_id, today)\n",
+    "rationale": "renew: NotFound raised before OverdueBlock",
+    "population": "discovery"
+  },
+  {
+    "twin_id": "tw_R4_after_borrower",
+    "target": "R4",
+    "file": "src/lendlib/service.py",
+    "old": "        self._require_no_overdue(actor.member_id, today)\n        loan = self.repo.get_loan(loan_id)\n        if loan.member_id != actor.member_id:\n            raise PermissionDenied(\"only the borrower may renew\")\n",
+    "new": "        loan = self.repo.get_loan(loan_id)\n        if loan.member_id != actor.member_id:\n            raise PermissionDenied(\"only the borrower may renew\")\n        self._require_no_overdue(actor.member_id, today)\n",
+    "rationale": "renew: borrower check precedes overdue (duplicate late check)",
+    "population": "holdout"
+  }
+]
