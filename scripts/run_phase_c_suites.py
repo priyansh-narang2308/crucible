@@ -26,7 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITES = [*B.SUITES,
           ("9-policy-approval", "Policy-approval suite (pre-flight 1)", ["tests/policy"]),
           ("10-harbor-phase-a-regression", "Harbor fixture regression (Phase A H1-H8, real harbor)", ["tests/harbor"]),
-          ("11-harbor-integration", "Phase C Harbor integration, 14 categories (real harbor)", ["tests/harbor_c"])]
+          ("11-harbor-integration", "Phase C Harbor integration, 14 categories (real harbor)", ["tests/harbor_c"]),
+          ("12-phase-d-task-factory", "Phase D intel, discovery, contracts, twins", ["tests/phase_d"]),
+          ("13-phase-e-intake", "Phase E intake and generalisation", ["tests/phase_e"])]
 
 
 def git(*a) -> str:

@@ -2,16 +2,17 @@
 Every certificate carries this list so a reader never sees a status without its caveats."""
 
 RESIDUALS = [
-    {"id": "R-A", "severity": "high", "layer": "regression", "status": "open (narrowed in Phase B5)",
-     "summary": "Regression tests run inside processes that execute candidate code. Phase B5 runs each test "
-                "in its own isolated process with exit-status authority, cross-checked against its JUnit "
-                "record and a tripwired combined run: JUnit-only rewrites (former A10b/A10c), fabricated, "
-                "missing, truncated or malformed records, import-time exits and blanket runner patches are "
-                "detected. A targeted forgery that controls the exit status and the record together "
-                "(test_R12), or patches pytest's report for one test (test_R13), still passes. The verifier "
-                "reports trust_level 'isolated_targetable'; certification.toml requires 'independent_oracle', "
-                "so CERTIFIED is impossible while this residual is open. The feature layer, which carries "
-                "all requirement credit, is not affected.",
+    {"id": "R-A", "severity": "high", "layer": "regression", "status": "open (narrowed in Phase B5 and Phase E prep)",
+     "summary": "Regression tests run inside processes that execute candidate code. Each test runs in its own "
+                "isolated process with exit-status authority, cross-checked against its JUnit record, a "
+                "tripwired combined run, and a hidden randomly named shadow copy of the test that must agree "
+                "in every channel. Detected: JUnit-only rewrites, fabricated/missing/truncated/malformed records, "
+                "import-time exits, blanket runner patches, and forgery targeted by test name or node id "
+                "(test_R12, test_R13). Still succeeds: forgery targeted by the test's code or source content, "
+                "which follows the shadow copy (test_R14). The verifier reports trust_level "
+                "'isolated_targetable'; certification.toml requires 'independent_oracle', so CERTIFIED is "
+                "impossible while this residual is open. The feature layer, which carries all requirement "
+                "credit, is not affected.",
      "mitigation_planned": "observe regression outcomes outside every candidate process (independent oracle)"},
     {"id": "R-B", "severity": "medium", "layer": "network",
      "summary": "Harbor's no-network verifier sidecar still accepts DNS (udp/53) and ICMP to the resolver.",

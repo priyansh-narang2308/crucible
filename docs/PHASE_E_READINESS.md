@@ -4,22 +4,48 @@
 was downloaded, nothing was spent ($0), F4 was not built, and the PPT and frontend were not
 touched. All existing commits and evidence are preserved; see *Evidence preservation*.
 
-## 1. Intake workflow (run in this order when the repository arrives)
+## 1. Exact intake commands for the organiser repository
 
-| Step | Command | Runs repo code? | Stop if |
-|---|---|---|---|
-| 0 | Put the repo under `Developer/innodata/` (outside `crucible/`) and do not modify it | no | — |
-| 1 | `crucible intake <repo> --out build/phase-e/intake` | **no** (static, offline, read-only) | any BLOCK |
-| 2 | Compare the organiser interface spec with the *Harbor interface* rows below | no | a mismatch harborx can't express |
-| 3 | `crucible profile <repo> --baseline --runs 3` (Docker, offline) | yes, sandboxed | flaky or failing tests that the organisers don't explain |
-| 4 | `scripts/run_phase_d.py discover --repo <repo>` | no (AST only) | fewer than 3 candidates (go to step 4b) |
-| 4b | `… discover --repo <repo> --manual candidates.json` | no | refs don't resolve, or criteria aren't scored |
-| 5 | Report compatibility plus the top 3 candidates to the human, then **stop for approval** | — | — |
-| 6 | `… approve --candidate <id> --approver human:<id> --quote "<their words>"` | no | — |
-| 7 | contract → reference → twins → `… factory --feature <id> --run-id <id>` | yes, in Harbor | gates as reported; thresholds are never lowered |
+Replace `ORG` with the folder name of the repository. Every command runs from
+`Developer/innodata/crucible`. Steps 1–4 produce the compatibility report and the top-3
+recommendation. **Nothing after step 4 runs until the human approves one candidate.**
 
-Step 1 exits with code 2 on BLOCK. Its report (`intake.md` / `intake.json`) is the
-compatibility evidence for `evidence/phase-e/`.
+```bash
+# 0. Place the repository (do not modify it) and record exactly what was received
+REPO=../ORG                     # e.g. Developer/innodata/ORG, outside crucible/
+git -C $REPO rev-parse HEAD; git -C $REPO status --porcelain | head; git -C $REPO remote -v
+mkdir -p build/phase-e/ORG evidence/phase-e/ORG
+
+# 1. Static, offline, read-only compatibility report (exit 2 = BLOCK)
+.venv/bin/crucible intake $REPO --out build/phase-e/ORG/intake
+cat build/phase-e/ORG/intake/intake.md
+
+# 2. Organiser interface spec: compare by hand with the "Harbor" rows of section 2
+
+# 3. Test baseline: 3 offline Docker runs (stable / flaky / failing)
+.venv/bin/crucible profile $REPO --baseline --runs 3 --out build/phase-e/ORG/profile.json
+
+# 4. Analysis and candidates (AST only); baseline cached by tree hash
+.venv/bin/python scripts/run_phase_d.py discover --repo $REPO
+#    if fewer than 3 survive: write labelled manual candidates, then
+.venv/bin/python scripts/run_phase_d.py discover --repo $REPO --manual build/phase-e/ORG/manual_candidates.json
+
+# ---- STOP: report compatibility and the top 3 to the human; wait for approval ----
+
+# 5. Record the approval in the human's own words
+.venv/bin/python scripts/run_phase_d.py approve --repo $REPO --candidate <ID> \
+    --approver human:<id> --quote "<their exact words>"
+
+# 6. Contract, reference and twins, then the full Harbor run and certificate
+.venv/bin/python scripts/run_phase_d.py factory --repo $REPO --feature <ID> --run-id org-r1
+```
+
+Notes:
+
+* `run_phase_d.py` keeps its work in `build/phase-d/<parent-folder-name>/`.
+* `factory` expects `contract_<ID>.yaml`, `variants_<ID>/reference/`, `twins_<ID>.json` and
+  `review_<ID>.yaml` next to the repo folder. These are written in step 6, after approval.
+* Copy the intake report and logs into `evidence/phase-e/ORG/` (redacted) once step 4 is done.
 
 ## 2. Compatibility checklist
 
@@ -82,7 +108,7 @@ and F3 approvals and certificates stay valid. A test pins this.
 repository, expect step 4b, with manual candidates written down and labelled, to be needed
 for at least some of the 3 recommendations.
 
-## 4. Evidence preservation
+## 4. Evidence preservation (see also section 8)
 
 * `evidence/phase-e/PRESERVED_EVIDENCE.sha256`: sha256 of all 1497 tracked evidence files at
   commit `3fb384f` (Phases B–D, including the 3 Lendlib certificates). Re-check with:
@@ -90,11 +116,43 @@ for at least some of the 3 recommendations.
 * `git diff HEAD -- evidence fixtures/lendlib` was empty before this work, and no history was
   rewritten.
 
-## 5. Blockers that remain until the repository arrives
+## 5. Regression forgery (R-A): status after the Phase E trust-boundary attempt
+
+The judge now writes a hidden, randomly named **shadow copy** of every plain regression test
+next to the original. It runs the copy in the combined run and in its own isolated process,
+and requires the original and its copy to agree in every channel. Adversarial results, in
+`tests/security/test_regression_observation.py` (real verifier container):
+
+| Attack | How it targets | Result |
+|---|---|---|
+| R12 | rewrites the named test's JUnit record and exits 0 in isolated runs | **DETECTED** (was a residual) |
+| R13 | patches pytest's report for the test **named** `test_remove` | **DETECTED** (was a residual) |
+| R14 | patches pytest's report for any test whose **source** contains `.remove(` | **STILL SUCCEEDS**: open residual |
+| R0–R11 | earlier record, exit, config and runner attacks | still detected (unchanged) |
+
+This is not a sound fix. Any in-process scheme can be followed by a forgery keyed on test
+code or content. The layer therefore still reports `isolated_targetable`, the
+`regression_trust` gate stays **WEAK**, and CERTIFIED stays impossible. A sound fix needs an
+observation point outside every candidate process. Class-based and parametrised tests get no
+shadow; they are listed per run in `regression.shadows.uncovered`.
+
+## 6. Team registry and policy approval (verified, nothing invented)
+
+* `team.toml` holds only placeholders: `UNASSIGNED-1/2/3`. Every one is refused as a reviewer,
+  adjudicator and policy approver. Models and sessions are refused as non-human.
+* `policy_approvals.jsonl` has no entries, so the `policy_review` gate is WEAK for policy
+  content `7f2c5528451e`.
+* The authorship of the Lendlib F2/F3 contracts was recorded as fact (author:
+  `agent:claude-opus-5-5-session`). No reviewer, approver or approval was added.
+* **To unblock:** real team members replace the placeholders, giving each a real id, the
+  `contract_reviewer`, `adjudicator` and `policy_approver` roles, and someone who is not a
+  contract author. Then one of them runs `crucible policy-approve`.
+
+## 7. Blockers that remain until the repository arrives
 
 1. Organiser repository and interface spec (U-1).
 2. Real independent reviewers and a policy approver in `team.toml`. Required for certification;
    this session cannot be its own independent reviewer.
-3. Holdout of at least 5 valid items, and R-A regression trust. These depend on the real repo
-   and stay open.
+3. Holdout of at least 5 valid items (depends on the real repo). R-A stays open (R14), so the
+   ceiling stays WEAK.
 4. Non-Python repository: would BLOCK at step 1. The pipeline is Python-only today.

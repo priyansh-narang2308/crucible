@@ -13,10 +13,11 @@ Trust boundary (see research/crucible-v2/16_VERIFIER_THREAT_MODEL.md):
 Regression layer (Phase B5): every regression test id runs in its own isolated untrusted
 process; the interpreter exit status is the authority and the per-process JUnit record must
 agree with it, and both must agree with a combined run that carries judge-held random
-tripwires. This detects blunt forgery, JUnit-only rewrites, missing/truncated/malformed
-records, import-time termination and output replacement. It is still NOT tamper-proof:
-candidate code runs inside each test process and can forge a targeted outcome through
-every in-process channel at once (residual R-A). The layer therefore reports trust level
+tripwires, and a hidden randomly named shadow copy of each test must agree with it. This
+detects blunt forgery, JUnit-only rewrites, missing/truncated/malformed records, import-time
+termination, output replacement and forgery targeted by test name. It is still NOT
+tamper-proof: candidate code runs inside each test process and can forge an outcome keyed on
+the test's code or content, which follows the shadow too (residual R-A, test_R14). The layer therefore reports trust level
 "isolated_targetable", and certification.toml requires more for CERTIFIED.
 
 Stdlib only. Python 3.12.
