@@ -1,0 +1,20 @@
+{
+ "9d8638e74190ac6710edc12dd9c9c00e57eeaf7c5b0343e2f006f0db09a35c99": {
+  "in_tok": 0,
+  "model": "scripted",
+  "out_tok": 0,
+  "prompt_sha256": "6401307e7eac71196945cdf444426851e7e35b345400906b707b2c8e0774c1a6",
+  "role": "test_repairer",
+  "source": "scripted",
+  "text": "Two discovery survivors. One perturbs the SAVE10 minimum (0.00 -> 0.01), so an empty cart\nwould reject SAVE10. The other changes the rounding quantum (0.01 -> 0.02); a rounding\nboundary scenario is added for it.\n```yaml\n- id: S1f_cent_rounding\n  req: [R1]\n  visibility: private\n  kind: boundary\n  note: half-up rounding to the cent on a total ending in 5 tenths of a cent\n  steps:\n    - {call: \"shop.cart:Cart\", bind: c}\n    - {call: \"$c.add\", args: [\"A\", 1, {$decimal: \"10.05\"}]}\n    - {call: \"$c.apply_code\", args: [\"SAVE10\"]}\n    - {call: \"$c.total\", observe: total}\n  expect: {total: {value: {$decimal: \"9.05\"}}}\n- id: S1g_save10_empty_cart\n  req: [R1]\n  visibility: private\n  kind: positive\n  steps:\n    - {call: \"shop.cart:Cart\", bind: c}\n    - {call: \"$c.apply_code\", args: [\"SAVE10\"]}\n    - {call: \"$c.total\", observe: total}\n  expect: {total: {value: {$decimal: \"0.00\"}}}\n```\n"
+ },
+ "db2ed273fdc3d57e7a3d2fb62427335a5c894abb5e024e3002059faca39def59": {
+  "in_tok": 0,
+  "model": "scripted",
+  "out_tok": 0,
+  "prompt_sha256": "95de7928b156fe92ef567af662d4a27ad7627761ff152a8d81d95f12e6786eaa",
+  "role": "test_repairer",
+  "source": "scripted",
+  "text": "The remaining survivor changes the quantize argument from 0.01 to 0.02. Decimal.quantize\nuses only the exponent of its argument, and both have exponent -2, so the mutant behaves\nidentically on every input: it looks equivalent. No scenario can reject it; it needs a\nhuman adjudication (permitted).\n```yaml\n[]\n```\n"
+ }
+}

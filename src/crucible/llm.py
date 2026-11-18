@@ -182,3 +182,24 @@ class AnthropicProvider(Provider):
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         in_tok, out_tok = msg.usage.input_tokens, msg.usage.output_tokens
         return text, in_tok, out_tok, round(self.budget.price(self.model, in_tok, out_tok), 6)
+
+
+class ScriptedProvider(Provider):
+    """SYNTHETIC, offline: answers each role from a queue of human-written responses and
+    records them into a cassette marked `"source": "scripted"`, so the exact prompt/response
+    pairs can be replayed later by ReplayProvider. It is never a model and costs nothing;
+    anything produced with it must be reported as scripted, not as model output."""
+
+    def __init__(self, ledger: CostLedger, answers: dict[str, list[str]], cassette: Cassette,
+                 model: str = "scripted"):
+        super().__init__(ledger, model, cassette)
+        self.answers = {k: list(v) for k, v in answers.items()}
+
+    def _raw(self, role, prompt, max_tokens, key):
+        q = self.answers.get(role) or []
+        if not q:
+            raise ReplayMiss(f"scripted provider has no answer left for role={role}")
+        text = q.pop(0)
+        self.cassette.put(key, {"role": role, "model": self.model, "text": text, "in_tok": 0, "out_tok": 0,
+                                "source": "scripted", "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()})
+        return text, 0, 0, 0.0

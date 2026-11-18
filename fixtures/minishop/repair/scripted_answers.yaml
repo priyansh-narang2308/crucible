@@ -1,0 +1,39 @@
+# SYNTHETIC test_repairer responses for the FIXTURE repair loop.
+# Written by hand in the Claude Code session (team.toml identity scripted:repair-fixture),
+# NOT produced by a model. scripts/record_repair_cassette.py binds each answer to the exact
+# prompt it answered, in cassette.json; tests replay that cassette offline.
+test_repairer:
+  - |
+    Two discovery survivors. One perturbs the SAVE10 minimum (0.00 -> 0.01), so an empty cart
+    would reject SAVE10. The other changes the rounding quantum (0.01 -> 0.02); a rounding
+    boundary scenario is added for it.
+    ```yaml
+    - id: S1f_cent_rounding
+      req: [R1]
+      visibility: private
+      kind: boundary
+      note: half-up rounding to the cent on a total ending in 5 tenths of a cent
+      steps:
+        - {call: "shop.cart:Cart", bind: c}
+        - {call: "$c.add", args: ["A", 1, {$decimal: "10.05"}]}
+        - {call: "$c.apply_code", args: ["SAVE10"]}
+        - {call: "$c.total", observe: total}
+      expect: {total: {value: {$decimal: "9.05"}}}
+    - id: S1g_save10_empty_cart
+      req: [R1]
+      visibility: private
+      kind: positive
+      steps:
+        - {call: "shop.cart:Cart", bind: c}
+        - {call: "$c.apply_code", args: ["SAVE10"]}
+        - {call: "$c.total", observe: total}
+      expect: {total: {value: {$decimal: "0.00"}}}
+    ```
+  - |
+    The remaining survivor changes the quantize argument from 0.01 to 0.02. Decimal.quantize
+    uses only the exponent of its argument, and both have exponent -2, so the mutant behaves
+    identically on every input: it looks equivalent. No scenario can reject it; it needs a
+    human adjudication (permitted).
+    ```yaml
+    []
+    ```
