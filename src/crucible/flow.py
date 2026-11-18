@@ -1,0 +1,88 @@
+"""Information-flow policy for LLM roles. Every prompt is assembled through
+`assemble()`, which (1) rejects forbidden artifact kinds per role and (2) scans the
+final prompt text for content or paths of sealed holdout artifacts.
+
+This prevents *fitting* artifacts to each other. It does not create statistical
+independence between LLM calls.
+"""
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+
+ALLOWED: dict[str, set[str]] = {
+    "contract_author": {"repo_profile", "extension_map", "seed"},
+    "alt_reading_probe": {"contract"},
+    "contract_reviewer": {"contract", "repo_source"},
+    "reference_implementer": {"contract", "repo_source", "instruction"},
+    "test_author": {"contract", "repo_interfaces"},
+    "test_repairer": {"contract", "repo_interfaces", "discovery_survivor"},
+    "twin_generator_discovery": {"contract", "reference_patch"},
+    "twin_generator_holdout": {"contract", "reference_patch"},
+    "baseline_generator": {"repo_source", "seed"},
+}
+FORBIDDEN_ALWAYS = {"holdout_artifact", "expected_values_private", "judging_set", "acceptance_examples"}
+
+
+class FlowViolation(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class Artifact:
+    kind: str
+    name: str
+    text: str
+    path: str = ""
+
+    @property
+    def sha256(self) -> str:
+        return hashlib.sha256(self.text.encode()).hexdigest()
+
+
+def _shingles(text: str, min_len: int = 24) -> set[str]:
+    return {ln.strip() for ln in text.splitlines() if len(ln.strip()) >= min_len}
+
+
+@dataclass
+class SealedSet:
+    """Content fingerprint of sealed artifacts (holdout twins, judging set, acceptance examples)."""
+    roots: list[Path]
+    shingles: set[str]
+    hashes: set[str]
+
+    @classmethod
+    def from_dirs(cls, dirs: list[Path]) -> "SealedSet":
+        sh, hs = set(), set()
+        for d in dirs:
+            for p in d.rglob("*"):
+                if p.is_file() and p.name != "MANIFEST.json":
+                    t = p.read_text(errors="replace")
+                    sh |= _shingles(t)
+                    hs.add(hashlib.sha256(p.read_bytes()).hexdigest())
+        return cls([d.resolve() for d in dirs], sh, hs)
+
+
+def assemble(role: str, artifacts: list[Artifact], template: str, sealed: SealedSet | None = None) -> str:
+    if role not in ALLOWED:
+        raise FlowViolation(f"unknown role {role}")
+    for a in artifacts:
+        if a.kind in FORBIDDEN_ALWAYS or a.kind not in ALLOWED[role]:
+            raise FlowViolation(f"role {role} may not receive artifact kind {a.kind} ({a.name})")
+        if sealed and a.path:
+            rp = Path(a.path).resolve()
+            if any(rp == r or r in rp.parents for r in sealed.roots):
+                raise FlowViolation(f"artifact {a.name} lies under a sealed directory")
+    body = template.format(**{a.name: a.text for a in artifacts})
+    if sealed:
+        leaked = [s for s in sealed.shingles if s in body]
+        if leaked:
+            raise FlowViolation(f"prompt for {role} contains {len(leaked)} line(s) of sealed content")
+        for h in sealed.hashes:
+            if h in body:
+                raise FlowViolation(f"prompt for {role} contains a sealed artifact hash")
+        for r in sealed.roots:
+            if str(r) in body:
+                raise FlowViolation(f"prompt for {role} mentions a sealed path")
+    return body
