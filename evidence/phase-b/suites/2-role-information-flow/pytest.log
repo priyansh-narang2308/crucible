@@ -1,0 +1,33 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 18 items
+
+tests/flow/test_role_information_flow.py ..................              [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-b/suites/2-role-information-flow/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/flow/test_role_information_flow.py::test_every_generation_role_was_exercised
+PASSED tests/flow/test_role_information_flow.py::test_reference_implementer_never_sees_private
+PASSED tests/flow/test_role_information_flow.py::test_twin_generator_never_sees_private
+PASSED tests/flow/test_role_information_flow.py::test_test_author_never_sees_reference
+PASSED tests/flow/test_role_information_flow.py::test_contract_author_sees_only_profile_and_seed
+PASSED tests/flow/test_role_information_flow.py::test_repairer_projection_has_no_holdout_but_has_private
+PASSED tests/flow/test_role_information_flow.py::test_raw_contract_kind_is_refused_for_generation_roles
+PASSED tests/flow/test_role_information_flow.py::test_private_blind_role_requires_a_guard
+PASSED tests/flow/test_role_information_flow.py::test_mislabelled_full_contract_is_caught_by_content
+PASSED tests/flow/test_role_information_flow.py::test_private_content_in_source_pack_is_refused[<lambda>0]
+PASSED tests/flow/test_role_information_flow.py::test_private_content_in_source_pack_is_refused[<lambda>1]
+PASSED tests/flow/test_role_information_flow.py::test_private_content_in_source_pack_is_refused[<lambda>2]
+PASSED tests/flow/test_role_information_flow.py::test_private_content_in_source_pack_is_refused[<lambda>3]
+PASSED tests/flow/test_role_information_flow.py::test_private_content_in_instruction_is_refused
+PASSED tests/flow/test_role_information_flow.py::test_private_content_in_template_is_refused
+PASSED tests/flow/test_role_information_flow.py::test_twin_patch_carrying_private_values_is_refused
+PASSED tests/flow/test_role_information_flow.py::test_public_only_inputs_pass_the_guard
+PASSED tests/flow/test_role_information_flow.py::test_projection_contents
+============================== 18 passed in 0.30s ==============================
+
+--- stderr ---

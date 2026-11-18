@@ -39,7 +39,7 @@ def cert():
                    repo=task / "environment" / "repo", reference_overlay=VARIANTS / "reference", twins={},
                    mutation_files=["shop/cart.py"], judge=DockerJudge(img["tag"], timeout_env=20, kind="fixture"),
                    workdir=OUT, seed=20261118, label="FIXTURE",
-                   repair={"llm": prov, "rebuild": docker_rebuilder(task, OUT / "builds" / Path(str(img["image_id"])[-12:]),
+                   repair={"llm": prov, "author_id": "scripted:repair-fixture", "rebuild": docker_rebuilder(task, OUT / "builds" / Path(str(img["image_id"])[-12:]),
                                                                     "crucible-fixture-repair", "fixture", 20)})
 
 

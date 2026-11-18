@@ -1,0 +1,2 @@
+{"in_tok": 0, "key": "9d8638e74190ac6710edc12dd9c9c00e57eeaf7c5b0343e2f006f0db09a35c99", "live": false, "model": "scripted", "out_tok": 0, "prompt_sha256": "6401307e7eac71196945cdf444426851e7e35b345400906b707b2c8e0774c1a6", "role": "test_repairer", "t": 1795011971.262762, "usd": 0.0}
+{"in_tok": 0, "key": "db2ed273fdc3d57e7a3d2fb62427335a5c894abb5e024e3002059faca39def59", "live": false, "model": "scripted", "out_tok": 0, "prompt_sha256": "95de7928b156fe92ef567af662d4a27ad7627761ff152a8d81d95f12e6786eaa", "role": "test_repairer", "t": 1795011979.620947, "usd": 0.0}

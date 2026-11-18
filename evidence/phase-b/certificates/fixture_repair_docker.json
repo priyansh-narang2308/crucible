@@ -1,0 +1,990 @@
+{
+ "_redaction": "sealed holdout item descriptions/lines removed; ids, classes and counts kept",
+ "base": {
+  "export_ok": 1,
+  "patch_ok": 1,
+  "reg_pass": 1,
+  "reg_total": 1,
+  "req_R1": 0,
+  "req_R2": 0,
+  "req_R3": 0,
+  "reward": 0,
+  "scen_pass": 0,
+  "scen_total": 16,
+  "tamper": 0
+ },
+ "contract_changed_by_repair": true,
+ "contract_sha256": "9d19d6d907b5de1dd16dfd12e1f2c65e8f249eeb03cdcc22b5c6556862655373",
+ "contract_sha256_input": "a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307",
+ "controls": [],
+ "discovery": {
+  "counts": {
+   "adequacy_attributed": "2/11",
+   "generated": 12,
+   "invalid": 0,
+   "killed_any": 11,
+   "killed_attributed": 2,
+   "killed_collateral": 9,
+   "misattributed": 0,
+   "survived_permitted": 0,
+   "survived_true_miss": 0,
+   "unresolved": 1,
+   "unresolved_share": "1/12",
+   "valid": 12
+  },
+  "results": [
+   {
+    "adjudication": null,
+    "classification": "survived",
+    "description": "\"0.01\" -> '0.02'",
+    "failing": [],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 5,
+    "mutant_id": "d-cart-const_perturb-000",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if code not in _CODES -> if not (code not in _CODES)",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1c",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 33,
+    "mutant_id": "d-cart-bool_negate-001",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if self.subtotal() >= minimum -> if not (self.subtotal() >= minimum)",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 36,
+    "mutant_id": "d-cart-bool_negate-002",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if self.code is None -> if not (self.code is None)",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [
+     "tests/test_cart.py::test_remove"
+    ],
+    "file": "shop/cart.py",
+    "line": 43,
+    "mutant_id": "d-cart-bool_negate-003",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "return (sub * (1 - rate)).quantize(_CENT, rounding=ROUND_HALF_UP) -> return None",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 46,
+    "mutant_id": "d-cart-return_none-004",
+    "operator": "return_none",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": ">= -> > (operator 1)",
+    "failing": [
+     "S1g_save10_empty_cart",
+     "S2a"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 36,
+    "mutant_id": "d-cart-relop_swap-005",
+    "operator": "relop_swap",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "return sub -> return None",
+    "failing": [
+     "S1b",
+     "S2b",
+     "S2d"
+    ],
+    "failing_regression": [
+     "tests/test_cart.py::test_remove"
+    ],
+    "file": "shop/cart.py",
+    "line": 44,
+    "mutant_id": "d-cart-return_none-006",
+    "operator": "return_none",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "\"0.10\" -> '0.11'",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S3b",
+     "S3c"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 7,
+    "mutant_id": "d-cart-const_perturb-007",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": "\"0.00\" -> '0.01'",
+    "failing": [
+     "S1g_save10_empty_cart"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 7,
+    "mutant_id": "d-cart-const_perturb-008",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": "R1"
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "\"0.15\" -> '0.16'",
+    "failing": [
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 8,
+    "mutant_id": "d-cart-const_perturb-009",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": "\"50.00\" -> '50.01'",
+    "failing": [
+     "S2a"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 8,
+    "mutant_id": "d-cart-const_perturb-010",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": "R2"
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "1 -> 2",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "file": "shop/cart.py",
+    "line": 46,
+    "mutant_id": "d-cart-const_perturb-011",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   }
+  ]
+ },
+ "gates": [
+  {
+   "evidence": {},
+   "name": "policy_review",
+   "reasons": [
+    "certification.toml has not been approved by a team member (status='proposed')"
+   ],
+   "status": "WEAK"
+  },
+  {
+   "evidence": {},
+   "name": "reference_passes",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {},
+   "name": "base_fails",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "mode": "combined+isolated",
+    "observed": "isolated_targetable",
+    "required": "independent_oracle"
+   },
+   "name": "regression_trust",
+   "reasons": [
+    "regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked"
+   ],
+   "status": "WEAK"
+  },
+  {
+   "evidence": {},
+   "name": "package_leak_scan",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {},
+   "name": "holdout_integrity",
+   "reasons": [],
+   "status": "PASS"
+  },
+  {
+   "evidence": {
+    "attributed_share": 0.4,
+    "counts": {
+     "adjudicated": 5,
+     "attributed": 2,
+     "collateral": 3,
+     "generated": 5,
+     "invalid": 0,
+     "killed_any": 5,
+     "misattributed": 0,
+     "permitted": 0,
+     "timeouts": 0,
+     "true_miss": 0,
+     "unresolved": 0,
+     "valid": 5
+    },
+    "detection_share": 1.0,
+    "invalid_share": 0.0,
+    "policy": {
+     "invalid_policy": "exclude",
+     "max_invalid_share": 0.5,
+     "max_unresolved_share": 0.2,
+     "min_attributed_per_requirement": 1,
+     "min_attributed_share": 0.5,
+     "min_detection_share": 0.8,
+     "min_valid": 5,
+     "timeout": "invalid",
+     "zero_detection": "FAIL"
+    },
+    "unresolved_share": 0.0
+   },
+   "name": "holdout_adequacy",
+   "reasons": [
+    "attributed share 2/5 < 0.5"
+   ],
+   "status": "WEAK"
+  },
+  {
+   "evidence": {
+    "authors": [
+     "agent:claude-opus-5-5-session",
+     "scripted:repair-fixture"
+    ],
+    "eligible": [],
+    "reviewers": [
+     "agent:claude-opus-5-5-session"
+    ]
+   },
+   "name": "review_independence",
+   "reasons": [
+    "no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract"
+   ],
+   "status": "WEAK"
+  }
+ ],
+ "holdout": {
+  "counts": {
+   "adequacy_attributed": "2/5",
+   "generated": 5,
+   "invalid": 0,
+   "killed_any": 5,
+   "killed_attributed": 2,
+   "killed_collateral": 3,
+   "misattributed": 0,
+   "survived_permitted": 0,
+   "survived_true_miss": 0,
+   "unresolved": 0,
+   "unresolved_share": "0/5",
+   "valid": 5
+  },
+  "note": "finite-input kill/survive only; no equivalence claim is made",
+  "results": [
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-arith_swap-003",
+    "operator": "arith_swap",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-arith_swap-004",
+    "operator": "arith_swap",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1c",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-membership_invert-000",
+    "operator": "membership_invert",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "failing": [
+     "S1b",
+     "S1c",
+     "S1d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-raise_to_pass-001",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R1"
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "failing": [
+     "S2b",
+     "S2d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-raise_to_pass-002",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R2"
+   }
+  ]
+ },
+ "holdout_seal": {
+  "discovery_operators": [
+   "bool_negate",
+   "const_perturb",
+   "relop_swap",
+   "return_none"
+  ],
+  "files": [
+   "shop/cart.py"
+  ],
+  "generator": "crucible.mutate/2",
+  "n_items": 5,
+  "operators": [
+   "arith_swap",
+   "membership_invert",
+   "raise_to_pass"
+  ],
+  "seed": 20261118
+ },
+ "label": "FIXTURE",
+ "ledger": [
+  {
+   "event": "seal",
+   "manifest_sha256": "7429b23ab058102ad531a10178ee070927d2ee8ca717d4f566f83decccd39788",
+   "n_files": 5,
+   "t": 1795011962.714158
+  },
+  {
+   "decision": "continue",
+   "event": "repair_iteration",
+   "iteration": 1,
+   "output_sha256": "c6cf545527244f4c0690fcb7455934fe3a2499b2fee9cef12d854b0e6d23cc59",
+   "prompt_sha256": "6401307e7eac71196945cdf444426851e7e35b345400906b707b2c8e0774c1a6",
+   "t": 1795011979.621799
+  },
+  {
+   "decision": "stop: no valid scenario proposed",
+   "event": "repair_iteration",
+   "iteration": 2,
+   "output_sha256": "e02ee4de10def6c60c1ff3bba4f0db7a913c29ac61481657cb5bfc9793024f67",
+   "prompt_sha256": "95de7928b156fe92ef567af662d4a27ad7627761ff152a8d81d95f12e6786eaa",
+   "t": 1795011979.6220438
+  },
+  {
+   "event": "freeze",
+   "identity": {
+    "judge_kind": "fixture",
+    "verifier_image_id": "sha256:f65c3fbead4bb96e11aed1d57f3bbf8991688fd02ce95c45bde1751752179fb5"
+   },
+   "n_files": 16,
+   "t": 1795011980.7889779,
+   "tests_sha256": "bbc3e1559da34d1e2360a296c2de20ceec327bbe214cfbdb836c3b3a3d0dbdd2"
+  },
+  {
+   "event": "score_started",
+   "manifest_sha256": "7429b23ab058102ad531a10178ee070927d2ee8ca717d4f566f83decccd39788",
+   "t": 1795011980.794346,
+   "tests_sha256": "bbc3e1559da34d1e2360a296c2de20ceec327bbe214cfbdb836c3b3a3d0dbdd2"
+  },
+  {
+   "event": "score_item",
+   "item": "h-cart-arith_swap-003.json",
+   "result": {
+    "classification": "collateral",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-arith_swap-003",
+    "operator": "arith_swap",
+    "reason": null,
+    "req": null
+   },
+   "t": 1795011981.432287
+  },
+  {
+   "event": "score_item",
+   "item": "h-cart-arith_swap-004.json",
+   "result": {
+    "classification": "collateral",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-arith_swap-004",
+    "operator": "arith_swap",
+    "reason": null,
+    "req": null
+   },
+   "t": 1795011981.99772
+  },
+  {
+   "event": "score_item",
+   "item": "h-cart-membership_invert-000.json",
+   "result": {
+    "classification": "collateral",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1c",
+     "S1d",
+     "S1e",
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-membership_invert-000",
+    "operator": "membership_invert",
+    "reason": null,
+    "req": null
+   },
+   "t": 1795011982.608767
+  },
+  {
+   "event": "score_item",
+   "item": "h-cart-raise_to_pass-001.json",
+   "result": {
+    "classification": "attributed",
+    "failing": [
+     "S1b",
+     "S1c",
+     "S1d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-raise_to_pass-001",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R1"
+   },
+   "t": 1795011983.2858171
+  },
+  {
+   "event": "score_item",
+   "item": "h-cart-raise_to_pass-002.json",
+   "result": {
+    "classification": "attributed",
+    "failing": [
+     "S2b",
+     "S2d"
+    ],
+    "failing_regression": [],
+    "mutant_id": "h-cart-raise_to_pass-002",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R2"
+   },
+   "t": 1795011983.860041
+  },
+  {
+   "event": "score_completed",
+   "n_items": 5,
+   "results_sha256": "a263cbeebea54a3a9cd0497ffa1e8e84a0dbbca493860e7aaef7979f999e571a",
+   "t": 1795011983.8603709
+  }
+ ],
+ "package_leak_scan": [],
+ "policy": {
+  "path": "/Users/priyanshnarang/Developer/innodata/crucible/certification.toml",
+  "sha256": "7900d390ec03d2481f17dfa93230a72b4a81b3fd5cb75226e6eb1a8753f55dc6"
+ },
+ "provenance": {
+  "crucible_commit": "2a937cee322c245283ec042370a959ca7513e23a+dirty",
+  "environment": {
+   "base_image": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "requirements_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "test_deps": [
+    "pytest==8.3.3"
+   ]
+  },
+  "harbor_version": "0.26.0",
+  "package": {
+   "environment_tree_sha256": "49656d59f9f1755380dee0c26430e8b6fdef35de187fc1a73f2ee8ecd8271eb8",
+   "reference_patch_sha256": "32401bb5e1de8e27ede1f58c30f7b2641560414551d40ec9e07f91208133d2db",
+   "verifier_tree_sha256": "d8ed9e6a8e524524feb6e30bb942c97d826043967640d8acbe547b01ed181c9a"
+  },
+  "repository": {
+   "commit": "2a937cee322c245283ec042370a959ca7513e23a",
+   "dirty": false,
+   "excluded": [],
+   "lockfiles": {},
+   "n_files": 5,
+   "repo_name": "crucible",
+   "subpath": "fixtures/minishop/repo",
+   "tree_sha256": "51bbb81925a1d520a03262f47ccd13ff1eb239b1a7ce4e0d06d8199a5fe94270"
+  }
+ },
+ "reference": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 1,
+  "reg_total": 1,
+  "req_R1": 1,
+  "req_R2": 1,
+  "req_R3": 1,
+  "reward": 1,
+  "scen_pass": 16,
+  "scen_total": 16,
+  "tamper": 0
+ },
+ "regression_observation": {
+  "error": null,
+  "mode": "combined+isolated",
+  "tamper": [],
+  "trust": "per-test isolated processes, exit-status authority cross-checked with JUnit and a tripwired combined run; targeted in-process forgery of every channel remains (R-A)",
+  "trust_level": "isolated_targetable"
+ },
+ "repair": {
+  "author_id": "scripted:repair-fixture",
+  "decision": "stop: no valid scenario proposed",
+  "executed": true,
+  "iterations": [
+   {
+    "accepted": [
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart"
+    ],
+    "contract_sha256_after": "9d19d6d907b5de1dd16dfd12e1f2c65e8f249eeb03cdcc22b5c6556862655373",
+    "decision": "continue",
+    "iteration": 1,
+    "killed_by_repair": [
+     "d-cart-const_perturb-008"
+    ],
+    "model": "scripted",
+    "output_sha256": "c6cf545527244f4c0690fcb7455934fe3a2499b2fee9cef12d854b0e6d23cc59",
+    "packet_included": [
+     "d-cart-const_perturb-000",
+     "d-cart-const_perturb-008"
+    ],
+    "prompt_sha256": "6401307e7eac71196945cdf444426851e7e35b345400906b707b2c8e0774c1a6",
+    "proposed": [
+     "S1f_cent_rounding",
+     "S1g_save10_empty_cart"
+    ],
+    "provider": "ReplayProvider",
+    "reference_revalidation": {
+     "new_failing_on_reference": [],
+     "reward": 1
+    },
+    "rejected": [],
+    "survivors_after": [
+     "d-cart-const_perturb-000"
+    ],
+    "survivors_before": [
+     "d-cart-const_perturb-000",
+     "d-cart-const_perturb-008"
+    ],
+    "withheld_by_flow_policy": []
+   },
+   {
+    "decision": "stop: no valid scenario proposed",
+    "iteration": 2,
+    "model": "scripted",
+    "output_sha256": "e02ee4de10def6c60c1ff3bba4f0db7a913c29ac61481657cb5bfc9793024f67",
+    "packet_included": [
+     "d-cart-const_perturb-000"
+    ],
+    "prompt_sha256": "95de7928b156fe92ef567af662d4a27ad7627761ff152a8d81d95f12e6786eaa",
+    "proposed": [],
+    "provider": "ReplayProvider",
+    "rejected": [],
+    "survivors_before": [
+     "d-cart-const_perturb-000"
+    ],
+    "withheld_by_flow_policy": []
+   }
+  ],
+  "live_model_calls": false,
+  "max_iterations": 3,
+  "provider": "ReplayProvider"
+ },
+ "repair_packet": {
+  "n_survivors": 1,
+  "path": "repair_packet.md",
+  "sha256": "95de7928b156fe92ef567af662d4a27ad7627761ff152a8d81d95f12e6786eaa",
+  "withheld_by_flow_policy": []
+ },
+ "requirements": {
+  "R1": {
+   "discovery_attributed": 1,
+   "holdout_attributed": 1,
+   "mandatory": true,
+   "reasons": [
+    "contract review not clean",
+    "contract review not independent of the contract author",
+    "no attributed kill",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=0 and misattributed=0 never count)"
+   ],
+   "status": "NOT_CERTIFIED",
+   "twin_counts": {
+    "attributed": 0,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  },
+  "R2": {
+   "discovery_attributed": 1,
+   "holdout_attributed": 1,
+   "mandatory": true,
+   "reasons": [
+    "contract review not clean",
+    "contract review not independent of the contract author",
+    "no attributed kill",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=0 and misattributed=0 never count)"
+   ],
+   "status": "NOT_CERTIFIED",
+   "twin_counts": {
+    "attributed": 0,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  },
+  "R3": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 0,
+   "mandatory": true,
+   "reasons": [
+    "contract review not clean",
+    "contract review not independent of the contract author",
+    "no attributed kill",
+    "fewer than 2 reviewed, isolated attributed witnesses (have 0; collateral=0 and misattributed=0 never count)",
+    "0 sealed holdout fault(s) attributed to this requirement (policy requires 1)"
+   ],
+   "status": "NOT_CERTIFIED",
+   "twin_counts": {
+    "attributed": 0,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "required_witnesses": 2,
+    "survived": 0,
+    "witnesses": 0
+   }
+  }
+ },
+ "residuals": [
+  {
+   "id": "R-A",
+   "layer": "regression",
+   "mitigation_planned": "observe regression outcomes outside every candidate process (independent oracle)",
+   "severity": "high",
+   "status": "open (narrowed in Phase B5)",
+   "summary": "Regression tests run inside processes that execute candidate code. Phase B5 runs each test in its own isolated process with exit-status authority, cross-checked against its JUnit record and a tripwired combined run: JUnit-only rewrites (former A10b/A10c), fabricated, missing, truncated or malformed records, import-time exits and blanket runner patches are detected. A targeted forgery that controls the exit status and the record together (test_R12), or patches pytest's report for one test (test_R13), still passes. The verifier reports trust_level 'isolated_targetable'; certification.toml requires 'independent_oracle', so CERTIFIED is impossible while this residual is open. The feature layer, which carries all requirement credit, is not affected."
+  },
+  {
+   "id": "R-B",
+   "layer": "network",
+   "mitigation_planned": "verifier on a real network_mode none, or a DNS-less resolv.conf",
+   "severity": "medium",
+   "summary": "Harbor's no-network verifier sidecar still accepts DNS (udp/53) and ICMP to the resolver."
+  },
+  {
+   "id": "R-D",
+   "layer": "sandbox",
+   "mitigation_planned": "gVisor/kata runtime",
+   "severity": "medium",
+   "summary": "Kernel/Docker escapes from uid 65534 and memory exhaustion beyond the container limit are untested."
+  },
+  {
+   "id": "R-E",
+   "layer": "export",
+   "mitigation_planned": "core.attributesFile=/dev/null at export",
+   "severity": "low",
+   "summary": ".gitattributes in /app can alter line endings of the agent's own exported patch."
+  },
+  {
+   "id": "R-F",
+   "layer": "patch",
+   "mitigation_planned": null,
+   "severity": "low",
+   "summary": "Setuid bits cannot travel through a git patch; the judge's setuid clearing is defence in depth only."
+  },
+  {
+   "id": "R-G",
+   "layer": "generality",
+   "mitigation_planned": "re-run the security suite on every supplied repository",
+   "severity": "high",
+   "summary": "Verifier hardening was tested on one fixture repository; repos with C extensions or pytest plugins may break the trusted-ini assumptions until re-run on that repository."
+  }
+ ],
+ "resumed": false,
+ "review": {
+  "conflicts": [],
+  "errors": [
+   "review is for a different contract version (hash mismatch)",
+   "S1f_cent_rounding: no reviewer verdict",
+   "S1g_save10_empty_cart: no reviewer verdict"
+  ],
+  "independence": {
+   "authors": [
+    "agent:claude-opus-5-5-session",
+    "scripted:repair-fixture"
+   ],
+   "eligible": [],
+   "independent": false,
+   "reasons": [
+    "no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract"
+   ],
+   "registry_sha256": "cc24f62af9ef3db786ee126388bee24f18d547d186919679c20e8f6d4ff18e1b",
+   "reviewers": [
+    "agent:claude-opus-5-5-session"
+   ],
+   "status": "WEAK"
+  },
+  "independent": false,
+  "ok": false,
+  "unresolved_conflicts": 0
+ },
+ "run_dir": "build/evidence/repair/runs/20261118T142602706641Z-s20261118",
+ "run_id": "20261118T142602706641Z-s20261118",
+ "schema": "crucible-certificate/2",
+ "seed": 20261118,
+ "task_status": {
+  "blockers": [
+   "requirement R1: NOT_CERTIFIED",
+   "requirement R2: NOT_CERTIFIED",
+   "requirement R3: NOT_CERTIFIED",
+   "gate policy_review WEAK: certification.toml has not been approved by a team member (status='proposed')",
+   "gate review_independence WEAK: no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract",
+   "gate holdout_adequacy WEAK: attributed share 2/5 < 0.5",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked"
+  ],
+  "reasons": [
+   "requirement R1: NOT_CERTIFIED",
+   "requirement R2: NOT_CERTIFIED",
+   "requirement R3: NOT_CERTIFIED",
+   "gate policy_review WEAK: certification.toml has not been approved by a team member (status='proposed')",
+   "gate review_independence WEAK: no independent reviewer: agent:claude-opus-5-5-session is a model, not a human; agent:claude-opus-5-5-session lacks role contract_reviewer; agent:claude-opus-5-5-session authored this contract",
+   "gate holdout_adequacy WEAK: attributed share 2/5 < 0.5",
+   "gate regression_trust WEAK: regression evidence is 'isolated_targetable', policy requires 'independent_oracle': a candidate can forge regression outcomes (residual R-A), so CERTIFIED is blocked"
+  ],
+  "rule": "certification.toml [decision]: FAIL/NOT_CERTIFIED > NOT_RUN > WEAK > CERTIFIED",
+  "status": "NOT_CERTIFIED"
+ },
+ "team_registry_sha256": "cc24f62af9ef3db786ee126388bee24f18d547d186919679c20e8f6d4ff18e1b",
+ "tests_sha256": "bbc3e1559da34d1e2360a296c2de20ceec327bbe214cfbdb836c3b3a3d0dbdd2",
+ "twins": [],
+ "verifier_identity": {
+  "judge_kind": "fixture",
+  "verifier_image_id": "sha256:f65c3fbead4bb96e11aed1d57f3bbf8991688fd02ce95c45bde1751752179fb5"
+ }
+}

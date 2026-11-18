@@ -1,0 +1,92 @@
+{
+ "log_entries": 16,
+ "note": "Demonstration with fictional demo identities in a temporary registry; executed by crucible.review and crucible.team.",
+ "steps": [
+  {
+   "S2a": {
+    "reason": "demo-reviewer-a=agree; demo-reviewer-b=disagree",
+    "verdict": "conflict"
+   },
+   "conflicts": [
+    {
+     "action": "scenario_verdict",
+     "item": "S2a",
+     "resolved": false,
+     "verdicts": [
+      {
+       "reason": "",
+       "verdict": "agree",
+       "when": "2026-11-18T14:27:29+00:00",
+       "who": "demo-reviewer-a"
+      },
+      {
+       "reason": "reads the threshold as exclusive",
+       "verdict": "disagree",
+       "when": "2026-11-18T14:27:29+00:00",
+       "who": "demo-reviewer-b"
+      }
+     ]
+    }
+   ],
+   "review_valid": false,
+   "step": "two reviewers disagree on S2a"
+  },
+  {
+   "result": "refused: demo-author may not adjudicate: ['demo-author authored this contract']",
+   "step": "contract author tries to adjudicate"
+  },
+  {
+   "S2a": {
+    "reason": "resolved by demo-reviewer-a",
+    "verdict": "agree"
+   },
+   "conflicts_kept": [
+    {
+     "action": "scenario_verdict",
+     "item": "S2a",
+     "resolution": {
+      "by": "demo-reviewer-a",
+      "decision": "agree",
+      "when": "2026-11-18T14:27:29+00:00"
+     },
+     "resolved": true,
+     "verdicts": [
+      {
+       "reason": "",
+       "verdict": "agree",
+       "when": "2026-11-18T14:27:29+00:00",
+       "who": "demo-reviewer-a"
+      },
+      {
+       "reason": "reads the threshold as exclusive",
+       "verdict": "disagree",
+       "when": "2026-11-18T14:27:29+00:00",
+       "who": "demo-reviewer-b"
+      }
+     ]
+    }
+   ],
+   "review_valid": true,
+   "step": "independent adjudicator resolves"
+  },
+  {
+   "reasons": [
+    "no independent reviewer: demo-author authored this contract"
+   ],
+   "status": "WEAK",
+   "step": "independence of demo-author"
+  },
+  {
+   "reasons": [],
+   "status": "PASS",
+   "step": "independence of demo-reviewer-a"
+  },
+  {
+   "reasons": [
+    "no independent reviewer: UNASSIGNED-1 is a placeholder identity, not a real team member"
+   ],
+   "status": "WEAK",
+   "step": "shipped team.toml placeholder UNASSIGNED-1"
+  }
+ ]
+}

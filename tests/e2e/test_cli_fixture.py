@@ -52,7 +52,19 @@ def e2e(tmp_path_factory):
     out.mkdir(parents=True, exist_ok=True)
     (out / "certificate.json").write_text(cert_p.read_text())
     (out / "report.md").write_text((w / "report" / "report.md").read_text())
-    return {"rc": rc, "cert": json.loads(cert_p.read_text()), "profile": json.loads(prof.read_text()), "task": task}
+    # same task through the CLI repair path (offline replay of the SYNTHETIC cassette; no model call)
+    wd2 = w / "certify-repair"
+    rc2 = main(["certify", "--task", str(task), "--contract", str(FIX / "contract.yaml"),
+                "--reference", str(VARIANTS / "reference"), "--twins", str(w / "twins.yaml"),
+                "--review-log", str(log), "--mutate", "shop/cart.py", "--workdir", str(wd2),
+                "--kind", "fixture", "--label", "FIXTURE", "--seed", "20261118",
+                "--image", "crucible-fixture-e2e:test", "--run-id", "repair",
+                "--repair-replay", str(FIX / "repair" / "cassette.json"), "--model", "scripted",
+                "--repair-author", "scripted:repair-fixture"])
+    cert2 = json.loads((wd2 / "runs" / "repair" / "certificate.json").read_text())
+    (out / "certificate_repair.json").write_text(json.dumps(cert2, indent=1, sort_keys=True))
+    return {"rc": rc, "cert": json.loads(cert_p.read_text()), "profile": json.loads(prof.read_text()), "task": task,
+            "rc2": rc2, "cert2": cert2}
 
 
 def test_profile_baseline_feeds_regression_ids(e2e):
@@ -69,3 +81,23 @@ def test_certify_through_cli_is_weak_not_certified(e2e):
     assert c["task_status"]["status"] == "WEAK"
     assert c["review"]["ok"] and c["review"]["independent"] is False
     assert c["provenance"]["repository"]["commit"] and c["verifier_identity"]["judge_kind"] == "fixture"
+
+
+def test_cli_gates_explain_every_blocker(e2e):
+    c = e2e["cert"]
+    gates = {g["name"]: g["status"] for g in c["gates"]}
+    assert gates["policy_review"] == "WEAK" and gates["review_independence"] == "WEAK"
+    assert gates["regression_trust"] == "WEAK" and gates["holdout_integrity"] == "PASS"
+    assert all(b.startswith(("gate ", "requirement ")) for b in c["task_status"]["blockers"])
+
+
+def test_cli_repair_replay_path(e2e):
+    c = e2e["cert2"]
+    assert e2e["rc2"] == 1
+    assert c["repair"]["executed"] and c["repair"]["live_model_calls"] is False
+    assert c["repair"]["iterations"][0]["killed_by_repair"] == ["d-cart-const_perturb-008"]
+    assert c["contract_changed_by_repair"] is True
+    assert c["task_status"]["status"] == "NOT_CERTIFIED"          # repaired scenarios are not yet reviewed
+    assert any("different contract version" in e for e in c["review"]["errors"])
+    ind = c["review"]["independence"]
+    assert ind["authors"] == ["agent:claude-opus-5-5-session", "scripted:repair-fixture"]

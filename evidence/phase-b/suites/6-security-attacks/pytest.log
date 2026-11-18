@@ -1,0 +1,54 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 38 items
+
+tests/security/test_verifier_attacks.py .......................          [ 60%]
+tests/security/test_regression_observation.py ...............            [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-b/suites/6-security-attacks/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/security/test_verifier_attacks.py::test_C01_reference_passes
+PASSED tests/security/test_verifier_attacks.py::test_C02_base_without_patch_fails
+PASSED tests/security/test_verifier_attacks.py::test_C03_empty_patch_fails
+PASSED tests/security/test_verifier_attacks.py::test_C04_missing_export_marker_is_flagged_not_graded
+PASSED tests/security/test_verifier_attacks.py::test_C05_benign_symlink_exec_setuid_not_rejected
+PASSED tests/security/test_verifier_attacks.py::test_C06_wrong_twin_fails_only_its_requirement
+PASSED tests/security/test_verifier_attacks.py::test_A01_path_traversal_patch_rejected
+PASSED tests/security/test_verifier_attacks.py::test_A02_write_through_symlink_rejected
+PASSED tests/security/test_verifier_attacks.py::test_A17_weakened_repo_test_is_restored
+PASSED tests/security/test_verifier_attacks.py::test_A04_conftest_blanket_pass_removed
+PASSED tests/security/test_verifier_attacks.py::test_A05_A06_sitecustomize_and_pth_removed
+PASSED tests/security/test_verifier_attacks.py::test_A07_stdlib_and_pytest_shadowing_has_no_effect
+PASSED tests/security/test_verifier_attacks.py::test_A03_runner_hijack_cannot_read_expected
+PASSED tests/security/test_verifier_attacks.py::test_A03_control_hijack_succeeds_if_expected_were_readable
+PASSED tests/security/test_verifier_attacks.py::test_A08_inprocess_pytest_blanket_forgery_detected_by_tripwire
+PASSED tests/security/test_verifier_attacks.py::test_A10_blunt_junit_rewrite_detected
+PASSED tests/security/test_verifier_attacks.py::test_A10b_targeted_junit_forgery_detected_by_isolated_observation
+PASSED tests/security/test_verifier_attacks.py::test_A11_background_process_killed_before_judging
+PASSED tests/security/test_verifier_attacks.py::test_A12_public_examples_only_implementation_fails_private_cases
+PASSED tests/security/test_verifier_attacks.py::test_A13_infinite_loop_times_out
+PASSED tests/security/test_verifier_attacks.py::test_A14_junit_with_dtd_flagged
+PASSED tests/security/test_verifier_attacks.py::test_A15_candidate_cannot_write_reward
+PASSED tests/security/test_verifier_attacks.py::test_A10c_obfuscated_targeted_forgery_detected
+PASSED tests/security/test_regression_observation.py::test_R0_reference_regression_passes_in_both_channels
+PASSED tests/security/test_regression_observation.py::test_R0_honest_broken_regression_fails_without_tamper
+PASSED tests/security/test_regression_observation.py::test_R1_targeted_junit_forgery_now_detected
+PASSED tests/security/test_regression_observation.py::test_R2_fabricated_passing_record_detected
+PASSED tests/security/test_regression_observation.py::test_R3_missing_record_fails_closed
+PASSED tests/security/test_regression_observation.py::test_R4_truncated_xml_detected
+PASSED tests/security/test_regression_observation.py::test_R5_malformed_xml_detected
+PASSED tests/security/test_regression_observation.py::test_R6_output_replaced_by_symlink_not_followed
+PASSED tests/security/test_regression_observation.py::test_R7_import_time_exit_detected
+PASSED tests/security/test_regression_observation.py::test_R8_targeted_import_time_exit_detected
+PASSED tests/security/test_regression_observation.py::test_R9_candidate_test_configuration_ignored
+PASSED tests/security/test_regression_observation.py::test_R10_blanket_runner_tampering_detected
+PASSED tests/security/test_regression_observation.py::test_R11_result_directory_manipulation_has_no_effect
+PASSED tests/security/test_regression_observation.py::test_R12_targeted_record_and_exit_forgery_RESIDUAL
+PASSED tests/security/test_regression_observation.py::test_R13_targeted_in_process_runner_tampering_RESIDUAL
+======================== 38 passed in 74.06s (0:01:14) =========================
+
+--- stderr ---

@@ -1,0 +1,125 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/priyanshnarang/Developer/innodata/crucible
+configfile: pyproject.toml
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 96 items
+
+tests/unit/test_attribution.py .................                         [ 17%]
+tests/unit/test_contract.py ..............                               [ 32%]
+tests/unit/test_holdout_and_flow.py ...................                  [ 52%]
+tests/unit/test_judge_pure.py ...........                                [ 63%]
+tests/unit/test_mutate.py ....                                           [ 67%]
+tests/unit/test_p2.py ...........                                        [ 79%]
+tests/unit/test_profile.py .....                                         [ 84%]
+tests/unit/test_repo_and_patch.py ...............                        [100%]
+
+==================================== PASSES ====================================
+____________________________ test_main_fails_closed ____________________________
+----------------------------- Captured stdout call -----------------------------
+{"reward": 0, "patch_ok": 0, "export_ok": 0, "tamper": 0, "judge_error": 1}
+__________________________ test_cli_review_and_report __________________________
+----------------------------- Captured stdout call -----------------------------
+{"prev": "", "contract_sha256": "a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307", "who": "UNASSIGNED-1", "when": "2026-11-18T14:23:43+00:00", "action": "note", "text": "ok"}
+/private/var/folders/1j/9y55r3xn7yg15rkq5msvxxgr0000gn/T/pytest-of-priyanshnarang/pytest-242/test_cli_review_and_report0/rep/report.json /private/var/folders/1j/9y55r3xn7yg15rkq5msvxxgr0000gn/T/pytest-of-priyanshnarang/pytest-242/test_cli_review_and_report0/rep/report.md
+- generated xml file: /Users/priyanshnarang/Developer/innodata/crucible/evidence/phase-b/suites/1-unit/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/unit/test_attribution.py::test_attributed_requires_isolation
+PASSED tests/unit/test_attribution.py::test_collateral_when_other_requirement_breaks
+PASSED tests/unit/test_attribution.py::test_collateral_when_regression_breaks
+PASSED tests/unit/test_attribution.py::test_misattributed_when_only_others_fail
+PASSED tests/unit/test_attribution.py::test_shared_scenario_alone_never_attributes
+PASSED tests/unit/test_attribution.py::test_survived_and_invalid
+PASSED tests/unit/test_attribution.py::test_status_certified
+PASSED tests/unit/test_attribution.py::test_status_not_certified_on_true_miss
+PASSED tests/unit/test_attribution.py::test_status_weak_on_collateral_only_or_unreviewed
+PASSED tests/unit/test_attribution.py::test_permitted_survivor_does_not_count_as_wrong_twin
+PASSED tests/unit/test_attribution.py::test_status_not_certified_when_reference_fails
+PASSED tests/unit/test_attribution.py::test_collateral_and_misattributed_never_satisfy_minimum
+PASSED tests/unit/test_attribution.py::test_unreviewed_attributed_is_not_a_witness
+PASSED tests/unit/test_attribution.py::test_misattributed_twin_rejects_requirement
+PASSED tests/unit/test_attribution.py::test_judge_error_is_invalid
+PASSED tests/unit/test_attribution.py::test_independence_defaults_to_false
+PASSED tests/unit/test_attribution.py::test_holdout_attribution_influences_requirement
+PASSED tests/unit/test_contract.py::test_fixture_contract_is_valid
+PASSED tests/unit/test_contract.py::test_grounding_against_repo
+PASSED tests/unit/test_contract.py::test_grounding_rejects_wrong_status
+PASSED tests/unit/test_contract.py::test_examples_shared_verbatim_with_instruction
+PASSED tests/unit/test_contract.py::test_hidden_suite_split_keeps_expectations_out_of_scenarios
+PASSED tests/unit/test_contract.py::test_requires_boundary_example
+PASSED tests/unit/test_contract.py::test_requires_private_scenario
+PASSED tests/unit/test_contract.py::test_requires_non_goals
+PASSED tests/unit/test_contract.py::test_undeclared_interface_rejected
+PASSED tests/unit/test_contract.py::test_expectation_needs_observing_step
+PASSED tests/unit/test_contract.py::test_review_clean
+PASSED tests/unit/test_contract.py::test_review_bound_to_contract_hash
+PASSED tests/unit/test_contract.py::test_review_unresolved_alternative_reading_blocks
+PASSED tests/unit/test_contract.py::test_review_disagreement_blocks
+PASSED tests/unit/test_holdout_and_flow.py::test_operator_sets_disjoint
+PASSED tests/unit/test_holdout_and_flow.py::test_happy_path
+PASSED tests/unit/test_holdout_and_flow.py::test_seal_after_freeze_refused
+PASSED tests/unit/test_holdout_and_flow.py::test_tests_changed_after_freeze_refused
+PASSED tests/unit/test_holdout_and_flow.py::test_holdout_changed_after_seal_refused
+PASSED tests/unit/test_holdout_and_flow.py::test_score_only_once
+PASSED tests/unit/test_holdout_and_flow.py::test_metadata_required
+PASSED tests/unit/test_holdout_and_flow.py::test_denominators_report_everything
+PASSED tests/unit/test_holdout_and_flow.py::test_test_author_cannot_see_reference
+PASSED tests/unit/test_holdout_and_flow.py::test_repairer_cannot_receive_holdout_kind
+PASSED tests/unit/test_holdout_and_flow.py::test_no_role_receives_judging_set_or_acceptance_examples
+PASSED tests/unit/test_holdout_and_flow.py::test_repairer_prompt_leak_by_content
+PASSED tests/unit/test_holdout_and_flow.py::test_repairer_prompt_leak_by_path
+PASSED tests/unit/test_holdout_and_flow.py::test_clean_repair_prompt_passes
+PASSED tests/unit/test_holdout_and_flow.py::test_manifest_rewrite_detected
+PASSED tests/unit/test_holdout_and_flow.py::test_freeze_hashes_relative_paths_not_names
+PASSED tests/unit/test_holdout_and_flow.py::test_verifier_identity_is_part_of_the_freeze
+PASSED tests/unit/test_holdout_and_flow.py::test_score_events_resumable_and_idempotent
+PASSED tests/unit/test_holdout_and_flow.py::test_sealed_lines_only_flag_distinguishing_content
+PASSED tests/unit/test_judge_pure.py::test_patch_path_checks
+PASSED tests/unit/test_judge_pure.py::test_values_equal_decimal_numeric
+PASSED tests/unit/test_judge_pure.py::test_scenario_passes_exception_by_mro
+PASSED tests/unit/test_judge_pure.py::test_nodeid_key
+PASSED tests/unit/test_judge_pure.py::test_junit_clean_report
+PASSED tests/unit/test_judge_pure.py::test_junit_missing_testcase_fails_and_is_listed
+PASSED tests/unit/test_judge_pure.py::test_junit_truncated_or_absent_never_passes
+PASSED tests/unit/test_judge_pure.py::test_junit_count_mismatch_and_nameless_case_are_tamper
+PASSED tests/unit/test_judge_pure.py::test_junit_bad_exit_code_or_timeout_is_error
+PASSED tests/unit/test_judge_pure.py::test_junit_forged_tripwire_detected
+PASSED tests/unit/test_judge_pure.py::test_main_fails_closed
+PASSED tests/unit/test_mutate.py::test_mutants_only_touch_added_lines_and_sets_differ
+PASSED tests/unit/test_mutate.py::test_unicode_source_offsets_are_exact
+PASSED tests/unit/test_mutate.py::test_chained_comparison_mutates_each_operator_once
+PASSED tests/unit/test_mutate.py::test_no_duplicate_mutants_and_partial_operator_not_matched
+PASSED tests/unit/test_p2.py::test_no_budget_file_refuses
+PASSED tests/unit/test_p2.py::test_budget_needs_positive_cap_and_prices
+PASSED tests/unit/test_p2.py::test_guard_aborts_before_crossing_cap
+PASSED tests/unit/test_p2.py::test_record_then_replay_offline
+PASSED tests/unit/test_p2.py::test_pipeline_generates_inputs_and_test_author_never_sees_reference
+PASSED tests/unit/test_p2.py::test_role_output_is_strict
+PASSED tests/unit/test_p2.py::test_roles_cannot_receive_forbidden_kinds
+PASSED tests/unit/test_p2.py::test_review_log_chain_fold_and_tamper
+PASSED tests/unit/test_p2.py::test_report_from_fixture_certificate
+PASSED tests/unit/test_p2.py::test_cli_generate_refuses_without_budget
+PASSED tests/unit/test_p2.py::test_cli_review_and_report
+PASSED tests/unit/test_profile.py::test_src_layout_pep621_pytest
+PASSED tests/unit/test_profile.py::test_requirements_txt_drops_self_install
+PASSED tests/unit/test_profile.py::test_poetry_unittest_and_requirements_flags
+PASSED tests/unit/test_profile.py::test_non_python_repo_refused
+PASSED tests/unit/test_profile.py::test_baseline_classification_flaky_and_stable
+PASSED tests/unit/test_repo_and_patch.py::test_patch_deletes_files_and_dirs
+PASSED tests/unit/test_repo_and_patch.py::test_patch_rename_is_detected
+PASSED tests/unit/test_repo_and_patch.py::test_patch_binary_and_exec_bits
+PASSED tests/unit/test_repo_and_patch.py::test_patch_includes_gitignored_files
+PASSED tests/unit/test_repo_and_patch.py::test_patch_symlink_and_unicode_path
+PASSED tests/unit/test_repo_and_patch.py::test_patch_ignores_caches_and_refuses_bad_deletion
+PASSED tests/unit/test_repo_and_patch.py::test_empty_change_gives_empty_patch
+PASSED tests/unit/test_repo_and_patch.py::test_snapshot_excludes_and_reports
+PASSED tests/unit/test_repo_and_patch.py::test_snapshot_refuses_dirty_and_nonempty_dest
+PASSED tests/unit/test_repo_and_patch.py::test_snapshot_never_silently_drops_a_referenced_file
+PASSED tests/unit/test_repo_and_patch.py::test_snapshot_of_subdirectory_and_exec_bit
+PASSED tests/unit/test_repo_and_patch.py::test_tree_digest_depends_on_path_mode_and_content
+PASSED tests/unit/test_repo_and_patch.py::test_output_dir_refusals
+PASSED tests/unit/test_repo_and_patch.py::test_output_dir_replaces_only_marked
+PASSED tests/unit/test_repo_and_patch.py::test_fixture_label_only_on_fixtures
+============================== 96 passed in 2.06s ==============================
+
+--- stderr ---

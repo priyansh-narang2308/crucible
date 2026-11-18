@@ -120,7 +120,7 @@ def cmd_certify(a) -> int:
             prov = L.AnthropicProvider(ledger, L.Budget.load(Path(a.repair_budget)), model=a.model,
                                        cassette=L.Cassette(wd / "repair_cassette.json"))
         rebuild = docker_rebuilder(task, wd / "repair_builds" / (a.run_id or "run"), tag.split(":")[0], a.kind)
-        repair = {"llm": prov, "rebuild": rebuild}
+        repair = {"llm": prov, "rebuild": rebuild, "author_id": a.repair_author or f"model:{a.model}"}
     cert = certify(task_dir=task, contract=contract, review=review, repo=task / "environment" / "repo",
                    reference_overlay=Path(a.reference), twins=tw["twins"], controls=tw["controls"],
                    mutation_files=a.mutate, judge=DockerJudge(img["tag"], kind=a.kind), workdir=Path(a.workdir),
@@ -189,6 +189,7 @@ def main(argv=None) -> int:
     p.add_argument("--min-twins", type=int, default=2); p.add_argument("--label")
     p.add_argument("--policy"); p.add_argument("--team"); p.add_argument("--authorship")
     p.add_argument("--repair-replay"); p.add_argument("--repair-budget")
+    p.add_argument("--repair-author", help="team.toml identity of the repairer (default model:<model>)")
     p.add_argument("--model", default="claude-sonnet-5-5")
     p.set_defaults(fn=cmd_certify)
     p = sub.add_parser("review")

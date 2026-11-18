@@ -86,7 +86,8 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
     """`repo` is the base tree the agent starts from; pass the package's own snapshot
     (`task_dir/environment/repo`) so patches match the image byte for byte.
 
-    `repair` = {"llm": Provider, "rebuild": fn(contract, iteration, attempt) -> (task_dir, judge)}
+    `repair` = {"llm": Provider, "rebuild": fn(contract, iteration, attempt) -> (task_dir, judge),
+                "author_id": team.toml identity of the repairer (default model:<model>)}
     enables the bounded repair loop (max iterations from certification.toml). Without it the
     repair gate reports NOT_RUN and the repair packet is still written for inspection."""
     adjudication = adjudication or {}
@@ -153,6 +154,7 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
                                 "decision": it.get("decision")})
             contract, task_dir, judge, disc = rl["contract"], rl["task_dir"], rl["judge"], rl["discovery"]
             cert["repair"] = {"executed": True, "decision": rl["decision"], "max_iterations": rl["max_iterations"],
+                              "author_id": repair.get("author_id") or f"model:{repair['llm'].model}",
                               "iterations": rl["iterations"], "provider": type(repair["llm"]).__name__,
                               "live_model_calls": bool(getattr(repair["llm"], "live", False))}
         else:
@@ -230,7 +232,11 @@ def certify(*, task_dir: Path, contract: dict, review: dict, repo: Path, referen
 
     # 4. review independence (computed), requirement statuses, decision
     rv = C.validate_review(contract, review)
-    ind = T.assess_independence(reg, contract, C.sha256_of(contract), reviewer_ids_of(review), authorship_file)
+    derived = None
+    if cert["contract_changed_by_repair"]:
+        derived = (cert["contract_sha256_input"], [cert["repair"]["author_id"]])
+    ind = T.assess_independence(reg, contract, C.sha256_of(contract), reviewer_ids_of(review), authorship_file,
+                                derived_from=derived)
     unresolved_conf = [c for c in review.get("conflicts", []) if not c.get("resolved")]
     cert["review"] = {"ok": rv.ok, "errors": rv.errors, "independent": ind["independent"],
                       "independence": ind, "conflicts": review.get("conflicts", []),

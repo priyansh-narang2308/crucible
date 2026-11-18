@@ -1,0 +1,56 @@
+[
+ {
+  "accepted": [
+   "S1f_cent_rounding",
+   "S1g_save10_empty_cart"
+  ],
+  "contract_sha256_after": "9d19d6d907b5de1dd16dfd12e1f2c65e8f249eeb03cdcc22b5c6556862655373",
+  "decision": "continue",
+  "iteration": 1,
+  "killed_by_repair": [
+   "d-cart-const_perturb-008"
+  ],
+  "model": "scripted",
+  "output_sha256": "c6cf545527244f4c0690fcb7455934fe3a2499b2fee9cef12d854b0e6d23cc59",
+  "packet_included": [
+   "d-cart-const_perturb-000",
+   "d-cart-const_perturb-008"
+  ],
+  "prompt_sha256": "6401307e7eac71196945cdf444426851e7e35b345400906b707b2c8e0774c1a6",
+  "proposed": [
+   "S1f_cent_rounding",
+   "S1g_save10_empty_cart"
+  ],
+  "provider": "ReplayProvider",
+  "reference_revalidation": {
+   "new_failing_on_reference": [],
+   "reward": 1
+  },
+  "rejected": [],
+  "survivors_after": [
+   "d-cart-const_perturb-000"
+  ],
+  "survivors_before": [
+   "d-cart-const_perturb-000",
+   "d-cart-const_perturb-008"
+  ],
+  "withheld_by_flow_policy": []
+ },
+ {
+  "decision": "stop: no valid scenario proposed",
+  "iteration": 2,
+  "model": "scripted",
+  "output_sha256": "e02ee4de10def6c60c1ff3bba4f0db7a913c29ac61481657cb5bfc9793024f67",
+  "packet_included": [
+   "d-cart-const_perturb-000"
+  ],
+  "prompt_sha256": "95de7928b156fe92ef567af662d4a27ad7627761ff152a8d81d95f12e6786eaa",
+  "proposed": [],
+  "provider": "ReplayProvider",
+  "rejected": [],
+  "survivors_before": [
+   "d-cart-const_perturb-000"
+  ],
+  "withheld_by_flow_policy": []
+ }
+]

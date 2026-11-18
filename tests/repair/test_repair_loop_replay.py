@@ -59,7 +59,7 @@ def _cert(pkg, tmp_path, llm, policy=None, run_id="r"):
                    reference_overlay=VARIANTS / "reference", twins={}, mutation_files=["shop/cart.py"],
                    judge=FakeJudge(CONTRACT, failing), workdir=tmp_path, seed=20261118, label="FIXTURE-FAKE",
                    run_id=run_id, policy=policy,
-                   repair={"llm": llm, "rebuild": _rebuild(pkg, tmp_path / "builds")})
+                   repair={"llm": llm, "rebuild": _rebuild(pkg, tmp_path / "builds"), "author_id": "scripted:repair-fixture"})
 
 
 def _replay(tmp_path):
@@ -140,6 +140,7 @@ def test_repaired_contract_invalidates_the_old_review(replayed):
     cert, _ = replayed
     assert any("different contract version" in e for e in cert["review"]["errors"])
     assert cert["task_status"]["status"] == "NOT_CERTIFIED"
+    assert "scripted:repair-fixture" in cert["review"]["independence"]["authors"]   # repairer is an author
 
 
 def test_bounded_by_policy(pkg, tmp_path):

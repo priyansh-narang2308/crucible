@@ -40,7 +40,7 @@ def main() -> int:
                    repo=task / "environment" / "repo", reference_overlay=VARIANTS / "reference", twins={},
                    mutation_files=["shop/cart.py"], judge=DockerJudge(img["tag"], timeout_env=20, kind="fixture"),
                    workdir=ROOT / "build" / "repair-record", seed=20261118, label="FIXTURE",
-                   repair={"llm": prov, "rebuild": docker_rebuilder(task, ROOT / "build" / "repair-record" / "builds",
+                   repair={"llm": prov, "author_id": "scripted:repair-fixture", "rebuild": docker_rebuilder(task, ROOT / "build" / "repair-record" / "builds",
                                                                     "crucible-fixture-repair", "fixture", 20)})
     print(yaml.safe_dump({"decision": cert["repair"]["decision"],
                           "iterations": [{k: it.get(k) for k in ("iteration", "survivors_before", "accepted",

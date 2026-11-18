@@ -96,9 +96,15 @@ def reviewer_problems(reg: Registry, ident: str, authors: list[str], task_id: st
 
 
 def assess_independence(reg: Registry, contract: dict, contract_sha256: str, reviewer_ids: list[str],
-                        authorship_file: Path | None = None) -> dict:
-    """Returns {status: PASS|WEAK|NOT_RUN, independent: bool, reasons, authors, eligible}."""
+                        authorship_file: Path | None = None, derived_from: tuple[str, list[str]] | None = None) -> dict:
+    """Returns {status: PASS|WEAK|NOT_RUN, independent: bool, reasons, authors, eligible}.
+    `derived_from` = (parent contract sha256, added authors) for a contract produced by editing
+    a parent (e.g. the repair loop): its authors are the parent's authors plus the editors."""
     authors = authorship(reg, contract_sha256, authorship_file)
+    if authors is None and derived_from is not None:
+        parent = authorship(reg, derived_from[0], authorship_file)
+        if parent is not None:
+            authors = sorted(set(parent) | set(derived_from[1]))
     rec = {"registry_sha256": reg.sha256, "authors": authors, "reviewers": list(reviewer_ids), "eligible": []}
     if not reviewer_ids:
         return {**rec, "status": "NOT_RUN", "independent": False, "reasons": ["no review recorded"]}

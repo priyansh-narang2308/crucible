@@ -1,0 +1,191 @@
+{
+ "cases": {
+  "100% detection (6 attributed)": {
+   "attributed_share": 1.0,
+   "counts": {
+    "adjudicated": 6,
+    "attributed": 6,
+    "collateral": 0,
+    "generated": 6,
+    "invalid": 0,
+    "killed_any": 6,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 0,
+    "unresolved": 0,
+    "valid": 6
+   },
+   "detection_share": 1.0,
+   "reasons": [],
+   "status": "PASS"
+  },
+  "all invalid (6 patch rejections)": {
+   "attributed_share": null,
+   "counts": {
+    "adjudicated": 0,
+    "attributed": 0,
+    "collateral": 0,
+    "generated": 6,
+    "invalid": 6,
+    "killed_any": 0,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 0,
+    "unresolved": 0,
+    "valid": 0
+   },
+   "detection_share": null,
+   "reasons": [
+    "holdout unusable: invalid share 6/6 > 0.5"
+   ],
+   "status": "NOT_RUN"
+  },
+  "all timeouts (policy timeout=invalid)": {
+   "attributed_share": null,
+   "counts": {
+    "adjudicated": 0,
+    "attributed": 0,
+    "collateral": 0,
+    "generated": 6,
+    "invalid": 6,
+    "killed_any": 0,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 6,
+    "true_miss": 0,
+    "unresolved": 0,
+    "valid": 0
+   },
+   "detection_share": null,
+   "reasons": [
+    "holdout unusable: invalid share 6/6 > 0.5 (6 timeout(s), counted invalid by policy)"
+   ],
+   "status": "NOT_RUN"
+  },
+  "all unresolved (6 unadjudicated survivors)": {
+   "attributed_share": null,
+   "counts": {
+    "adjudicated": 0,
+    "attributed": 0,
+    "collateral": 0,
+    "generated": 6,
+    "invalid": 0,
+    "killed_any": 0,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 0,
+    "unresolved": 6,
+    "valid": 6
+   },
+   "detection_share": null,
+   "reasons": [
+    "unresolved share 6/6 > 0.2: survivors need adjudication",
+    "no adjudicated holdout items: detection cannot be measured"
+   ],
+   "status": "WEAK"
+  },
+  "denominator below minimum (4 attributed)": {
+   "attributed_share": null,
+   "counts": {
+    "adjudicated": 4,
+    "attributed": 4,
+    "collateral": 0,
+    "generated": 4,
+    "invalid": 0,
+    "killed_any": 4,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 0,
+    "unresolved": 0,
+    "valid": 4
+   },
+   "detection_share": null,
+   "reasons": [
+    "valid holdout denominator 4 < min_valid 5"
+   ],
+   "status": "NOT_RUN"
+  },
+  "empty holdout": {
+   "attributed_share": null,
+   "counts": {
+    "adjudicated": 0,
+    "attributed": 0,
+    "collateral": 0,
+    "generated": 0,
+    "invalid": 0,
+    "killed_any": 0,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 0,
+    "unresolved": 0,
+    "valid": 0
+   },
+   "detection_share": null,
+   "reasons": [
+    "holdout is empty (no sealed faults generated)"
+   ],
+   "status": "NOT_RUN"
+  },
+  "not executed": {
+   "attributed_share": null,
+   "counts": null,
+   "detection_share": null,
+   "reasons": [
+    "sealed holdout was not scored"
+   ],
+   "status": "NOT_RUN"
+  },
+  "partial detection (2 attributed, 2 collateral, 2 true misses)": {
+   "attributed_share": 0.333333,
+   "counts": {
+    "adjudicated": 6,
+    "attributed": 2,
+    "collateral": 2,
+    "generated": 6,
+    "invalid": 0,
+    "killed_any": 4,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 2,
+    "unresolved": 0,
+    "valid": 6
+   },
+   "detection_share": 0.666667,
+   "reasons": [
+    "detection share 4/6 < 0.8",
+    "attributed share 2/6 < 0.5"
+   ],
+   "status": "WEAK"
+  },
+  "zero detection (6 adjudicated true misses)": {
+   "attributed_share": 0.0,
+   "counts": {
+    "adjudicated": 6,
+    "attributed": 0,
+    "collateral": 0,
+    "generated": 6,
+    "invalid": 0,
+    "killed_any": 0,
+    "misattributed": 0,
+    "permitted": 0,
+    "timeouts": 0,
+    "true_miss": 6,
+    "unresolved": 0,
+    "valid": 6
+   },
+   "detection_share": 0.0,
+   "reasons": [
+    "zero detection: 0/6 adjudicated sealed faults detected"
+   ],
+   "status": "FAIL"
+  }
+ },
+ "note": "Executed by crucible.policy.holdout_gate on synthetic classification lists; the same cases are asserted in tests/holdout_gate.",
+ "policy_sha256": "7900d390ec03d2481f17dfa93230a72b4a81b3fd5cb75226e6eb1a8753f55dc6"
+}

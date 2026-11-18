@@ -212,3 +212,13 @@ def test_tampered_log_is_detected(reg, tmp_path):
     (tmp_path / "r.jsonl").write_text("\n".join(lines[:3] + lines[4:]) + "\n")   # silently drop a verdict
     with pytest.raises(ReviewError, match="chain broken"):
         log.to_review(CONTRACT)
+
+
+def test_repaired_contract_inherits_authors_plus_repairer(reg):
+    child = {**CONTRACT, "scenarios": CONTRACT["scenarios"] + [{**CONTRACT["scenarios"][3], "id": "S9_new"}]}
+    sha = C.sha256_of(child)
+    assert T.assess_independence(reg, child, sha, ["ana"])["status"] == "NOT_RUN"      # unknown without lineage
+    r = T.assess_independence(reg, child, sha, ["ana"], derived_from=(H, ["model:claude-sonnet-5-5"]))
+    assert r["authors"] == ["dee", "model:claude-sonnet-5-5"] and r["status"] == "PASS"
+    r = T.assess_independence(reg, child, sha, ["ana"], derived_from=(H, ["ana"]))       # ana repaired it
+    assert r["status"] == "WEAK" and "authored" in r["reasons"][0]
