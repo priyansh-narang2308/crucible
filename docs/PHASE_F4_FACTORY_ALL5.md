@@ -24,7 +24,7 @@ click's own suite: 2434 tests that pass in all 3 census runs (0 flaky), plus M1'
   * M2: "ms read as microseconds" also breaks the R3 bound tests, which use `ms` values.
   * M3 and M6: two twins break only click's existing `test_info_dict`, which is a P2P guard.
   * M4: R2 and R3 cannot be observed unless the R1 conflict error works.
-* **Mutants:** 111 of 112 automatic mutants are killed across the five tasks. The one survivor
+* **Mutants:** 110 of 111 automatic mutants are killed across the five tasks. The one survivor
   (M1) is equivalent under the spec. One M6 mutant (`and` → `or` in the prompt default check)
   is killed only by click's own prompt tests, which protect non-sensitive options.
 

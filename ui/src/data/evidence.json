@@ -1,0 +1,382 @@
+{
+ "_generated_by": "scripts/build_ui_data.py (do not edit)",
+ "generated_from_commit": "99685cd",
+ "harbor_version": "0.25.0",
+ "repo": {
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "license": "BSD-3-Clause",
+  "name": "pallets/click",
+  "ref": "8.5.1"
+ },
+ "sources": [
+  "evidence/phase-f/click/cross_task.json",
+  "evidence/phase-f/click/agents/results.json"
+ ],
+ "tasks": [
+  {
+   "agent": {
+    "f2p": "0/22",
+    "model": "gemma4:e2b",
+    "p2p_broken": 0,
+    "reward": 0.0,
+    "steps": 6
+   },
+   "approval": {
+    "approver": "human:project-owner",
+    "quote": "Approve top 5"
+   },
+   "fail_to_pass": 22,
+   "feature": "M1",
+   "guards": 1,
+   "harbor": {
+    "nop": {
+     "expected": 0.0,
+     "pass": true,
+     "reward": 0.0,
+     "seconds": 18.5
+    },
+    "oracle": {
+     "expected": 1.0,
+     "pass": true,
+     "reward": 1.0,
+     "seconds": 18.9
+    }
+   },
+   "local": {
+    "base": 0.0,
+    "reference": 1.0
+   },
+   "model_calls": 0,
+   "mutants": {
+    "generated": 33,
+    "killed": 32,
+    "score": 0.97,
+    "valid": 33
+   },
+   "pass_to_pass": 2435,
+   "per_requirement": {
+    "R1": 8,
+    "R2": 3,
+    "R3": 4,
+    "R4": 4,
+    "R5": 3
+   },
+   "requirements": {
+    "R1": "Arguments starting with the configured prefix are replaced in place by the file's lines (UTF-8, split on \\n, trailing \\r removed, empty lines skipped, other whitespace kept); works through main(), CliRunner and groups; the setting is a Context attribute inherited by child contexts.",
+    "R2": "Off by default (prefix None); a lone prefix is literal; only the top-level command's setting expands.",
+    "R3": "A doubled prefix is an escape for a literal argument (also inside files); nothing after a `--` argument (typed or from a file) is expanded or un-escaped.",
+    "R4": "Response files nest; reading a file twice is allowed; a file that includes itself (by real path, directly or indirectly) is a UsageError \"Response file '<name>' includes itself.\"",
+    "R5": "An unreadable file is a UsageError (exit 2, callback not run) starting \"Could not read response file '<name>'\"; raised when standalone_mode=False."
+   },
+   "sources": [
+    "evidence/phase-f/click/M1/factory_summary.json",
+    "evidence/phase-f/click/M1/task/task.toml",
+    "factory/click/M1/contract.yaml"
+   ],
+   "task_id": "click-response-files",
+   "title": "Response files (@file argument expansion)",
+   "twins": {
+    "attributed": 10,
+    "collateral": 1,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0,
+    "total": 11
+   }
+  },
+  {
+   "agent": {
+    "f2p": "0/19",
+    "model": "gemma4:e2b",
+    "p2p_broken": 0,
+    "reward": 0.0,
+    "steps": 2
+   },
+   "approval": {
+    "approver": "human:project-owner",
+    "quote": "Approve top 5"
+   },
+   "fail_to_pass": 19,
+   "feature": "M4",
+   "guards": 0,
+   "harbor": {
+    "nop": {
+     "expected": 0.0,
+     "pass": true,
+     "reward": 0.0,
+     "seconds": 14.0
+    },
+    "oracle": {
+     "expected": 1.0,
+     "pass": true,
+     "reward": 1.0,
+     "seconds": 14.3
+    }
+   },
+   "local": {
+    "base": 0.0,
+    "reference": 1.0
+   },
+   "model_calls": 0,
+   "mutants": {
+    "generated": 23,
+    "killed": 23,
+    "score": 1.0,
+    "valid": 23
+   },
+   "pass_to_pass": 2434,
+   "per_requirement": {
+    "R1": 6,
+    "R2": 5,
+    "R3": 4,
+    "R4": 4
+   },
+   "requirements": {
+    "R1": "Two given parameters where one names the other in conflicts_with raise UsageError \"{param} cannot be used with {other}.\" (get_error_hint; declaring side first; any CLI order; str or sequence; arguments as targets); the callback does not run.",
+    "R2": "Only COMMANDLINE or ENVIRONMENT sources count as given; defaults and default_map do not; an explicit false flag counts.",
+    "R3": "Checks follow get_params order and conflicts_with order; unknown names raise an exact TypeError; scope is one command; resilient parsing reports no conflict.",
+    "R4": "conflicts_with is stored as a tuple (default ()); help shows \"conflicts with: <names>\" after existing extra items, using opts[0] or human_readable_name."
+   },
+   "sources": [
+    "evidence/phase-f/click/M4/factory_summary.json",
+    "evidence/phase-f/click/M4/task/task.toml",
+    "factory/click/M4/contract.yaml"
+   ],
+   "task_id": "click-option-conflicts",
+   "title": "Mutually exclusive options via Option(conflicts_with=...)",
+   "twins": {
+    "attributed": 7,
+    "collateral": 4,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0,
+    "total": 11
+   }
+  },
+  {
+   "agent": {
+    "f2p": "0/23",
+    "model": "gemma4:e2b",
+    "p2p_broken": 0,
+    "reward": 0.0,
+    "steps": 10
+   },
+   "approval": {
+    "approver": "human:project-owner",
+    "quote": "Approve top 5"
+   },
+   "fail_to_pass": 23,
+   "feature": "M2",
+   "guards": 0,
+   "harbor": {
+    "nop": {
+     "expected": 0.0,
+     "pass": true,
+     "reward": 0.0,
+     "seconds": 16.2
+    },
+    "oracle": {
+     "expected": 1.0,
+     "pass": true,
+     "reward": 1.0,
+     "seconds": 16.2
+    }
+   },
+   "local": {
+    "base": 0.0,
+    "reference": 1.0
+   },
+   "model_calls": 0,
+   "mutants": {
+    "generated": 26,
+    "killed": 26,
+    "score": 1.0,
+    "valid": 26
+   },
+   "pass_to_pass": 2434,
+   "per_requirement": {
+    "R1": 5,
+    "R2": 8,
+    "R3": 6,
+    "R4": 4
+   },
+   "requirements": {
+    "R1": "Valid durations (ASCII digits + units d,h,m,s,ms in descending order, each at most once, surrounding whitespace ignored) convert to the timedelta sum; a timedelta passes through.",
+    "R2": "Every other input fails with exactly \"{value!r} is not a valid duration.\" (also overflow and non-strings).",
+    "R3": "Inclusive min/max bounds with exact messages using str(timedelta); timedelta inputs are checked; min > max raises ValueError.",
+    "R4": "Exported as click.Duration; name \"duration\" (metavar DURATION); repr \"Duration\"; info dict with min/max; works with defaults, envvars and multiple."
+   },
+   "sources": [
+    "evidence/phase-f/click/M2/factory_summary.json",
+    "evidence/phase-f/click/M2/task/task.toml",
+    "factory/click/M2/contract.yaml"
+   ],
+   "task_id": "click-duration-type",
+   "title": "Duration parameter type returning datetime.timedelta",
+   "twins": {
+    "attributed": 10,
+    "collateral": 1,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0,
+    "total": 11
+   }
+  },
+  {
+   "agent": {
+    "f2p": "0/18",
+    "model": "gemma4:e2b",
+    "p2p_broken": 0,
+    "reward": 0.0,
+    "steps": 2
+   },
+   "approval": {
+    "approver": "human:project-owner",
+    "quote": "Approve top 5"
+   },
+   "fail_to_pass": 18,
+   "feature": "M3",
+   "guards": 0,
+   "harbor": {
+    "nop": {
+     "expected": 0.0,
+     "pass": true,
+     "reward": 0.0,
+     "seconds": 12.7
+    },
+    "oracle": {
+     "expected": 1.0,
+     "pass": true,
+     "reward": 1.0,
+     "seconds": 13.0
+    }
+   },
+   "local": {
+    "base": 0.0,
+    "reference": 1.0
+   },
+   "model_calls": 0,
+   "mutants": {
+    "generated": 10,
+    "killed": 10,
+    "score": 1.0,
+    "valid": 10
+   },
+   "pass_to_pass": 2434,
+   "per_requirement": {
+    "R1": 7,
+    "R2": 2,
+    "R3": 5,
+    "R4": 4
+   },
+   "requirements": {
+    "R1": "With allow_prefix=True, a non-empty value whose normalization (token_normalize_func, casefold when case-insensitive) is a prefix of exactly one normalized choice returns that original choice; works for enums, non-str choices, defaults and envvars.",
+    "R2": "An exact normalized match always wins over prefix matches.",
+    "R3": "A prefix of several choices fails with exactly \"{value!r} is ambiguous; it could be {matches}.\" (normalized reprs in choice order); no match or an empty value keeps the existing invalid-choice message.",
+    "R4": "allow_prefix defaults to False and is stored as an attribute; the info dict gains \"allow_prefix\": True only when enabled; help and completion unchanged."
+   },
+   "sources": [
+    "evidence/phase-f/click/M3/factory_summary.json",
+    "evidence/phase-f/click/M3/task/task.toml",
+    "factory/click/M3/contract.yaml"
+   ],
+   "task_id": "click-choice-prefix",
+   "title": "Unique-prefix matching for click.Choice (allow_prefix)",
+   "twins": {
+    "attributed": 8,
+    "collateral": 3,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0,
+    "total": 11
+   }
+  },
+  {
+   "agent": {
+    "f2p": "0/15",
+    "model": "gemma4:e2b",
+    "p2p_broken": 0,
+    "reward": 0.0,
+    "steps": 3
+   },
+   "approval": {
+    "approver": "human:project-owner",
+    "quote": "Approve top 5"
+   },
+   "fail_to_pass": 15,
+   "feature": "M6",
+   "guards": 0,
+   "harbor": {
+    "nop": {
+     "expected": 0.0,
+     "pass": true,
+     "reward": 0.0,
+     "seconds": 13.7
+    },
+    "oracle": {
+     "expected": 1.0,
+     "pass": true,
+     "reward": 1.0,
+     "seconds": 12.7
+    }
+   },
+   "local": {
+    "base": 0.0,
+    "reference": 1.0
+   },
+   "model_calls": 0,
+   "mutants": {
+    "generated": 19,
+    "killed": 19,
+    "score": 1.0,
+    "valid": 19
+   },
+   "pass_to_pass": 2434,
+   "per_requirement": {
+    "R1": 6,
+    "R2": 3,
+    "R3": 3,
+    "R4": 3
+   },
+   "requirements": {
+    "R1": "BadParameter from a sensitive option (conversion, range, callback; any source) becomes the exact redacted message, raised from None; MissingParameter and valid values unchanged; the sensitive attribute is stored.",
+    "R2": "Help never prints a sensitive default for show_default=True or context show_default; a string show_default and other items are still shown.",
+    "R3": "to_info_dict reports default \"<hidden>\" (None stays None) and adds sensitive=True; non-sensitive info dicts unchanged.",
+    "R4": "Sensitive options hide prompt input by default (explicit hide_input respected), never show the default in the prompt, and show the redacted message for invalid prompt input."
+   },
+   "sources": [
+    "evidence/phase-f/click/M6/factory_summary.json",
+    "evidence/phase-f/click/M6/task/task.toml",
+    "factory/click/M6/contract.yaml"
+   ],
+   "task_id": "click-sensitive-options",
+   "title": "Sensitive options (Option(sensitive=True)) keep secret values out of output",
+   "twins": {
+    "attributed": 10,
+    "collateral": 1,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0,
+    "total": 11
+   }
+  }
+ ],
+ "totals": {
+  "cross_runs": 20,
+  "cross_runs_zero": 20,
+  "fail_to_pass": 97,
+  "harbor_checks": 10,
+  "harbor_checks_passed": 10,
+  "max_instruction_jaccard": 0.039,
+  "model_calls": 0,
+  "mutants_killed": 110,
+  "mutants_valid": 111,
+  "pass_to_pass": 2434,
+  "spend_usd": 0,
+  "tasks": 5,
+  "twins": 55,
+  "twins_attributed": 45,
+  "twins_misattributed": 0,
+  "twins_survived": 0
+ }
+}
