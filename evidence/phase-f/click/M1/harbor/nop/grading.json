@@ -1,0 +1,103 @@
+{
+ "reward": 0.0,
+ "fail_to_pass": {
+  "total": 22,
+  "passed": 0,
+  "failed": [
+   {
+    "id": "tests/test_response_files.py::test_r1_expands_lines_in_place",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_blank_lines_skipped_and_spaces_kept",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_crlf_line_endings",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_lone_cr_inside_a_line_is_kept",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_utf8_content",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_custom_prefix",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_group_reaches_subcommand",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r1_main_with_explicit_args",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r2_context_default_is_none",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r2_lone_prefix_is_literal",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r2_subcommand_setting_alone_does_not_expand",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r3_doubled_prefix_is_literal",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r3_escape_inside_a_file",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r3_nothing_expanded_after_double_dash",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r3_double_dash_inside_a_file_stops_expansion",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r4_nested_files",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r4_same_file_twice_is_allowed",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r4_direct_self_inclusion_is_an_error",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r4_indirect_cycle_is_an_error",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r5_missing_file",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r5_directory_is_not_readable",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_response_files.py::test_r5_raises_usage_error_without_standalone_mode",
+    "outcome": "failed"
+   }
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2435,
+  "broken": 0,
+  "broken_ids": []
+ },
+ "pytest_exitstatus": 1
+}

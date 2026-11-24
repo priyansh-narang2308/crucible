@@ -1,0 +1,14 @@
+feature: M1
+title: Response files (@file argument expansion)
+discovery_candidate: M1
+task_id: click-response-files
+reference_files: [src/click/core.py]
+feature_test_file: tests/test_response_files.py
+requirements:
+  R1: Arguments starting with the configured prefix are replaced in place by the file's lines (UTF-8, split on \n, trailing \r removed, empty lines skipped, other whitespace kept); works through main(), CliRunner and groups; the setting is a Context attribute inherited by child contexts.
+  R2: Off by default (prefix None); a lone prefix is literal; only the top-level command's setting expands.
+  R3: A doubled prefix is an escape for a literal argument (also inside files); nothing after a `--` argument (typed or from a file) is expanded or un-escaped.
+  R4: Response files nest; reading a file twice is allowed; a file that includes itself (by real path, directly or indirectly) is a UsageError "Response file '<name>' includes itself."
+  R5: An unreadable file is a UsageError (exit 2, callback not run) starting "Could not read response file '<name>'"; raised when standalone_mode=False.
+# tests map to requirements by name: test_r<N>_... -> R<N>
+min_tests_per_requirement: 2

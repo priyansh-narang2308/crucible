@@ -1,0 +1,852 @@
+{
+ "schema": "crucible-spec-factory/1",
+ "feature": "M1",
+ "task_id": "click-response-files",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "discovery_sha256": "82d3e28a43b0bb9c161acb1d2ee679644aa3c5ceb638ac1d217e9a1fbd389249",
+ "approval": {
+  "candidate": "M1",
+  "approver": "human:project-owner",
+  "quote": "Approve top 5",
+  "entry_sha256": "19f3a0f26e92ff4d2c0c5b9a16baecb2959462bb893127a9c02a97d9eb0bae47"
+ },
+ "model_calls": 0,
+ "steps": {
+  "census": {
+   "image": "crucible-spec-click:894cb8220d1d",
+   "stable_pass": 2434,
+   "flaky": 0,
+   "failing": 0
+  },
+  "split": {
+   "feature_tests": 23,
+   "fail_to_pass": 22,
+   "guards": [
+    "tests/test_response_files.py::test_r2_off_by_default"
+   ],
+   "per_requirement": {
+    "R1": 8,
+    "R2": 3,
+    "R3": 4,
+    "R4": 4,
+    "R5": 3
+   }
+  },
+  "verify": {
+   "base_reward": 0.0,
+   "reference_reward": 1.0
+  },
+  "twins": {
+   "n": 11,
+   "by_class": {
+    "attributed": 10,
+    "collateral": 1,
+    "misattributed": 0,
+    "survived": 0,
+    "invalid": 0
+   },
+   "per_requirement": {
+    "R1": [
+     "attributed",
+     "attributed",
+     "attributed"
+    ],
+    "R2": [
+     "attributed",
+     "attributed"
+    ],
+    "R3": [
+     "attributed",
+     "attributed"
+    ],
+    "R4": [
+     "collateral",
+     "attributed"
+    ],
+    "R5": [
+     "attributed",
+     "attributed"
+    ]
+   },
+   "items": [
+    {
+     "twin_id": "tw_r1_strip_whitespace",
+     "target": "R1",
+     "population": "discovery",
+     "rationale": "strips spaces the spec says to keep",
+     "classification": "attributed",
+     "reward": 0.9545454545454546,
+     "failing_target": [
+      "tests/test_response_files.py::test_r1_blank_lines_skipped_and_spaces_kept"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r1_no_inherit",
+     "target": "R1",
+     "population": "holdout",
+     "rationale": "child contexts do not inherit the setting",
+     "classification": "attributed",
+     "reward": 0.9545454545454546,
+     "failing_target": [
+      "tests/test_response_files.py::test_r1_group_reaches_subcommand"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r1_keep_cr",
+     "target": "R1",
+     "population": "discovery",
+     "rationale": "CRLF files keep the \\r",
+     "classification": "attributed",
+     "reward": 0.9090909090909091,
+     "failing_target": [
+      "tests/test_response_files.py::test_r1_crlf_line_endings",
+      "tests/test_response_files.py::test_r1_lone_cr_inside_a_line_is_kept"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_subcommand_expands",
+     "target": "R2",
+     "population": "discovery",
+     "rationale": "every context expands, not only the top-level one",
+     "classification": "attributed",
+     "reward": 0.9545454545454546,
+     "failing_target": [
+      "tests/test_response_files.py::test_r2_subcommand_setting_alone_does_not_expand"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_lone_prefix_reads",
+     "target": "R2",
+     "population": "holdout",
+     "rationale": "a lone prefix is treated as a file name",
+     "classification": "attributed",
+     "reward": 0.9545454545454546,
+     "failing_target": [
+      "tests/test_response_files.py::test_r2_lone_prefix_is_literal"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_no_escape",
+     "target": "R3",
+     "population": "discovery",
+     "rationale": "no escape: @@x tries to read @x",
+     "classification": "attributed",
+     "reward": 0.9090909090909091,
+     "failing_target": [
+      "tests/test_response_files.py::test_r3_doubled_prefix_is_literal",
+      "tests/test_response_files.py::test_r3_escape_inside_a_file"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_dashes_ignored",
+     "target": "R3",
+     "population": "holdout",
+     "rationale": "keeps expanding after --",
+     "classification": "attributed",
+     "reward": 0.9090909090909091,
+     "failing_target": [
+      "tests/test_response_files.py::test_r3_double_dash_inside_a_file_stops_expansion",
+      "tests/test_response_files.py::test_r3_nothing_expanded_after_double_dash"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r4_no_nesting",
+     "target": "R4",
+     "population": "discovery",
+     "rationale": "file lines are not processed again",
+     "classification": "collateral",
+     "reward": 0.7272727272727273,
+     "failing_target": [
+      "tests/test_response_files.py::test_r4_direct_self_inclusion_is_an_error",
+      "tests/test_response_files.py::test_r4_indirect_cycle_is_an_error",
+      "tests/test_response_files.py::test_r4_nested_files",
+      "tests/test_response_files.py::test_r4_same_file_twice_is_allowed"
+     ],
+     "failing_other": [
+      "tests/test_response_files.py::test_r3_double_dash_inside_a_file_stops_expansion",
+      "tests/test_response_files.py::test_r3_escape_inside_a_file"
+     ],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r4_compare_by_name",
+     "target": "R4",
+     "population": "holdout",
+     "rationale": "cycle check by spelling, so sub/../a.txt loops",
+     "classification": "attributed",
+     "reward": 0.9545454545454546,
+     "failing_target": [
+      "tests/test_response_files.py::test_r4_indirect_cycle_is_an_error"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r5_missing_literal",
+     "target": "R5",
+     "population": "discovery",
+     "rationale": "an unreadable file is kept as a literal argument",
+     "classification": "attributed",
+     "reward": 0.8636363636363636,
+     "failing_target": [
+      "tests/test_response_files.py::test_r5_directory_is_not_readable",
+      "tests/test_response_files.py::test_r5_missing_file",
+      "tests/test_response_files.py::test_r5_raises_usage_error_without_standalone_mode"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r5_generic_exception",
+     "target": "R5",
+     "population": "holdout",
+     "rationale": "wrong error class: exit 1, not a UsageError",
+     "classification": "attributed",
+     "reward": 0.8636363636363636,
+     "failing_target": [
+      "tests/test_response_files.py::test_r5_directory_is_not_readable",
+      "tests/test_response_files.py::test_r5_missing_file",
+      "tests/test_response_files.py::test_r5_raises_usage_error_without_standalone_mode"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    }
+   ]
+  },
+  "mutants": {
+   "generated": 33,
+   "valid": 33,
+   "killed": 32,
+   "killed_by_feature_tests": 32,
+   "survived": [
+    {
+     "mutant_id": "mu_018_or_to_and",
+     "file": "src/click/core.py",
+     "line": 142,
+     "operator": "or_to_and",
+     "old": "reason = getattr(e, \"strerror\", None) or str(e)",
+     "new": "reason = getattr(e, \"strerror\", None) and str(e)",
+     "result": "survived",
+     "reward": 1.0
+    }
+   ],
+   "mutation_score": 0.97,
+   "items": [
+    {
+     "mutant_id": "mu_001_false_to_true",
+     "file": "src/click/core.py",
+     "line": 111,
+     "operator": "false_to_true",
+     "old": "after_dashes = False",
+     "new": "after_dashes = True",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 17,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.22727272727272727
+    },
+    {
+     "mutant_id": "mu_002_eq_to_ne",
+     "file": "src/click/core.py",
+     "line": 117,
+     "operator": "eq_to_ne",
+     "old": "if after_dashes or arg == prefix or not arg.startswith(prefix):",
+     "new": "if after_dashes or arg != prefix or not arg.startswith(prefix):",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 18,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.18181818181818182
+    },
+    {
+     "mutant_id": "mu_003_or_to_and",
+     "file": "src/click/core.py",
+     "line": 117,
+     "operator": "or_to_and",
+     "old": "if after_dashes or arg == prefix or not arg.startswith(prefix):",
+     "new": "if after_dashes and arg == prefix or not arg.startswith(prefix):",
+     "result": "killed",
+     "by_requirements": [
+      "R2",
+      "R3"
+     ],
+     "feature_tests_failed": 3,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.8636363636363636
+    },
+    {
+     "mutant_id": "mu_004_drop_not",
+     "file": "src/click/core.py",
+     "line": 117,
+     "operator": "drop_not",
+     "old": "if after_dashes or arg == prefix or not arg.startswith(prefix):",
+     "new": "if after_dashes or arg == prefix or arg.startswith(prefix):",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 19,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.13636363636363635
+    },
+    {
+     "mutant_id": "mu_005_startswith_to_endswith",
+     "file": "src/click/core.py",
+     "line": 117,
+     "operator": "startswith_to_endswith",
+     "old": "if after_dashes or arg == prefix or not arg.startswith(prefix):",
+     "new": "if after_dashes or arg == prefix or not arg.endswith(prefix):",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 17,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.22727272727272727
+    },
+    {
+     "mutant_id": "mu_006_eq_to_ne",
+     "file": "src/click/core.py",
+     "line": 118,
+     "operator": "eq_to_ne",
+     "old": "if arg == \"--\":",
+     "new": "if arg != \"--\":",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 5,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.7727272727272727
+    },
+    {
+     "mutant_id": "mu_007_true_to_false",
+     "file": "src/click/core.py",
+     "line": 119,
+     "operator": "true_to_false",
+     "old": "after_dashes = True",
+     "new": "after_dashes = False",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_008_delete_statement",
+     "file": "src/click/core.py",
+     "line": 119,
+     "operator": "delete_statement",
+     "old": "after_dashes = True",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_009_delete_statement",
+     "file": "src/click/core.py",
+     "line": 121,
+     "operator": "delete_statement",
+     "old": "out.append(arg)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 12,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.45454545454545453
+    },
+    {
+     "mutant_id": "mu_010_delete_statement",
+     "file": "src/click/core.py",
+     "line": 122,
+     "operator": "delete_statement",
+     "old": "continue",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 14,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.36363636363636365
+    },
+    {
+     "mutant_id": "mu_011_delete_statement",
+     "file": "src/click/core.py",
+     "line": 124,
+     "operator": "delete_statement",
+     "old": "name = arg[len(prefix) :]",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 18,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.18181818181818182
+    },
+    {
+     "mutant_id": "mu_012_startswith_to_endswith",
+     "file": "src/click/core.py",
+     "line": 126,
+     "operator": "startswith_to_endswith",
+     "old": "if name.startswith(prefix):",
+     "new": "if name.endswith(prefix):",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_013_delete_statement",
+     "file": "src/click/core.py",
+     "line": 127,
+     "operator": "delete_statement",
+     "old": "out.append(name)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_014_delete_statement",
+     "file": "src/click/core.py",
+     "line": 128,
+     "operator": "delete_statement",
+     "old": "continue",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_015_delete_statement",
+     "file": "src/click/core.py",
+     "line": 130,
+     "operator": "delete_statement",
+     "old": "key = os.path.realpath(name)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 17,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.22727272727272727
+    },
+    {
+     "mutant_id": "mu_016_in_to_not_in",
+     "file": "src/click/core.py",
+     "line": 132,
+     "operator": "in_to_not_in",
+     "old": "if key in active:",
+     "new": "if key not in active:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 16,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.2727272727272727
+    },
+    {
+     "mutant_id": "mu_017_delete_statement",
+     "file": "src/click/core.py",
+     "line": 140,
+     "operator": "delete_statement",
+     "old": "text = f.read()",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 14,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.36363636363636365
+    },
+    {
+     "mutant_id": "mu_018_or_to_and",
+     "file": "src/click/core.py",
+     "line": 142,
+     "operator": "or_to_and",
+     "old": "reason = getattr(e, \"strerror\", None) or str(e)",
+     "new": "reason = getattr(e, \"strerror\", None) and str(e)",
+     "result": "survived",
+     "reward": 1.0
+    },
+    {
+     "mutant_id": "mu_019_delete_statement",
+     "file": "src/click/core.py",
+     "line": 142,
+     "operator": "delete_statement",
+     "old": "reason = getattr(e, \"strerror\", None) or str(e)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R5"
+     ],
+     "feature_tests_failed": 3,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.8636363636363636
+    },
+    {
+     "mutant_id": "mu_020_drop_not",
+     "file": "src/click/core.py",
+     "line": 144,
+     "operator": "drop_not",
+     "old": "_(\"Could not read response file {name!r}: {reason}\").format(",
+     "new": "_(\"Could read response file {name!r}: {reason}\").format(",
+     "result": "killed",
+     "by_requirements": [
+      "R5"
+     ],
+     "feature_tests_failed": 3,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.8636363636363636
+    },
+    {
+     "mutant_id": "mu_021_removesuffix_drop",
+     "file": "src/click/core.py",
+     "line": 150,
+     "operator": "removesuffix_drop",
+     "old": "lines = [line.removesuffix(\"\\r\") for line in text.split(\"\\n\")]",
+     "new": "lines = [line for line in text.split(\"\\n\")]",
+     "result": "killed",
+     "by_requirements": [
+      "R1"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_022_delete_statement",
+     "file": "src/click/core.py",
+     "line": 150,
+     "operator": "delete_statement",
+     "old": "lines = [line.removesuffix(\"\\r\") for line in text.split(\"\\n\")]",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 14,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.36363636363636365
+    },
+    {
+     "mutant_id": "mu_023_delete_statement",
+     "file": "src/click/core.py",
+     "line": 151,
+     "operator": "delete_statement",
+     "old": "expand([line for line in lines if line], active | {key})",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 13,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.4090909090909091
+    },
+    {
+     "mutant_id": "mu_024_delete_statement",
+     "file": "src/click/core.py",
+     "line": 153,
+     "operator": "delete_statement",
+     "old": "expand(args, frozenset())",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 19,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.13636363636363635
+    },
+    {
+     "mutant_id": "mu_025_delete_statement",
+     "file": "src/click/core.py",
+     "line": 154,
+     "operator": "delete_statement",
+     "old": "return out",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 15,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.3181818181818182
+    },
+    {
+     "mutant_id": "mu_026_none_to_empty",
+     "file": "src/click/core.py",
+     "line": 425,
+     "operator": "none_to_empty",
+     "old": "response_file_prefix: str | None = None,",
+     "new": "response_file_prefix: str | None = \"\",",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9090909090909091
+    },
+    {
+     "mutant_id": "mu_027_is_not_to_is",
+     "file": "src/click/core.py",
+     "line": 573,
+     "operator": "is_not_to_is",
+     "old": "if response_file_prefix is None and parent is not None:",
+     "new": "if response_file_prefix is None and parent is None:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2"
+     ],
+     "feature_tests_failed": 4,
+     "regression_failed": 1321,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_028_is_to_is_not",
+     "file": "src/click/core.py",
+     "line": 573,
+     "operator": "is_to_is_not",
+     "old": "if response_file_prefix is None and parent is not None:",
+     "new": "if response_file_prefix is not None and parent is not None:",
+     "result": "killed",
+     "by_requirements": [
+      "R1"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9545454545454546
+    },
+    {
+     "mutant_id": "mu_029_and_to_or",
+     "file": "src/click/core.py",
+     "line": 573,
+     "operator": "and_to_or",
+     "old": "if response_file_prefix is None and parent is not None:",
+     "new": "if response_file_prefix is None or parent is not None:",
+     "result": "killed",
+     "by_requirements": [
+      "R2"
+     ],
+     "feature_tests_failed": 3,
+     "regression_failed": 1321,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_030_delete_statement",
+     "file": "src/click/core.py",
+     "line": 574,
+     "operator": "delete_statement",
+     "old": "response_file_prefix = parent.response_file_prefix",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9545454545454546
+    },
+    {
+     "mutant_id": "mu_031_is_to_is_not",
+     "file": "src/click/core.py",
+     "line": 1435,
+     "operator": "is_to_is_not",
+     "old": "if parent is None and ctx.response_file_prefix:",
+     "new": "if parent is not None and ctx.response_file_prefix:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 18,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.18181818181818182
+    },
+    {
+     "mutant_id": "mu_032_and_to_or",
+     "file": "src/click/core.py",
+     "line": 1435,
+     "operator": "and_to_or",
+     "old": "if parent is None and ctx.response_file_prefix:",
+     "new": "if parent is None or ctx.response_file_prefix:",
+     "result": "killed",
+     "by_requirements": [
+      "R2"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 528,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_033_delete_statement",
+     "file": "src/click/core.py",
+     "line": 1436,
+     "operator": "delete_statement",
+     "old": "args = _expand_response_files(list(args), ctx.response_file_prefix, ctx)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4",
+      "R5"
+     ],
+     "feature_tests_failed": 17,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.22727272727272727
+    }
+   ]
+  },
+  "harbor_nop": {
+   "command": "harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 18.5,
+   "trials": 1,
+   "rewards": [
+    0.0
+   ],
+   "errors": [],
+   "expected": 0.0,
+   "pass": true
+  },
+  "harbor_oracle": {
+   "command": "harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 18.9,
+   "trials": 1,
+   "rewards": [
+    1.0
+   ],
+   "errors": [],
+   "expected": 1.0,
+   "pass": true
+  }
+ }
+}

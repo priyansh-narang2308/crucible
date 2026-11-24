@@ -1,0 +1,102 @@
+{
+ "census": {
+  "image": "crucible-spec-click:894cb8220d1d",
+  "stable_pass": 2434,
+  "flaky": 0,
+  "failing": 0
+ },
+ "split": {
+  "feature_tests": 23,
+  "fail_to_pass": 22,
+  "guards": [
+   "tests/test_response_files.py::test_r2_off_by_default"
+  ],
+  "per_requirement": {
+   "R1": 8,
+   "R2": 3,
+   "R3": 4,
+   "R4": 4,
+   "R5": 3
+  }
+ },
+ "verify": {
+  "base_reward": 0.0,
+  "reference_reward": 1.0
+ },
+ "twins": {
+  "n": 11,
+  "by_class": {
+   "attributed": 10,
+   "collateral": 1,
+   "misattributed": 0,
+   "survived": 0,
+   "invalid": 0
+  },
+  "per_requirement": {
+   "R1": [
+    "attributed",
+    "attributed",
+    "attributed"
+   ],
+   "R2": [
+    "attributed",
+    "attributed"
+   ],
+   "R3": [
+    "attributed",
+    "attributed"
+   ],
+   "R4": [
+    "collateral",
+    "attributed"
+   ],
+   "R5": [
+    "attributed",
+    "attributed"
+   ]
+  }
+ },
+ "mutants": {
+  "generated": 33,
+  "valid": 33,
+  "killed": 32,
+  "killed_by_feature_tests": 32,
+  "survived": [
+   {
+    "mutant_id": "mu_018_or_to_and",
+    "file": "src/click/core.py",
+    "line": 142,
+    "operator": "or_to_and",
+    "old": "reason = getattr(e, \"strerror\", None) or str(e)",
+    "new": "reason = getattr(e, \"strerror\", None) and str(e)",
+    "result": "survived",
+    "reward": 1.0
+   }
+  ],
+  "mutation_score": 0.97
+ },
+ "harbor_nop": {
+  "command": "harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y",
+  "exit": 0,
+  "seconds": 18.5,
+  "trials": 1,
+  "rewards": [
+   0.0
+  ],
+  "errors": [],
+  "expected": 0.0,
+  "pass": true
+ },
+ "harbor_oracle": {
+  "command": "harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+  "exit": 0,
+  "seconds": 18.9,
+  "trials": 1,
+  "rewards": [
+   1.0
+  ],
+  "errors": [],
+  "expected": 1.0,
+  "pass": true
+ }
+}

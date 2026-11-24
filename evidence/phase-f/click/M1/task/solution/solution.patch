@@ -1,0 +1,112 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ab0ab83 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -99,6 +99,61 @@ def _check_nested_chain(
+     raise RuntimeError(message)
+ 
+ 
++def _expand_response_files(args: list[str], prefix: str, ctx: Context) -> list[str]:
++    """Replace each ``<prefix><path>`` argument with the lines of that file.
++
++    One argument per line; a trailing ``\r`` is dropped and empty lines are
++    skipped. Lines are expanded the same way, so files can nest, but a file may
++    not include itself. A doubled prefix stands for a literal argument that
++    starts with the prefix. Once ``--`` has been seen, nothing is expanded.
++    """
++    out: list[str] = []
++    after_dashes = False
++
++    def expand(items: list[str], active: frozenset[str]) -> None:
++        nonlocal after_dashes
++
++        for arg in items:
++            if after_dashes or arg == prefix or not arg.startswith(prefix):
++                if arg == "--":
++                    after_dashes = True
++
++                out.append(arg)
++                continue
++
++            name = arg[len(prefix) :]
++
++            if name.startswith(prefix):
++                out.append(name)
++                continue
++
++            key = os.path.realpath(name)
++
++            if key in active:
++                raise UsageError(
++                    _("Response file {name!r} includes itself.").format(name=name),
++                    ctx=ctx,
++                )
++
++            try:
++                with open(name, encoding="utf-8", newline="") as f:
++                    text = f.read()
++            except (OSError, UnicodeDecodeError) as e:
++                reason = getattr(e, "strerror", None) or str(e)
++                raise UsageError(
++                    _("Could not read response file {name!r}: {reason}").format(
++                        name=name, reason=reason
++                    ),
++                    ctx=ctx,
++                ) from e
++
++            lines = [line.removesuffix("\r") for line in text.split("\n")]
++            expand([line for line in lines if line], active | {key})
++
++    expand(args, frozenset())
++    return out
++
++
+ def _echo_aborted() -> None:
+     """Write the final abort message to standard error."""
+     echo(_("Aborted!"), file=sys.stderr)
+@@ -280,6 +335,13 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param response_file_prefix: If set, an argument of the top-level
++        command that starts with this prefix names a response file whose
++        lines are inserted as arguments. Defaults to the value from the
++        parent context, else ``None`` (no expansion).
++
++    .. versionchanged:: 8.6
++        Added the ``response_file_prefix`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -360,6 +422,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        response_file_prefix: str | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +570,14 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if response_file_prefix is None and parent is not None:
++            response_file_prefix = parent.response_file_prefix
++
++        #: Prefix that marks a response file argument, or ``None``.
++        #:
++        #: .. versionadded:: 8.6
++        self.response_file_prefix: str | None = response_file_prefix
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -1361,6 +1432,8 @@ class Command:
+         ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+ 
+         with ctx.scope(cleanup=False):
++            if parent is None and ctx.response_file_prefix:
++                args = _expand_response_files(list(args), ctx.response_file_prefix, ctx)
+             self.parse_args(ctx, args)
+         return ctx
+ 

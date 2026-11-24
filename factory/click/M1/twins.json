@@ -1,0 +1,101 @@
+[
+ {
+  "twin_id": "tw_r1_strip_whitespace",
+  "target": "R1",
+  "file": "src/click/core.py",
+  "old": "expand([line for line in lines if line], active | {key})",
+  "new": "expand([line.strip() for line in lines if line.strip()], active | {key})",
+  "rationale": "strips spaces the spec says to keep",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r1_no_inherit",
+  "target": "R1",
+  "file": "src/click/core.py",
+  "old": "        if response_file_prefix is None and parent is not None:\n            response_file_prefix = parent.response_file_prefix\n",
+  "new": "",
+  "rationale": "child contexts do not inherit the setting",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r1_keep_cr",
+  "target": "R1",
+  "file": "src/click/core.py",
+  "old": "line.removesuffix(\"\\r\")",
+  "new": "line",
+  "rationale": "CRLF files keep the \\r",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r2_subcommand_expands",
+  "target": "R2",
+  "file": "src/click/core.py",
+  "old": "if parent is None and ctx.response_file_prefix:",
+  "new": "if ctx.response_file_prefix:",
+  "rationale": "every context expands, not only the top-level one",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r2_lone_prefix_reads",
+  "target": "R2",
+  "file": "src/click/core.py",
+  "old": "if after_dashes or arg == prefix or not arg.startswith(prefix):",
+  "new": "if after_dashes or not arg.startswith(prefix):",
+  "rationale": "a lone prefix is treated as a file name",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r3_no_escape",
+  "target": "R3",
+  "file": "src/click/core.py",
+  "old": "            if name.startswith(prefix):\n                out.append(name)\n                continue\n",
+  "new": "",
+  "rationale": "no escape: @@x tries to read @x",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r3_dashes_ignored",
+  "target": "R3",
+  "file": "src/click/core.py",
+  "old": "                if arg == \"--\":\n                    after_dashes = True\n",
+  "new": "",
+  "rationale": "keeps expanding after --",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r4_no_nesting",
+  "target": "R4",
+  "file": "src/click/core.py",
+  "old": "            expand([line for line in lines if line], active | {key})",
+  "new": "            out.extend(line for line in lines if line)",
+  "rationale": "file lines are not processed again",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r4_compare_by_name",
+  "target": "R4",
+  "file": "src/click/core.py",
+  "old": "key = os.path.realpath(name)",
+  "new": "key = name",
+  "rationale": "cycle check by spelling, so sub/../a.txt loops",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r5_missing_literal",
+  "target": "R5",
+  "file": "src/click/core.py",
+  "old": "            except (OSError, UnicodeDecodeError) as e:\n",
+  "new": "            except (OSError, UnicodeDecodeError) as e:\n                out.append(arg)\n                continue\n",
+  "rationale": "an unreadable file is kept as a literal argument",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r5_generic_exception",
+  "target": "R5",
+  "file": "src/click/core.py",
+  "old": "                raise UsageError(\n                    _(\"Could not read response file {name!r}: {reason}\").format(\n                        name=name, reason=reason\n                    ),\n                    ctx=ctx,\n                ) from e",
+  "new": "                raise ClickException(\n                    _(\"Could not read response file {name!r}: {reason}\").format(\n                        name=name, reason=reason\n                    )\n                ) from e",
+  "rationale": "wrong error class: exit 1, not a UsageError",
+  "population": "holdout"
+ }
+]
