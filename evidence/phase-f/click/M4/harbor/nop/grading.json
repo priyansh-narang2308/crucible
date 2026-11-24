@@ -1,0 +1,91 @@
+{
+ "reward": 0.0,
+ "fail_to_pass": {
+  "total": 19,
+  "passed": 0,
+  "failed": [
+   {
+    "id": "tests/test_conflicts_with.py::test_r1_both_given_is_a_usage_error",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r1_order_on_the_command_line_does_not_matter",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r1_declared_on_one_side_only",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r1_sequence_of_names",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r1_argument_as_target",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r1_raises_without_standalone_mode",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r2_one_side_alone_is_fine",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r2_environment_counts",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r2_defaults_do_not_count",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r2_default_map_does_not_count",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r2_explicit_flag_counts_even_if_false",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r3_first_conflict_in_declaration_order",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r3_unknown_name_is_a_type_error",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r3_scoped_to_one_command",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r3_resilient_parsing_does_not_fail",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r4_attribute_is_a_tuple",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r4_help_lists_conflicts",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r4_help_extra_after_required",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_conflicts_with.py::test_r4_help_shows_unknown_name_as_written",
+    "outcome": "failed"
+   }
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "broken": 0,
+  "broken_ids": []
+ },
+ "pytest_exitstatus": 1
+}

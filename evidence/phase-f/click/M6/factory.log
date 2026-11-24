@@ -1,0 +1,86 @@
+{
+ "census": {
+  "image": "crucible-spec-click:894cb8220d1d",
+  "stable_pass": 2434,
+  "flaky": 0,
+  "failing": 0
+ },
+ "split": {
+  "feature_tests": 15,
+  "fail_to_pass": 15,
+  "guards": [],
+  "per_requirement": {
+   "R1": 6,
+   "R2": 3,
+   "R3": 3,
+   "R4": 3
+  }
+ },
+ "verify": {
+  "base_reward": 0.0,
+  "reference_reward": 1.0
+ },
+ "twins": {
+  "n": 11,
+  "by_class": {
+   "attributed": 10,
+   "collateral": 1,
+   "misattributed": 0,
+   "survived": 0,
+   "invalid": 0
+  },
+  "per_requirement": {
+   "R1": [
+    "attributed",
+    "attributed",
+    "attributed"
+   ],
+   "R2": [
+    "attributed",
+    "attributed"
+   ],
+   "R3": [
+    "attributed",
+    "attributed",
+    "collateral"
+   ],
+   "R4": [
+    "attributed",
+    "attributed",
+    "attributed"
+   ]
+  }
+ },
+ "mutants": {
+  "generated": 19,
+  "valid": 19,
+  "killed": 19,
+  "killed_by_feature_tests": 18,
+  "survived": [],
+  "mutation_score": 1.0
+ },
+ "harbor_nop": {
+  "command": "harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y",
+  "exit": 0,
+  "seconds": 13.7,
+  "trials": 1,
+  "rewards": [
+   0.0
+  ],
+  "errors": [],
+  "expected": 0.0,
+  "pass": true
+ },
+ "harbor_oracle": {
+  "command": "harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+  "exit": 0,
+  "seconds": 12.7,
+  "trials": 1,
+  "rewards": [
+   1.0
+  ],
+  "errors": [],
+  "expected": 1.0,
+  "pass": true
+ }
+}

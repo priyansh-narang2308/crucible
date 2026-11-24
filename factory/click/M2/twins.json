@@ -1,0 +1,101 @@
+[
+ {
+  "twin_id": "tw_r1_ms_as_microseconds",
+  "target": "R1",
+  "file": "src/click/types.py",
+  "old": "\"ms\": \"milliseconds\"}",
+  "new": "\"ms\": \"microseconds\"}",
+  "rationale": "milliseconds scaled as microseconds",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r1_no_strip",
+  "target": "R1",
+  "file": "src/click/types.py",
+  "old": "text = value.strip() if isinstance(value, str) else \"\"",
+  "new": "text = value if isinstance(value, str) else \"\"",
+  "rationale": "surrounding whitespace not ignored",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r1_copy_timedelta",
+  "target": "R1",
+  "file": "src/click/types.py",
+  "old": "            rv = value\n        else:",
+  "new": "            rv = timedelta(seconds=value.total_seconds())\n        else:",
+  "rationale": "a timedelta is copied, not passed through",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r2_any_order",
+  "target": "R2",
+  "file": "src/click/types.py",
+  "old": "        r\"(?:(?P<d>[0-9]+)d)?(?:(?P<h>[0-9]+)h)?(?:(?P<m>[0-9]+)m(?!s))?\"\n        r\"(?:(?P<s>[0-9]+)s)?(?:(?P<ms>[0-9]+)ms)?\"",
+  "new": "        r\"(?:(?:(?P<d>[0-9]+)d)|(?:(?P<h>[0-9]+)h)|(?:(?P<m>[0-9]+)m(?!s))\"\n        r\"|(?:(?P<s>[0-9]+)s)|(?:(?P<ms>[0-9]+)ms))+\"",
+  "rationale": "order not enforced (and repeats allowed)",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r2_overflow_crashes",
+  "target": "R2",
+  "file": "src/click/types.py",
+  "old": "            except OverflowError:\n                pass",
+  "new": "            except ArithmeticError:\n                raise",
+  "rationale": "overflow escapes as an exception",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r2_case_insensitive",
+  "target": "R2",
+  "file": "src/click/types.py",
+  "old": "match = self._pattern.fullmatch(text)",
+  "new": "match = self._pattern.fullmatch(text.lower())",
+  "rationale": "uppercase units accepted",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r3_exclusive_min",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "if self.min is not None and rv < self.min:",
+  "new": "if self.min is not None and rv <= self.min:",
+  "rationale": "minimum treated as exclusive",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r3_no_order_check",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "        if min is not None and max is not None and min > max:\n            raise ValueError(\"'min' must not be greater than 'max'.\")\n",
+  "new": "",
+  "rationale": "min > max not rejected",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r3_bounds_skip_timedelta",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "            rv = value\n        else:\n            rv = self._parse(value, param, ctx)\n",
+  "new": "            return value\n        else:\n            rv = self._parse(value, param, ctx)\n",
+  "rationale": "timedelta inputs skip the bound check",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r4_no_info_bounds",
+  "target": "R4",
+  "file": "src/click/types.py",
+  "old": "return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}",
+  "new": "return {**super().to_info_dict()}",
+  "rationale": "info dict omits min/max",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r4_name",
+  "target": "R4",
+  "file": "src/click/types.py",
+  "old": "    name = \"duration\"\n",
+  "new": "    name = \"timedelta\"\n",
+  "rationale": "wrong name, so metavar TIMEDELTA",
+  "population": "holdout"
+ }
+]

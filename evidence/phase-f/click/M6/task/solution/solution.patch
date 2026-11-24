@@ -1,0 +1,110 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..7eb7b07 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2916,6 +2916,11 @@ class Option(Parameter):
+         without a value.
+     :param hide_input: If this is ``True`` then the input on the prompt
+         will be hidden from the user. This is useful for password input.
++        Defaults to the value of ``sensitive``.
++    :param sensitive: The value is a secret. Click never shows it: an
++        invalid value is reported without echoing it, the default is not
++        shown in help or prompts, :meth:`to_info_dict` hides the default,
++        and the prompt hides input unless ``hide_input`` is given.
+     :param is_flag: forces this option to act as a flag.  The default is
+                     auto detection.
+     :param flag_value: which value should be used for this flag if it's
+@@ -2987,7 +2992,7 @@ class Option(Parameter):
+         prompt: bool | str = False,
+         confirmation_prompt: bool | str = False,
+         prompt_required: bool = True,
+-        hide_input: bool = False,
++        hide_input: bool | None = None,
+         is_flag: bool | None = None,
+         flag_value: t.Any = UNSET,
+         multiple: bool = False,
+@@ -2999,6 +3004,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        sensitive: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3016,8 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        self.sensitive = sensitive
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3025,7 +3033,7 @@ class Option(Parameter):
+         self.prompt = prompt_text
+         self.confirmation_prompt = confirmation_prompt
+         self.prompt_required = prompt_required
+-        self.hide_input = hide_input
++        self.hide_input = sensitive if hide_input is None else hide_input
+         self.hidden = hidden
+ 
+         # Phase 2: flag-kind inference.
+@@ -3217,6 +3225,13 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++
++        if self.sensitive:
++            if info_dict["default"] is not None:
++                info_dict["default"] = "<hidden>"
++
++            info_dict["sensitive"] = True
++
+         return info_dict
+ 
+     def get_default(
+@@ -3462,7 +3477,9 @@ class Option(Parameter):
+             show_default = ctx.show_default
+ 
+         if show_default_is_str or (
+-            show_default and (default_value not in (None, UNSET))
++            show_default
++            and not self.sensitive
++            and (default_value not in (None, UNSET))
+         ):
+             if show_default_is_str:
+                 default_string = f"({self.show_default})"
+@@ -3539,6 +3556,9 @@ class Option(Parameter):
+         if self.show_default is not None:
+             prompt_kwargs["show_default"] = self.show_default
+ 
++        if self.sensitive and not isinstance(self.show_default, str):
++            prompt_kwargs["show_default"] = False
++
+         return prompt(
+             self.prompt,
+             # Use ``None`` to inform the prompt() function to reiterate until a valid
+@@ -3681,6 +3701,23 @@ class Option(Parameter):
+         return value, source
+ 
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:
++        if not self.sensitive:
++            return self._process_option_value(ctx, value)
++
++        try:
++            return self._process_option_value(ctx, value)
++        except MissingParameter:
++            raise
++        except BadParameter:
++            # Never echo a secret: replace the message, and drop the original
++            # exception so its text is not chained into a traceback either.
++            raise BadParameter(
++                _("the value is hidden because this option is sensitive."),
++                ctx=ctx,
++                param=self,
++            ) from None
++
++    def _process_option_value(self, ctx: Context, value: t.Any) -> t.Any:
+         # process_value has to be overridden on Options in order to capture
+         # `value == UNSET` cases before `type_cast_value()` gets called.
+         if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:

@@ -59,6 +59,8 @@ def test_validate_maps_tests(tmp_path):
     ("def test_r1_a(): pass\ndef test_r1_b(): pass\ndef test_r2_a(): pass\n", "R2: only 1"),
     ("def test_x(): pass\n", "test_r<N>_"),
     ("def test_r3_a(): pass\n", "R3 not in contract"),
+    ("import pytest\n@pytest.mark.parametrize('x', [1])\ndef test_r1_a(x): pass\n"
+     "def test_r1_b(): pass\ndef test_r2_a(): pass\ndef test_r2_b(): pass\n", "parametrize is not allowed"),
 ])
 def test_validate_rejects(tmp_path, body, msg):
     f = tmp_path / "t.py"

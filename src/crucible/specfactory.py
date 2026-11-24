@@ -64,6 +64,8 @@ def validate(contract: dict, test_file: Path) -> dict[str, str]:
     errs, mapping = [], {}
     if len(names) != len(set(names)):
         errs.append("duplicate test names")
+    if "parametrize" in test_file.read_text():
+        errs.append("pytest.mark.parametrize is not allowed: test ids must be plain function names")
     for n in names:
         m = TEST_NAME.match(n)
         if not m:

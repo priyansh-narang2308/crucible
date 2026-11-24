@@ -1,0 +1,12 @@
+feature: M2
+title: Duration parameter type returning datetime.timedelta
+discovery_candidate: M2
+task_id: click-duration-type
+reference_files: [src/click/types.py, src/click/__init__.py]
+feature_test_file: tests/test_duration_type.py
+requirements:
+  R1: Valid durations (ASCII digits + units d,h,m,s,ms in descending order, each at most once, surrounding whitespace ignored) convert to the timedelta sum; a timedelta passes through.
+  R2: Every other input fails with exactly "{value!r} is not a valid duration." (also overflow and non-strings).
+  R3: Inclusive min/max bounds with exact messages using str(timedelta); timedelta inputs are checked; min > max raises ValueError.
+  R4: Exported as click.Duration; name "duration" (metavar DURATION); repr "Duration"; info dict with min/max; works with defaults, envvars and multiple.
+min_tests_per_requirement: 2

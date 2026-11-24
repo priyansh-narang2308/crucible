@@ -1,0 +1,293 @@
+{
+ "features": {
+  "M1": {
+   "task_id": "click-response-files",
+   "files": [
+    "src/click/core.py"
+   ],
+   "functions": [
+    "Command",
+    "Context",
+    "_check_nested_chain",
+    "_expand_response_files",
+    "expand"
+   ],
+   "fail_to_pass": 22
+  },
+  "M4": {
+   "task_id": "click-option-conflicts",
+   "files": [
+    "src/click/core.py",
+    "src/click/types.py"
+   ],
+   "functions": [
+    "Command",
+    "Option",
+    "OptionHelpExtra",
+    "_check_conflicts"
+   ],
+   "fail_to_pass": 19
+  },
+  "M2": {
+   "task_id": "click-duration-type",
+   "files": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+   ],
+   "functions": [
+    "DateTime",
+    "Duration",
+    "DurationInfoDict",
+    "__init__",
+    "__repr__",
+    "_parse",
+    "convert",
+    "to_info_dict"
+   ],
+   "fail_to_pass": 23
+  },
+  "M3": {
+   "task_id": "click-choice-prefix",
+   "files": [
+    "src/click/types.py"
+   ],
+   "functions": [
+    "Choice"
+   ],
+   "fail_to_pass": 18
+  },
+  "M6": {
+   "task_id": "click-sensitive-options",
+   "files": [
+    "src/click/core.py"
+   ],
+   "functions": [
+    "Option",
+    "_process_option_value"
+   ],
+   "fail_to_pass": 15
+  }
+ },
+ "pairs": {
+  "M1-M4": {
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "shared_functions": [
+    "Command"
+   ],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.039
+  },
+  "M1-M2": {
+   "shared_files": [],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.011
+  },
+  "M1-M3": {
+   "shared_files": [],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.028
+  },
+  "M1-M6": {
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.022
+  },
+  "M4-M2": {
+   "shared_files": [
+    "src/click/types.py"
+   ],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.008
+  },
+  "M4-M3": {
+   "shared_files": [
+    "src/click/types.py"
+   ],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.025
+  },
+  "M4-M6": {
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "shared_functions": [
+    "Option"
+   ],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.022
+  },
+  "M2-M3": {
+   "shared_files": [
+    "src/click/types.py"
+   ],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.01
+  },
+  "M2-M6": {
+   "shared_files": [],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.012
+  },
+  "M3-M6": {
+   "shared_files": [],
+   "shared_functions": [],
+   "shared_fail_to_pass": 0,
+   "instruction_jaccard_5gram": 0.029
+  }
+ },
+ "cross_solutions": {
+  "M1 solution -> M4 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 19,
+   "p2p_broken": 0
+  },
+  "M1 solution -> M2 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 23,
+   "p2p_broken": 0
+  },
+  "M1 solution -> M3 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 18,
+   "p2p_broken": 0
+  },
+  "M1 solution -> M6 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 15,
+   "p2p_broken": 0
+  },
+  "M4 solution -> M1 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 22,
+   "p2p_broken": 0
+  },
+  "M4 solution -> M2 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 23,
+   "p2p_broken": 0
+  },
+  "M4 solution -> M3 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 18,
+   "p2p_broken": 0
+  },
+  "M4 solution -> M6 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 15,
+   "p2p_broken": 0
+  },
+  "M2 solution -> M1 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 22,
+   "p2p_broken": 0
+  },
+  "M2 solution -> M4 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 19,
+   "p2p_broken": 0
+  },
+  "M2 solution -> M3 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 18,
+   "p2p_broken": 0
+  },
+  "M2 solution -> M6 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 15,
+   "p2p_broken": 0
+  },
+  "M3 solution -> M1 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 22,
+   "p2p_broken": 0
+  },
+  "M3 solution -> M4 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 19,
+   "p2p_broken": 0
+  },
+  "M3 solution -> M2 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 23,
+   "p2p_broken": 0
+  },
+  "M3 solution -> M6 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 15,
+   "p2p_broken": 0
+  },
+  "M6 solution -> M1 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 22,
+   "p2p_broken": 0
+  },
+  "M6 solution -> M4 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 19,
+   "p2p_broken": 0
+  },
+  "M6 solution -> M2 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 23,
+   "p2p_broken": 0
+  },
+  "M6 solution -> M3 verifier": {
+   "status": "ok",
+   "reward": 0.0,
+   "f2p_passed": 0,
+   "f2p_total": 18,
+   "p2p_broken": 0
+  }
+ },
+ "all_cross_rewards_zero": true,
+ "max_instruction_jaccard": 0.039
+}

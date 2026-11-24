@@ -1,0 +1,28 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:08 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 8s
+Results written to 
+<HOME>/Developer/innodata/crucible/build/phase-f/click/runs/M6/ha
+rbor/oracle/2026-11-24__23-04-41/result.json
+Inspect results by running `harbor view 
+<HOME>/Developer/innodata/crucible/build/phase-f/click/runs/M6/ha
+rbor/oracle`
+Share results by running `harbor upload 
+<HOME>/Developer/innodata/crucible/build/phase-f/click/runs/M6/ha
+rbor/oracle/2026-11-24__23-04-41`
+
+
+--- stderr ---

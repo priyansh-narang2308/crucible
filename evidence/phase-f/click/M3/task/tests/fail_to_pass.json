@@ -1,0 +1,20 @@
+[
+ "tests/test_choice_prefix.py::test_r1_unique_prefix_on_the_command_line",
+ "tests/test_choice_prefix.py::test_r1_enum_prefix_returns_the_member",
+ "tests/test_choice_prefix.py::test_r1_case_insensitive_prefix",
+ "tests/test_choice_prefix.py::test_r1_case_sensitive_prefix_must_match_case",
+ "tests/test_choice_prefix.py::test_r1_token_normalize_func_applies",
+ "tests/test_choice_prefix.py::test_r1_non_string_choices",
+ "tests/test_choice_prefix.py::test_r1_default_and_envvar",
+ "tests/test_choice_prefix.py::test_r2_exact_match_beats_a_longer_choice",
+ "tests/test_choice_prefix.py::test_r2_exact_match_after_normalization",
+ "tests/test_choice_prefix.py::test_r3_ambiguous_prefix_message",
+ "tests/test_choice_prefix.py::test_r3_ambiguous_lists_normalized_values_in_choice_order",
+ "tests/test_choice_prefix.py::test_r3_ambiguous_on_the_command_line",
+ "tests/test_choice_prefix.py::test_r3_empty_value_never_prefix_matches",
+ "tests/test_choice_prefix.py::test_r3_no_match_keeps_the_existing_message",
+ "tests/test_choice_prefix.py::test_r4_off_by_default",
+ "tests/test_choice_prefix.py::test_r4_attribute_is_stored",
+ "tests/test_choice_prefix.py::test_r4_info_dict",
+ "tests/test_choice_prefix.py::test_r4_help_and_completion_unchanged"
+]

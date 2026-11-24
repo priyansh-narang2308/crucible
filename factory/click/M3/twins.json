@@ -1,0 +1,101 @@
+[
+ {
+  "twin_id": "tw_r1_return_normalized",
+  "target": "R1",
+  "file": "src/click/types.py",
+  "old": "            if len(matches) == 1:\n                return matches[0][0]",
+  "new": "            if len(matches) == 1:\n                return matches[0][1]  # type: ignore[return-value]",
+  "rationale": "returns the normalized string instead of the original choice",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r1_raw_value_prefix",
+  "target": "R1",
+  "file": "src/click/types.py",
+  "old": "                if normalized.startswith(normed_value)\n",
+  "new": "                if normalized.startswith(str(value))\n",
+  "rationale": "prefix compared with the raw, un-normalized value",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r3_first_match_wins",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "            if len(matches) == 1:\n",
+  "new": "            if len(matches) >= 1:\n",
+  "rationale": "first prefix match taken even when ambiguous (relabelled R1->R3: first run classified it misattributed, killed only by R3 tests)",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r2_prefix_before_exact",
+  "target": "R2",
+  "file": "src/click/types.py",
+  "old": "                if normalized == normed_value\n            )\n        except StopIteration:\n            pass\n\n        if self.allow_prefix and normed_value:",
+  "new": "                if normalized == normed_value and not self.allow_prefix\n            )\n        except StopIteration:\n            pass\n\n        if self.allow_prefix and normed_value:",
+  "rationale": "exact match skipped in prefix mode, so test vs testing is ambiguous",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r2_exact_raw",
+  "target": "R2",
+  "file": "src/click/types.py",
+  "old": "                if normalized == normed_value\n            )\n        except StopIteration:\n            pass",
+  "new": "                if normalized == (value if self.allow_prefix else normed_value)\n            )\n        except StopIteration:\n            pass",
+  "rationale": "exact match uses the raw value in prefix mode",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r3_empty_matches",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "        if self.allow_prefix and normed_value:",
+  "new": "        if self.allow_prefix:",
+  "rationale": "empty value prefix-matches a single choice",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r3_ambiguous_generic",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "            if len(matches) > 1:\n                self.fail(\n                    _(\"{value!r} is ambiguous; it could be {matches}.\").format(\n                        value=value,\n                        matches=\", \".join(repr(n) for _o, n in matches),\n                    ),\n                    param=param,\n                    ctx=ctx,\n                )\n",
+  "new": "",
+  "rationale": "ambiguity reported with the generic invalid-choice message",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r3_sorted_matches",
+  "target": "R3",
+  "file": "src/click/types.py",
+  "old": "matches=\", \".join(repr(n) for _o, n in matches),",
+  "new": "matches=\", \".join(sorted(repr(n) for _o, n in matches)),",
+  "rationale": "ambiguous matches sorted instead of in choice order",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r4_default_on",
+  "target": "R4",
+  "file": "src/click/types.py",
+  "old": "        allow_prefix: bool = False,\n    ) -> None:",
+  "new": "        allow_prefix: bool = True,\n    ) -> None:",
+  "rationale": "prefix matching on by default",
+  "population": "discovery"
+ },
+ {
+  "twin_id": "tw_r4_info_always",
+  "target": "R4",
+  "file": "src/click/types.py",
+  "old": "        if self.allow_prefix:\n            info[\"allow_prefix\"] = True",
+  "new": "        if True:\n            info[\"allow_prefix\"] = self.allow_prefix",
+  "rationale": "allow_prefix always added to the info dict",
+  "population": "holdout"
+ },
+ {
+  "twin_id": "tw_r4_completion_prefix_only",
+  "target": "R4",
+  "file": "src/click/types.py",
+  "old": "        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]\n",
+  "new": "        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]\n        if self.allow_prefix:\n            str_choices = str_choices[:1]\n",
+  "rationale": "completion changed in prefix mode",
+  "population": "holdout"
+ }
+]

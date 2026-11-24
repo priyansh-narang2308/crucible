@@ -1,0 +1,21 @@
+[
+ "tests/test_conflicts_with.py::test_r1_both_given_is_a_usage_error",
+ "tests/test_conflicts_with.py::test_r1_order_on_the_command_line_does_not_matter",
+ "tests/test_conflicts_with.py::test_r1_declared_on_one_side_only",
+ "tests/test_conflicts_with.py::test_r1_sequence_of_names",
+ "tests/test_conflicts_with.py::test_r1_argument_as_target",
+ "tests/test_conflicts_with.py::test_r1_raises_without_standalone_mode",
+ "tests/test_conflicts_with.py::test_r2_one_side_alone_is_fine",
+ "tests/test_conflicts_with.py::test_r2_environment_counts",
+ "tests/test_conflicts_with.py::test_r2_defaults_do_not_count",
+ "tests/test_conflicts_with.py::test_r2_default_map_does_not_count",
+ "tests/test_conflicts_with.py::test_r2_explicit_flag_counts_even_if_false",
+ "tests/test_conflicts_with.py::test_r3_first_conflict_in_declaration_order",
+ "tests/test_conflicts_with.py::test_r3_unknown_name_is_a_type_error",
+ "tests/test_conflicts_with.py::test_r3_scoped_to_one_command",
+ "tests/test_conflicts_with.py::test_r3_resilient_parsing_does_not_fail",
+ "tests/test_conflicts_with.py::test_r4_attribute_is_a_tuple",
+ "tests/test_conflicts_with.py::test_r4_help_lists_conflicts",
+ "tests/test_conflicts_with.py::test_r4_help_extra_after_required",
+ "tests/test_conflicts_with.py::test_r4_help_shows_unknown_name_as_written"
+]

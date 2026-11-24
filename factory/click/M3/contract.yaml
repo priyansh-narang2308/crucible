@@ -1,0 +1,12 @@
+feature: M3
+title: Unique-prefix matching for click.Choice (allow_prefix)
+discovery_candidate: M3
+task_id: click-choice-prefix
+reference_files: [src/click/types.py]
+feature_test_file: tests/test_choice_prefix.py
+requirements:
+  R1: With allow_prefix=True, a non-empty value whose normalization (token_normalize_func, casefold when case-insensitive) is a prefix of exactly one normalized choice returns that original choice; works for enums, non-str choices, defaults and envvars.
+  R2: An exact normalized match always wins over prefix matches.
+  R3: A prefix of several choices fails with exactly "{value!r} is ambiguous; it could be {matches}." (normalized reprs in choice order); no match or an empty value keeps the existing invalid-choice message.
+  R4: 'allow_prefix defaults to False and is stored as an attribute; the info dict gains "allow_prefix": True only when enabled; help and completion unchanged.'
+min_tests_per_requirement: 2

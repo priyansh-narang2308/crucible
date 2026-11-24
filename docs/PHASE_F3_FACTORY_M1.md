@@ -1,6 +1,6 @@
 # Phase F3: the spec task factory, first task (M1, response files)
 
-**Status: M1 complete; M4, M2, M3 and M6 not started.** Spend $0, no model calls.
+**Status: M1 complete. The other four tasks are in `docs/PHASE_F4_FACTORY_ALL5.md`.** Spend $0, no model calls.
 
 The approvals for M1, M4, M2, M3 and M6 ("Approve top 5", `human:project-owner`) are
 hash-chained to discovery `82d3e28a…` in `evidence/phase-f/click/discovery/feature_approvals.jsonl`.

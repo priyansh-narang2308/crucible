@@ -1,0 +1,433 @@
+{
+ "schema": "crucible-spec-factory/1",
+ "feature": "M3",
+ "task_id": "click-choice-prefix",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "discovery_sha256": "82d3e28a43b0bb9c161acb1d2ee679644aa3c5ceb638ac1d217e9a1fbd389249",
+ "approval": {
+  "candidate": "M3",
+  "approver": "human:project-owner",
+  "quote": "Approve top 5",
+  "entry_sha256": "5fe7f75c6f4cc4c76d6239a501f32916f3dd0965d274815789fef0b428eb8a3a"
+ },
+ "model_calls": 0,
+ "steps": {
+  "census": {
+   "image": "crucible-spec-click:894cb8220d1d",
+   "stable_pass": 2434,
+   "flaky": 0,
+   "failing": 0
+  },
+  "split": {
+   "feature_tests": 18,
+   "fail_to_pass": 18,
+   "guards": [],
+   "per_requirement": {
+    "R1": 7,
+    "R2": 2,
+    "R3": 5,
+    "R4": 4
+   }
+  },
+  "verify": {
+   "base_reward": 0.0,
+   "reference_reward": 1.0
+  },
+  "twins": {
+   "n": 11,
+   "by_class": {
+    "attributed": 8,
+    "collateral": 3,
+    "misattributed": 0,
+    "survived": 0,
+    "invalid": 0
+   },
+   "per_requirement": {
+    "R1": [
+     "attributed",
+     "collateral"
+    ],
+    "R2": [
+     "attributed",
+     "attributed"
+    ],
+    "R3": [
+     "attributed",
+     "attributed",
+     "attributed",
+     "attributed"
+    ],
+    "R4": [
+     "collateral",
+     "collateral",
+     "attributed"
+    ]
+   },
+   "items": [
+    {
+     "twin_id": "tw_r1_return_normalized",
+     "target": "R1",
+     "population": "discovery",
+     "rationale": "returns the normalized string instead of the original choice",
+     "classification": "attributed",
+     "reward": 0.7777777777777778,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r1_case_insensitive_prefix",
+      "tests/test_choice_prefix.py::test_r1_enum_prefix_returns_the_member",
+      "tests/test_choice_prefix.py::test_r1_non_string_choices",
+      "tests/test_choice_prefix.py::test_r1_token_normalize_func_applies"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r1_raw_value_prefix",
+     "target": "R1",
+     "population": "holdout",
+     "rationale": "prefix compared with the raw, un-normalized value",
+     "classification": "collateral",
+     "reward": 0.8333333333333334,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r1_case_insensitive_prefix",
+      "tests/test_choice_prefix.py::test_r1_token_normalize_func_applies"
+     ],
+     "failing_other": [
+      "tests/test_choice_prefix.py::test_r3_ambiguous_lists_normalized_values_in_choice_order"
+     ],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_first_match_wins",
+     "target": "R3",
+     "population": "discovery",
+     "rationale": "first prefix match taken even when ambiguous (relabelled R1->R3: first run classified it misattributed, killed only by R3 tests)",
+     "classification": "attributed",
+     "reward": 0.8333333333333334,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r3_ambiguous_lists_normalized_values_in_choice_order",
+      "tests/test_choice_prefix.py::test_r3_ambiguous_on_the_command_line",
+      "tests/test_choice_prefix.py::test_r3_ambiguous_prefix_message"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_prefix_before_exact",
+     "target": "R2",
+     "population": "discovery",
+     "rationale": "exact match skipped in prefix mode, so test vs testing is ambiguous",
+     "classification": "attributed",
+     "reward": 0.8888888888888888,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r2_exact_match_after_normalization",
+      "tests/test_choice_prefix.py::test_r2_exact_match_beats_a_longer_choice"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_exact_raw",
+     "target": "R2",
+     "population": "holdout",
+     "rationale": "exact match uses the raw value in prefix mode",
+     "classification": "attributed",
+     "reward": 0.9444444444444444,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r2_exact_match_after_normalization"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_empty_matches",
+     "target": "R3",
+     "population": "discovery",
+     "rationale": "empty value prefix-matches a single choice",
+     "classification": "attributed",
+     "reward": 0.9444444444444444,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r3_empty_value_never_prefix_matches"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_ambiguous_generic",
+     "target": "R3",
+     "population": "holdout",
+     "rationale": "ambiguity reported with the generic invalid-choice message",
+     "classification": "attributed",
+     "reward": 0.8333333333333334,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r3_ambiguous_lists_normalized_values_in_choice_order",
+      "tests/test_choice_prefix.py::test_r3_ambiguous_on_the_command_line",
+      "tests/test_choice_prefix.py::test_r3_ambiguous_prefix_message"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_sorted_matches",
+     "target": "R3",
+     "population": "discovery",
+     "rationale": "ambiguous matches sorted instead of in choice order",
+     "classification": "attributed",
+     "reward": 0.8888888888888888,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r3_ambiguous_lists_normalized_values_in_choice_order",
+      "tests/test_choice_prefix.py::test_r3_ambiguous_prefix_message"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r4_default_on",
+     "target": "R4",
+     "population": "discovery",
+     "rationale": "prefix matching on by default",
+     "classification": "collateral",
+     "reward": 0.0,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r4_off_by_default"
+     ],
+     "failing_other": [],
+     "failing_regression": [
+      "tests/test_info_dict.py::test_parameter[Choice ParamType]"
+     ]
+    },
+    {
+     "twin_id": "tw_r4_info_always",
+     "target": "R4",
+     "population": "holdout",
+     "rationale": "allow_prefix always added to the info dict",
+     "classification": "collateral",
+     "reward": 0.0,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r4_info_dict"
+     ],
+     "failing_other": [],
+     "failing_regression": [
+      "tests/test_info_dict.py::test_parameter[Choice ParamType]"
+     ]
+    },
+    {
+     "twin_id": "tw_r4_completion_prefix_only",
+     "target": "R4",
+     "population": "holdout",
+     "rationale": "completion changed in prefix mode",
+     "classification": "attributed",
+     "reward": 0.9444444444444444,
+     "failing_target": [
+      "tests/test_choice_prefix.py::test_r4_help_and_completion_unchanged"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    }
+   ]
+  },
+  "mutants": {
+   "generated": 10,
+   "valid": 10,
+   "killed": 10,
+   "killed_by_feature_tests": 10,
+   "survived": [],
+   "mutation_score": 1.0,
+   "items": [
+    {
+     "mutant_id": "mu_001_true_to_false",
+     "file": "src/click/types.py",
+     "line": 382,
+     "operator": "true_to_false",
+     "old": "case_sensitive: bool = True,",
+     "new": "case_sensitive: bool = False,",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R4"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 8,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_002_false_to_true",
+     "file": "src/click/types.py",
+     "line": 383,
+     "operator": "false_to_true",
+     "old": "allow_prefix: bool = False,",
+     "new": "allow_prefix: bool = True,",
+     "result": "killed",
+     "by_requirements": [
+      "R4"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 1,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_003_delete_statement",
+     "file": "src/click/types.py",
+     "line": 387,
+     "operator": "delete_statement",
+     "old": "self.allow_prefix = allow_prefix",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 16,
+     "regression_failed": 17,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_004_true_to_false",
+     "file": "src/click/types.py",
+     "line": 397,
+     "operator": "true_to_false",
+     "old": "info[\"allow_prefix\"] = True  # type: ignore[typeddict-unknown-key]",
+     "new": "info[\"allow_prefix\"] = False  # type: ignore[typeddict-unknown-key]",
+     "result": "killed",
+     "by_requirements": [
+      "R4"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9444444444444444
+    },
+    {
+     "mutant_id": "mu_005_delete_statement",
+     "file": "src/click/types.py",
+     "line": 399,
+     "operator": "delete_statement",
+     "old": "return info",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R4"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 1,
+     "killed_only_by_regression": false,
+     "reward": 0.0
+    },
+    {
+     "mutant_id": "mu_006_and_to_or",
+     "file": "src/click/types.py",
+     "line": 487,
+     "operator": "and_to_or",
+     "old": "if self.allow_prefix and normed_value:",
+     "new": "if self.allow_prefix or normed_value:",
+     "result": "killed",
+     "by_requirements": [
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.8888888888888888
+    },
+    {
+     "mutant_id": "mu_007_startswith_to_endswith",
+     "file": "src/click/types.py",
+     "line": 491,
+     "operator": "startswith_to_endswith",
+     "old": "if normalized.startswith(normed_value)",
+     "new": "if normalized.endswith(normed_value)",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3"
+     ],
+     "feature_tests_failed": 11,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.3888888888888889
+    },
+    {
+     "mutant_id": "mu_008_eq_to_ne",
+     "file": "src/click/types.py",
+     "line": 494,
+     "operator": "eq_to_ne",
+     "old": "if len(matches) == 1:",
+     "new": "if len(matches) != 1:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3"
+     ],
+     "feature_tests_failed": 12,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.3333333333333333
+    },
+    {
+     "mutant_id": "mu_009_delete_statement",
+     "file": "src/click/types.py",
+     "line": 495,
+     "operator": "delete_statement",
+     "old": "return matches[0][0]",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2"
+     ],
+     "feature_tests_failed": 8,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.5555555555555556
+    },
+    {
+     "mutant_id": "mu_010_is_to_is_not",
+     "file": "src/click/types.py",
+     "line": 499,
+     "operator": "is_to_is_not",
+     "old": "_(\"{value!r} is ambiguous; it could be {matches}.\").format(",
+     "new": "_(\"{value!r} is not ambiguous; it could be {matches}.\").format(",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 3,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.8333333333333334
+    }
+   ]
+  },
+  "harbor_nop": {
+   "command": "harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 12.7,
+   "trials": 1,
+   "rewards": [
+    0.0
+   ],
+   "errors": [],
+   "expected": 0.0,
+   "pass": true
+  },
+  "harbor_oracle": {
+   "command": "harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 13.0,
+   "trials": 1,
+   "rewards": [
+    1.0
+   ],
+   "errors": [],
+   "expected": 1.0,
+   "pass": true
+  }
+ }
+}

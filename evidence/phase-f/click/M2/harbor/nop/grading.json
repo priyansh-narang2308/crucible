@@ -1,0 +1,107 @@
+{
+ "reward": 0.0,
+ "fail_to_pass": {
+  "total": 23,
+  "passed": 0,
+  "failed": [
+   {
+    "id": "tests/test_duration_type.py::test_r1_converts",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r1_minutes_and_milliseconds_are_distinct",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r1_surrounding_whitespace_is_ignored",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r1_timedelta_passes_through",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r1_on_the_command_line",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_empty_or_unitless",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_wrong_order_or_repeated_unit",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_uppercase_signs_and_fractions",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_inner_whitespace_and_unknown_unit",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_non_ascii_digits",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_overflow",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_non_string_is_invalid",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r2_usage_error_on_the_command_line",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r3_bounds_are_inclusive",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r3_below_minimum",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r3_above_maximum",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r3_timedelta_values_are_checked_too",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r3_min_greater_than_max_is_rejected",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r3_bound_error_on_the_command_line",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r4_help_metavar_and_repr",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r4_info_dict",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r4_default_and_envvar_are_converted",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_duration_type.py::test_r4_multiple_values",
+    "outcome": "failed"
+   }
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "broken": 0,
+  "broken_ids": []
+ },
+ "pytest_exitstatus": 1
+}

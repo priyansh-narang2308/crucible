@@ -1,0 +1,704 @@
+{
+ "schema": "crucible-spec-factory/1",
+ "feature": "M2",
+ "task_id": "click-duration-type",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "discovery_sha256": "82d3e28a43b0bb9c161acb1d2ee679644aa3c5ceb638ac1d217e9a1fbd389249",
+ "approval": {
+  "candidate": "M2",
+  "approver": "human:project-owner",
+  "quote": "Approve top 5",
+  "entry_sha256": "36e09b9283efb29a99aa138780f99c02b2cb05a7270e0669eb6b8b4e74ed215c"
+ },
+ "model_calls": 0,
+ "steps": {
+  "census": {
+   "image": "crucible-spec-click:894cb8220d1d",
+   "stable_pass": 2434,
+   "flaky": 0,
+   "failing": 0
+  },
+  "split": {
+   "feature_tests": 23,
+   "fail_to_pass": 23,
+   "guards": [],
+   "per_requirement": {
+    "R1": 5,
+    "R2": 8,
+    "R3": 6,
+    "R4": 4
+   }
+  },
+  "verify": {
+   "base_reward": 0.0,
+   "reference_reward": 1.0
+  },
+  "twins": {
+   "n": 11,
+   "by_class": {
+    "attributed": 10,
+    "collateral": 1,
+    "misattributed": 0,
+    "survived": 0,
+    "invalid": 0
+   },
+   "per_requirement": {
+    "R1": [
+     "collateral",
+     "attributed",
+     "attributed"
+    ],
+    "R2": [
+     "attributed",
+     "attributed",
+     "attributed"
+    ],
+    "R3": [
+     "attributed",
+     "attributed",
+     "attributed"
+    ],
+    "R4": [
+     "attributed",
+     "attributed"
+    ]
+   },
+   "items": [
+    {
+     "twin_id": "tw_r1_ms_as_microseconds",
+     "target": "R1",
+     "population": "discovery",
+     "rationale": "milliseconds scaled as microseconds",
+     "classification": "collateral",
+     "reward": 0.782608695652174,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r1_converts",
+      "tests/test_duration_type.py::test_r1_minutes_and_milliseconds_are_distinct"
+     ],
+     "failing_other": [
+      "tests/test_duration_type.py::test_r3_above_maximum",
+      "tests/test_duration_type.py::test_r3_below_minimum",
+      "tests/test_duration_type.py::test_r3_bound_error_on_the_command_line"
+     ],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r1_no_strip",
+     "target": "R1",
+     "population": "holdout",
+     "rationale": "surrounding whitespace not ignored",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r1_surrounding_whitespace_is_ignored"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r1_copy_timedelta",
+     "target": "R1",
+     "population": "discovery",
+     "rationale": "a timedelta is copied, not passed through",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r1_timedelta_passes_through"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_any_order",
+     "target": "R2",
+     "population": "discovery",
+     "rationale": "order not enforced (and repeats allowed)",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r2_wrong_order_or_repeated_unit"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_overflow_crashes",
+     "target": "R2",
+     "population": "holdout",
+     "rationale": "overflow escapes as an exception",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r2_overflow"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r2_case_insensitive",
+     "target": "R2",
+     "population": "discovery",
+     "rationale": "uppercase units accepted",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r2_uppercase_signs_and_fractions"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_exclusive_min",
+     "target": "R3",
+     "population": "discovery",
+     "rationale": "minimum treated as exclusive",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r3_bounds_are_inclusive"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_no_order_check",
+     "target": "R3",
+     "population": "holdout",
+     "rationale": "min > max not rejected",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r3_min_greater_than_max_is_rejected"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r3_bounds_skip_timedelta",
+     "target": "R3",
+     "population": "holdout",
+     "rationale": "timedelta inputs skip the bound check",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r3_timedelta_values_are_checked_too"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r4_no_info_bounds",
+     "target": "R4",
+     "population": "discovery",
+     "rationale": "info dict omits min/max",
+     "classification": "attributed",
+     "reward": 0.9565217391304348,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r4_info_dict"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    },
+    {
+     "twin_id": "tw_r4_name",
+     "target": "R4",
+     "population": "holdout",
+     "rationale": "wrong name, so metavar TIMEDELTA",
+     "classification": "attributed",
+     "reward": 0.9130434782608695,
+     "failing_target": [
+      "tests/test_duration_type.py::test_r4_help_metavar_and_repr",
+      "tests/test_duration_type.py::test_r4_info_dict"
+     ],
+     "failing_other": [],
+     "failing_regression": []
+    }
+   ]
+  },
+  "mutants": {
+   "generated": 26,
+   "valid": 26,
+   "killed": 26,
+   "killed_by_feature_tests": 26,
+   "survived": [],
+   "mutation_score": 1.0,
+   "items": [
+    {
+     "mutant_id": "mu_001_delete_statement",
+     "file": "src/click/types.py",
+     "line": 614,
+     "operator": "delete_statement",
+     "old": "name = \"duration\"",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R4"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9130434782608695
+    },
+    {
+     "mutant_id": "mu_002_delete_statement",
+     "file": "src/click/types.py",
+     "line": 620,
+     "operator": "delete_statement",
+     "old": "_units = {\"d\": \"days\", \"h\": \"hours\", \"m\": \"minutes\", \"s\": \"seconds\", \"ms\": \"milliseconds\"}",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 11,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.5217391304347826
+    },
+    {
+     "mutant_id": "mu_003_none_to_empty",
+     "file": "src/click/types.py",
+     "line": 623,
+     "operator": "none_to_empty",
+     "old": "self, min: timedelta | None = None, max: timedelta | None = None",
+     "new": "self, min: timedelta | None = \"\", max: timedelta | None = None",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 9,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.6086956521739131
+    },
+    {
+     "mutant_id": "mu_004_is_not_to_is",
+     "file": "src/click/types.py",
+     "line": 625,
+     "operator": "is_not_to_is",
+     "old": "if min is not None and max is not None and min > max:",
+     "new": "if min is None and max is not None and min > max:",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 3,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.8695652173913043
+    },
+    {
+     "mutant_id": "mu_005_and_to_or",
+     "file": "src/click/types.py",
+     "line": 625,
+     "operator": "and_to_or",
+     "old": "if min is not None and max is not None and min > max:",
+     "new": "if min is not None or max is not None and min > max:",
+     "result": "killed",
+     "by_requirements": [
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 6,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.7391304347826086
+    },
+    {
+     "mutant_id": "mu_006_drop_not",
+     "file": "src/click/types.py",
+     "line": 626,
+     "operator": "drop_not",
+     "old": "raise ValueError(\"'min' must not be greater than 'max'.\")",
+     "new": "raise ValueError(\"'min' must be greater than 'max'.\")",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9565217391304348
+    },
+    {
+     "mutant_id": "mu_007_delete_statement",
+     "file": "src/click/types.py",
+     "line": 626,
+     "operator": "delete_statement",
+     "old": "raise ValueError(\"'min' must not be greater than 'max'.\")",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9565217391304348
+    },
+    {
+     "mutant_id": "mu_008_delete_statement",
+     "file": "src/click/types.py",
+     "line": 628,
+     "operator": "delete_statement",
+     "old": "self.min = min",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 13,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.43478260869565216
+    },
+    {
+     "mutant_id": "mu_009_delete_statement",
+     "file": "src/click/types.py",
+     "line": 629,
+     "operator": "delete_statement",
+     "old": "self.max = max",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 11,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.5217391304347826
+    },
+    {
+     "mutant_id": "mu_010_delete_statement",
+     "file": "src/click/types.py",
+     "line": 632,
+     "operator": "delete_statement",
+     "old": "return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R4"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9565217391304348
+    },
+    {
+     "mutant_id": "mu_011_delete_statement",
+     "file": "src/click/types.py",
+     "line": 638,
+     "operator": "delete_statement",
+     "old": "rv = value",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9130434782608695
+    },
+    {
+     "mutant_id": "mu_012_delete_statement",
+     "file": "src/click/types.py",
+     "line": 640,
+     "operator": "delete_statement",
+     "old": "rv = self._parse(value, param, ctx)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 18,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.21739130434782608
+    },
+    {
+     "mutant_id": "mu_013_is_not_to_is",
+     "file": "src/click/types.py",
+     "line": 642,
+     "operator": "is_not_to_is",
+     "old": "if self.min is not None and rv < self.min:",
+     "new": "if self.min is None and rv < self.min:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 11,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.5217391304347826
+    },
+    {
+     "mutant_id": "mu_014_and_to_or",
+     "file": "src/click/types.py",
+     "line": 642,
+     "operator": "and_to_or",
+     "old": "if self.min is not None and rv < self.min:",
+     "new": "if self.min is not None or rv < self.min:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 10,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.5652173913043478
+    },
+    {
+     "mutant_id": "mu_015_is_to_is_not",
+     "file": "src/click/types.py",
+     "line": 644,
+     "operator": "is_to_is_not",
+     "old": "_(\"Duration {value} is less than the minimum {min}.\").format(",
+     "new": "_(\"Duration {value} is not less than the minimum {min}.\").format(",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9130434782608695
+    },
+    {
+     "mutant_id": "mu_016_is_not_to_is",
+     "file": "src/click/types.py",
+     "line": 651,
+     "operator": "is_not_to_is",
+     "old": "if self.max is not None and rv > self.max:",
+     "new": "if self.max is None and rv > self.max:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 9,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.6086956521739131
+    },
+    {
+     "mutant_id": "mu_017_and_to_or",
+     "file": "src/click/types.py",
+     "line": 651,
+     "operator": "and_to_or",
+     "old": "if self.max is not None and rv > self.max:",
+     "new": "if self.max is not None or rv > self.max:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 8,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.6521739130434783
+    },
+    {
+     "mutant_id": "mu_018_is_to_is_not",
+     "file": "src/click/types.py",
+     "line": 653,
+     "operator": "is_to_is_not",
+     "old": "_(\"Duration {value} is more than the maximum {max}.\").format(",
+     "new": "_(\"Duration {value} is not more than the maximum {max}.\").format(",
+     "result": "killed",
+     "by_requirements": [
+      "R3"
+     ],
+     "feature_tests_failed": 2,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9130434782608695
+    },
+    {
+     "mutant_id": "mu_019_delete_statement",
+     "file": "src/click/types.py",
+     "line": 660,
+     "operator": "delete_statement",
+     "old": "return rv",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 8,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.6521739130434783
+    },
+    {
+     "mutant_id": "mu_020_delete_statement",
+     "file": "src/click/types.py",
+     "line": 665,
+     "operator": "delete_statement",
+     "old": "text = value.strip() if isinstance(value, str) else \"\"",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 18,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.21739130434782608
+    },
+    {
+     "mutant_id": "mu_021_delete_statement",
+     "file": "src/click/types.py",
+     "line": 666,
+     "operator": "delete_statement",
+     "old": "match = self._pattern.fullmatch(text)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 17,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.2608695652173913
+    },
+    {
+     "mutant_id": "mu_022_is_not_to_is",
+     "file": "src/click/types.py",
+     "line": 668,
+     "operator": "is_not_to_is",
+     "old": "if text and match is not None:",
+     "new": "if text and match is None:",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 16,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.30434782608695654
+    },
+    {
+     "mutant_id": "mu_023_and_to_or",
+     "file": "src/click/types.py",
+     "line": 668,
+     "operator": "and_to_or",
+     "old": "if text and match is not None:",
+     "new": "if text or match is not None:",
+     "result": "killed",
+     "by_requirements": [
+      "R2"
+     ],
+     "feature_tests_failed": 7,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.6956521739130435
+    },
+    {
+     "mutant_id": "mu_024_delete_statement",
+     "file": "src/click/types.py",
+     "line": 674,
+     "operator": "delete_statement",
+     "old": "return timedelta(**parts)",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R1",
+      "R3",
+      "R4"
+     ],
+     "feature_tests_failed": 10,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.5652173913043478
+    },
+    {
+     "mutant_id": "mu_025_is_not_to_is",
+     "file": "src/click/types.py",
+     "line": 679,
+     "operator": "is_not_to_is",
+     "old": "_(\"{value!r} is not a valid duration.\").format(value=value), param, ctx",
+     "new": "_(\"{value!r} is a valid duration.\").format(value=value), param, ctx",
+     "result": "killed",
+     "by_requirements": [
+      "R2"
+     ],
+     "feature_tests_failed": 8,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.6521739130434783
+    },
+    {
+     "mutant_id": "mu_026_delete_statement",
+     "file": "src/click/types.py",
+     "line": 683,
+     "operator": "delete_statement",
+     "old": "return \"Duration\"",
+     "new": "pass",
+     "result": "killed",
+     "by_requirements": [
+      "R4"
+     ],
+     "feature_tests_failed": 1,
+     "regression_failed": 0,
+     "killed_only_by_regression": false,
+     "reward": 0.9565217391304348
+    }
+   ]
+  },
+  "harbor_nop": {
+   "command": "harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 16.2,
+   "trials": 1,
+   "rewards": [
+    0.0
+   ],
+   "errors": [],
+   "expected": 0.0,
+   "pass": true
+  },
+  "harbor_oracle": {
+   "command": "harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 16.2,
+   "trials": 1,
+   "rewards": [
+    1.0
+   ],
+   "errors": [],
+   "expected": 1.0,
+   "pass": true
+  }
+ }
+}

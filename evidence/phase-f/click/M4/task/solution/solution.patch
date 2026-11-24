@@ -1,0 +1,118 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..7c4b1b0 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,8 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        self._check_conflicts(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1399,39 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_conflicts(self, ctx: Context) -> None:
++        """Fail if two parameters that conflict with each other were both
++        given on the command line or through the environment.
++        """
++        params = self.get_params(ctx)
++        by_name = {p.name: p for p in params if p.name}
++        given = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++
++        for param in params:
++            for name in getattr(param, "conflicts_with", ()):
++                other = by_name.get(name)
++
++                if other is None:
++                    raise TypeError(
++                        f"Parameter {param.name!r} conflicts with unknown"
++                        f" parameter {name!r}."
++                    )
++
++                if ctx.resilient_parsing:
++                    continue
++
++                if (
++                    ctx.get_parameter_source(param.name) in given  # type: ignore[arg-type]
++                    and ctx.get_parameter_source(name) in given
++                ):
++                    raise UsageError(
++                        _("{param} cannot be used with {other}.").format(
++                            param=param.get_error_hint(ctx),
++                            other=other.get_error_hint(ctx),
++                        ),
++                        ctx=ctx,
++                    )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,6 +3034,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3046,13 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        if conflicts_with is None:
++            self.conflicts_with: tuple[str, ...] = ()
++        elif isinstance(conflicts_with, str):
++            self.conflicts_with = (conflicts_with,)
++        else:
++            self.conflicts_with = tuple(conflicts_with)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3413,6 +3456,10 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "conflicts" in extra:
++            extra_items.append(
++                _("conflicts with: {names}").format(names=", ".join(extra["conflicts"]))
++            )
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,6 +3548,22 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.conflicts_with:
++            by_name = {p.name: p for p in ctx.command.get_params(ctx) if p.name}
++            names = []
++
++            for name in self.conflicts_with:
++                other = by_name.get(name)
++
++                if other is None:
++                    names.append(name)
++                elif other.opts and isinstance(other, Option):
++                    names.append(other.opts[0])
++                else:
++                    names.append(other.human_readable_name)
++
++            extra["conflicts"] = tuple(names)
++
+         return extra
+ 
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..9477f0f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,4 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    conflicts: tuple[str, ...]

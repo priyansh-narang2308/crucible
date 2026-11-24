@@ -1,0 +1,12 @@
+feature: M6
+title: Sensitive options (Option(sensitive=True)) keep secret values out of output
+discovery_candidate: M6
+task_id: click-sensitive-options
+reference_files: [src/click/core.py]
+feature_test_file: tests/test_sensitive_options.py
+requirements:
+  R1: 'BadParameter from a sensitive option (conversion, range, callback; any source) becomes the exact redacted message, raised from None; MissingParameter and valid values unchanged; the sensitive attribute is stored.'
+  R2: 'Help never prints a sensitive default for show_default=True or context show_default; a string show_default and other items are still shown.'
+  R3: 'to_info_dict reports default "<hidden>" (None stays None) and adds sensitive=True; non-sensitive info dicts unchanged.'
+  R4: 'Sensitive options hide prompt input by default (explicit hide_input respected), never show the default in the prompt, and show the redacted message for invalid prompt input.'
+min_tests_per_requirement: 2

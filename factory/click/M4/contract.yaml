@@ -1,0 +1,12 @@
+feature: M4
+title: Mutually exclusive options via Option(conflicts_with=...)
+discovery_candidate: M4
+task_id: click-option-conflicts
+reference_files: [src/click/core.py, src/click/types.py]
+feature_test_file: tests/test_conflicts_with.py
+requirements:
+  R1: 'Two given parameters where one names the other in conflicts_with raise UsageError "{param} cannot be used with {other}." (get_error_hint; declaring side first; any CLI order; str or sequence; arguments as targets); the callback does not run.'
+  R2: 'Only COMMANDLINE or ENVIRONMENT sources count as given; defaults and default_map do not; an explicit false flag counts.'
+  R3: 'Checks follow get_params order and conflicts_with order; unknown names raise an exact TypeError; scope is one command; resilient parsing reports no conflict.'
+  R4: 'conflicts_with is stored as a tuple (default ()); help shows "conflicts with: <names>" after existing extra items, using opts[0] or human_readable_name.'
+min_tests_per_requirement: 2
