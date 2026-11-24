@@ -1,0 +1,127 @@
+{
+    "id": "b62cdd87-37d4-4ce4-942a-c83f0dc4a871",
+    "task_name": "click-option-conflicts",
+    "trial_name": "click-option-conflicts__ywYm4SJ",
+    "trial_uri": "file://<HOME>/Developer/innodata/crucible/build/phase-f/click/agents/gemma4_e2b/M4/2026-11-24__23-39-04/click-option-conflicts__ywYm4SJ",
+    "task_id": {
+        "path": "<HOME>/Developer/innodata/crucible/build/phase-f/click/tasks/click-option-conflicts"
+    },
+    "source": null,
+    "task_checksum": "6edcec4313e65caed9276407b59ba44081bf228db6a5ebdde731598ac2c56c43",
+    "config": {
+        "task": {
+            "path": "<HOME>/Developer/innodata/crucible/build/phase-f/click/tasks/click-option-conflicts",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "click-option-conflicts__ywYm4SJ",
+        "trials_dir": "<HOME>/Developer/innodata/crucible/build/phase-f/click/agents/gemma4_e2b/M4/2026-11-24__23-39-04",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "crucible.agents.ollama_bash:OllamaBashAgent",
+            "import_path": null,
+            "model_name": "gemma4:e2b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "2d69acdc-99e0-4ee7-b6d3-a30dec684362",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "crucible-ollama-bash",
+        "version": "1.0.0",
+        "model_info": {
+            "name": "gemma4:e2b",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 4335,
+        "n_cache_tokens": null,
+        "n_output_tokens": 340,
+        "cost_usd": 0.0,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": {
+            "steps": 2,
+            "stop": "done",
+            "model": "gemma4:e2b"
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-11-24T18:09:06.050723Z",
+    "finished_at": "2026-11-24T18:09:24.734315Z",
+    "environment_setup": {
+        "started_at": "2026-11-24T18:09:06.148009Z",
+        "finished_at": "2026-11-24T18:09:07.801428Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-24T18:09:07.801508Z",
+        "finished_at": "2026-11-24T18:09:07.801571Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-24T18:09:07.801705Z",
+        "finished_at": "2026-11-24T18:09:17.355586Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-24T18:09:17.775511Z",
+        "finished_at": "2026-11-24T18:09:21.472521Z"
+    },
+    "step_results": null
+}

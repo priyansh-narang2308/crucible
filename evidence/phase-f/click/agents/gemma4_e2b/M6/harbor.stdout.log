@@ -1,0 +1,26 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:53 0:00:00
+adhoc • crucible-ollama-bash • gemma4:e2b
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 53s
+Results written to 
+<HOME>/Developer/innodata/crucible/build/phase-f/click/agents/gem
+ma4_e2b/M6/2026-11-24__23-46-30/result.json
+Inspect results by running `harbor view 
+<HOME>/Developer/innodata/crucible/build/phase-f/click/agents/gem
+ma4_e2b/M6`
+Share results by running `harbor upload 
+<HOME>/Developer/innodata/crucible/build/phase-f/click/agents/gem
+ma4_e2b/M6/2026-11-24__23-46-30`
+

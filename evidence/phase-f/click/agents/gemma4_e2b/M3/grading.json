@@ -1,0 +1,87 @@
+{
+ "reward": 0.0,
+ "fail_to_pass": {
+  "total": 18,
+  "passed": 0,
+  "failed": [
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_unique_prefix_on_the_command_line",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_enum_prefix_returns_the_member",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_case_insensitive_prefix",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_case_sensitive_prefix_must_match_case",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_token_normalize_func_applies",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_non_string_choices",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r1_default_and_envvar",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r2_exact_match_beats_a_longer_choice",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r2_exact_match_after_normalization",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r3_ambiguous_prefix_message",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r3_ambiguous_lists_normalized_values_in_choice_order",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r3_ambiguous_on_the_command_line",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r3_empty_value_never_prefix_matches",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r3_no_match_keeps_the_existing_message",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r4_off_by_default",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r4_attribute_is_stored",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r4_info_dict",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_choice_prefix.py::test_r4_help_and_completion_unchanged",
+    "outcome": "failed"
+   }
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "broken": 0,
+  "broken_ids": []
+ },
+ "pytest_exitstatus": 1
+}
