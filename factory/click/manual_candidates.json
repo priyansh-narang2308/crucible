@@ -1,0 +1,413 @@
+[
+ {
+  "title": "Response files: expand @file arguments into command-line arguments",
+  "kind": "manual",
+  "area": "command line entry / argument expansion",
+  "summary": "A new context setting `response_file_prefix` (e.g. \"@\"). When set, any argument that starts with the prefix is replaced by the lines of that file, one argument per line, before parsing. Covers blank lines, nested response files, cycle/depth protection, a missing-file usage error, `--` ending expansion and a doubled prefix as an escape for a literal value.",
+  "refs": [
+   "src/click/core.py:1534",
+   "src/click/core.py:1464",
+   "src/click/core.py:345",
+   "src/click/parser.py:333"
+  ],
+  "adds": [
+   "Context setting response_file_prefix (default None: behaviour unchanged)",
+   "argument expansion before parsing, for main() and CliRunner",
+   "UsageError for missing, unreadable or recursive response files",
+   "escape rule (prefix doubled -> literal)"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main 08b803c (no fromfile/response file code); no open or closed PR; no issue found",
+  "scores": {
+   "practical_relevance": {
+    "score": 5,
+    "why": "long argument lists (build tools, CI) are a real need; argparse has fromfile_prefix_chars"
+   },
+   "novel_behaviour": {
+    "score": 5,
+    "why": "nothing like it in click; new pre-parse stage"
+   },
+   "repository_fit": {
+    "score": 4,
+    "why": "fits Context settings and main(); touches the entry path every command uses"
+   },
+   "feasibility": {
+    "score": 4,
+    "why": "one well-bounded transformation of args; ~60-120 lines"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "CliRunner.isolated_filesystem + files; outputs are exact argv echoes"
+   },
+   "edge_case_richness": {
+    "score": 5,
+    "why": "nesting, cycles, '--', escaping, empty lines, missing files, prefix unset"
+   },
+   "regression_risk": {
+    "score": 4,
+    "why": "default None keeps every existing behaviour; risk only if expansion leaks when unset"
+   },
+   "evaluation_value": {
+    "score": 5,
+    "why": "rules interact (escape vs nesting vs '--'), so shallow solutions score partially"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "response_file",
+   "fromfile",
+   "response file"
+  ]
+ },
+ {
+  "title": "Duration parameter type returning datetime.timedelta",
+  "kind": "manual",
+  "area": "parameter types",
+  "summary": "A new `click.Duration` type that converts strings such as `90s`, `1h30m`, `2d` or `250ms` into `datetime.timedelta`, with optional `min`/`max` bounds (inclusive), clear error messages for bad units or empty values, an existing timedelta passed through, metavar and `to_info_dict` support, exported from `click`.",
+  "refs": [
+   "src/click/types.py:522",
+   "src/click/types.py:642",
+   "src/click/types.py:122",
+   "src/click/__init__.py:58"
+  ],
+  "adds": [
+   "click.Duration ParamType",
+   "unit grammar d/h/m/s/ms, combinable in descending order",
+   "min/max bounds with BadParameter messages",
+   "info dict and metavar"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main (no timedelta/Duration); issue #603 'Add Date-related parameter types' closed long ago; no PR",
+  "scores": {
+   "practical_relevance": {
+    "score": 4,
+    "why": "timeouts, intervals and retention flags are common in CLIs"
+   },
+   "novel_behaviour": {
+    "score": 4,
+    "why": "new type; follows the existing DateTime and range patterns"
+   },
+   "repository_fit": {
+    "score": 5,
+    "why": "ParamType is click's designed extension point"
+   },
+   "feasibility": {
+    "score": 5,
+    "why": "self-contained in types.py"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "pure conversion plus CliRunner error output"
+   },
+   "edge_case_richness": {
+    "score": 4,
+    "why": "unit order, repeats, whitespace, zero, bounds, overflow-free combinations"
+   },
+   "regression_risk": {
+    "score": 5,
+    "why": "additive; no existing code path changes"
+   },
+   "evaluation_value": {
+    "score": 4,
+    "why": "grammar precision separates careful solutions, but the shape is familiar"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "timedelta",
+   "Duration"
+  ]
+ },
+ {
+  "title": "Choice: accept an unambiguous prefix of a choice",
+  "kind": "manual",
+  "area": "Choice matching",
+  "summary": "`Choice(..., allow_prefix=True)` accepts any unique prefix of a choice (`dev` -> `development`). An exact match always wins over a prefix match; an ambiguous prefix fails with a message naming the matching choices; it combines with `case_sensitive=False` and enum choices; the default (False) is unchanged.",
+  "refs": [
+   "src/click/types.py:342",
+   "src/click/types.py:375",
+   "src/click/types.py:454",
+   "src/click/types.py:478"
+  ],
+  "adds": [
+   "Choice allow_prefix flag",
+   "exact-before-prefix rule",
+   "ambiguity error listing candidates",
+   "info dict field"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main; no PR or issue found for prefix/abbreviation matching",
+  "scores": {
+   "practical_relevance": {
+    "score": 4,
+    "why": "abbreviated values are common in CLIs (git, kubectl style)"
+   },
+   "novel_behaviour": {
+    "score": 4,
+    "why": "new matching mode inside an existing type"
+   },
+   "repository_fit": {
+    "score": 5,
+    "why": "extends Choice's normalisation machinery directly"
+   },
+   "feasibility": {
+    "score": 5,
+    "why": "localised in Choice.convert and the error message"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "CliRunner with a handful of choices"
+   },
+   "edge_case_richness": {
+    "score": 4,
+    "why": "exact vs prefix, ambiguity, case folding, enums, empty string"
+   },
+   "regression_risk": {
+    "score": 5,
+    "why": "off by default"
+   },
+   "evaluation_value": {
+    "score": 4,
+    "why": "the exact-wins and ambiguity rules catch naive startswith solutions"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "allow_prefix",
+   "prefix match",
+   "unique prefix"
+  ]
+ },
+ {
+  "title": "Conflicting options: conflicts_with",
+  "kind": "manual",
+  "area": "option interactions",
+  "summary": "`Option(conflicts_with=[...])` names other parameters that cannot be supplied together with this one. The conflict applies only when both values come from the command line or an environment variable (not defaults or default_map); it is symmetric when declared on one side only; the error is a UsageError naming both options as the user spells them; help shows the conflict; an unknown name raises at parse time with a clear message.",
+  "refs": [
+   "src/click/core.py:2763",
+   "src/click/core.py:174",
+   "src/click/core.py:941",
+   "src/click/core.py:3423",
+   "src/click/core.py:2983"
+  ],
+  "adds": [
+   "Option conflicts_with",
+   "source-aware conflict check after parsing",
+   "UsageError text",
+   "help extra 'conflicts with'"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main; requested repeatedly (issues #257, #509, #2252), all closed without a core feature; no PR",
+  "scores": {
+   "practical_relevance": {
+    "score": 5,
+    "why": "one of click's most requested features (three closed issues)"
+   },
+   "novel_behaviour": {
+    "score": 5,
+    "why": "cross-parameter validation does not exist in core"
+   },
+   "repository_fit": {
+    "score": 4,
+    "why": "uses ParameterSource and context params; needs a post-parse hook"
+   },
+   "feasibility": {
+    "score": 4,
+    "why": "moderate: ordering of parameter processing matters"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "CliRunner with flags, env vars and defaults"
+   },
+   "edge_case_richness": {
+    "score": 5,
+    "why": "sources (cli/env/default/default_map), symmetry, flags, multiple, help, unknown names"
+   },
+   "regression_risk": {
+    "score": 4,
+    "why": "off unless declared; risk in parse ordering"
+   },
+   "evaluation_value": {
+    "score": 5,
+    "why": "the source rules defeat solutions that just check 'both not None'"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "conflicts_with",
+   "mutually exclusive",
+   "mutually_exclusive"
+  ]
+ },
+ {
+  "title": "Limit how many times a multiple option may be given",
+  "kind": "manual",
+  "area": "option validation",
+  "summary": "`Option(multiple=True, min_count=..., max_count=...)` bounds the number of values. Counts include values from the command line or an environment variable; defaults are not checked; errors are BadParameter with an exact message; using the bounds without `multiple=True` or with min_count > max_count raises TypeError at declaration; help shows the bounds.",
+  "refs": [
+   "src/click/core.py:2983",
+   "src/click/core.py:3683",
+   "src/click/core.py:2622",
+   "src/click/core.py:3579"
+  ],
+  "adds": [
+   "Option min_count/max_count",
+   "declaration-time TypeErrors",
+   "count check in value processing",
+   "help extra"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main; no PR or issue found",
+  "scores": {
+   "practical_relevance": {
+    "score": 3,
+    "why": "useful but less common than the others"
+   },
+   "novel_behaviour": {
+    "score": 3,
+    "why": "a new constraint, close in spirit to required=True"
+   },
+   "repository_fit": {
+    "score": 5,
+    "why": "sits naturally in Option.__init__ and process_value"
+   },
+   "feasibility": {
+    "score": 5,
+    "why": "small and local"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "CliRunner counts and messages"
+   },
+   "edge_case_richness": {
+    "score": 3,
+    "why": "env var splitting and declaration errors, otherwise simple"
+   },
+   "regression_risk": {
+    "score": 5,
+    "why": "off by default"
+   },
+   "evaluation_value": {
+    "score": 3,
+    "why": "most solutions will get it right; limited spread"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "max_count",
+   "min_count"
+  ]
+ },
+ {
+  "title": "Sensitive options: keep secret values out of output",
+  "kind": "manual",
+  "area": "security / output",
+  "summary": "`Option(sensitive=True)` for secrets. The value never appears in click's own output: an invalid value reports a fixed message without echoing it, `show_default` never prints the default, `to_info_dict` reports the default as hidden, and a prompt hides input by default. Non-sensitive options are unchanged.",
+  "refs": [
+   "src/click/core.py:2983",
+   "src/click/core.py:3028",
+   "src/click/core.py:3423",
+   "src/click/core.py:3200",
+   "src/click/exceptions.py:114"
+  ],
+  "adds": [
+   "Option sensitive flag",
+   "redacted BadParameter message",
+   "default hidden in help and info dict",
+   "prompt hide_input default"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main; no PR or issue found for redaction",
+  "scores": {
+   "practical_relevance": {
+    "score": 4,
+    "why": "tokens and passwords leak through error messages and help defaults today"
+   },
+   "novel_behaviour": {
+    "score": 4,
+    "why": "new cross-cutting guarantee"
+   },
+   "repository_fit": {
+    "score": 4,
+    "why": "touches several output paths (errors, help, info dict, prompt)"
+   },
+   "feasibility": {
+    "score": 4,
+    "why": "several small changes in known places"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "assert the secret string never occurs in output"
+   },
+   "edge_case_richness": {
+    "score": 4,
+    "why": "conversion errors, callbacks raising BadParameter, env values, multiple, prompts"
+   },
+   "regression_risk": {
+    "score": 4,
+    "why": "off by default; error paths are shared code"
+   },
+   "evaluation_value": {
+    "score": 5,
+    "why": "a leak through any one path is caught by a 'never appears' test"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "sensitive=",
+   "redact"
+  ]
+ },
+ {
+  "title": "Command aliases for group subcommands",
+  "kind": "manual",
+  "area": "command dispatch / help",
+  "summary": "`@group.command(aliases=[...])` and `Group.add_command(cmd, aliases=...)`. An alias invokes the command; help lists each command once with its aliases; an alias may not collide with a command name or another alias (ValueError at registration); NoSuchCommand suggestions and shell completion include aliases.",
+  "refs": [
+   "src/click/core.py:2088",
+   "src/click/core.py:1803",
+   "src/click/core.py:1978",
+   "src/click/exceptions.py:268",
+   "src/click/core.py:1730"
+  ],
+  "adds": [
+   "aliases on Command/Group registration",
+   "resolution and collision rules",
+   "help listing",
+   "completion and suggestions"
+  ],
+  "upstream_check": "absent at 8.5.1 and on main; PR #1675 'Integrate alias feature into core' was CLOSED: maintainers declined it for core (click-aliases exists in click-contrib)",
+  "scores": {
+   "practical_relevance": {
+    "score": 4,
+    "why": "commonly wanted (ls/list, rm/remove)"
+   },
+   "novel_behaviour": {
+    "score": 4,
+    "why": "new dispatch behaviour"
+   },
+   "repository_fit": {
+    "score": 2,
+    "why": "maintainers explicitly declined it for core (PR #1675); a judge may see it as against the project's direction"
+   },
+   "feasibility": {
+    "score": 4,
+    "why": "registration, resolution and help formatting"
+   },
+   "independent_testability": {
+    "score": 5,
+    "why": "CliRunner invocations and help text"
+   },
+   "edge_case_richness": {
+    "score": 4,
+    "why": "collisions, help formatting, completion, suggestions"
+   },
+   "regression_risk": {
+    "score": 3,
+    "why": "touches command registration used everywhere"
+   },
+   "evaluation_value": {
+    "score": 4,
+    "why": "help formatting and collision rules spread solutions"
+   }
+  },
+  "author": "scripted:claude-code-session",
+  "upstream_terms": [
+   "aliases"
+  ]
+ }
+]
