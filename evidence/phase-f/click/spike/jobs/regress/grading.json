@@ -1,0 +1,215 @@
+{
+ "reward": 0.0,
+ "fail_to_pass": {
+  "total": 2,
+  "passed": 2,
+  "failed": []
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "broken": 327,
+  "broken_ids": [
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles0--38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles0--[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles0--p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles0--x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles0--x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-x\\ny]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-38;5;91m]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-[1mx y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-p\\xeache \\U0001f351]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-x y]",
+    "outcome": "failed"
+   },
+   {
+    "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-x\\ny]",
+    "outcome": "failed"
+   }
+  ]
+ },
+ "pytest_exitstatus": 1
+}

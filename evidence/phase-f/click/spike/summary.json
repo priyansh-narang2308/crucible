@@ -1,0 +1,376 @@
+{
+ "schema": "crucible-spike-f1/1",
+ "repo": "pallets/click",
+ "base_ref": "8.5.1",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "harbor": "0.25.0",
+ "steps": {
+  "env_build": {
+   "ok": true,
+   "image": "crucible-spec-click:894cb8220d1d",
+   "seconds": 43.5,
+   "log": ""
+  },
+  "census": {
+   "runs": 3,
+   "seconds": [
+    3.5,
+    3.1,
+    3.2
+   ],
+   "stable_pass": 2434,
+   "flaky": [],
+   "not_passing": {
+    "tests/test_chain.py::test_group_chaining": "skipped",
+    "tests/test_termui.py::test_editor_windows_path_normalization[plain notepad]": "skipped",
+    "tests/test_termui.py::test_editor_windows_path_normalization[quoted path with flag]": "skipped",
+    "tests/test_termui.py::test_getchar_special_key_windows[\\x00-a]": "skipped",
+    "tests/test_termui.py::test_getchar_special_key_windows[\\x00-b]": "skipped",
+    "tests/test_termui.py::test_getchar_special_key_windows[\\xe0-c]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False- ]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-H]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe0H]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe0R]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[False-h]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True- ]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-H]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]": "skipped",
+    "tests/test_termui.py::test_getchar_windows[True-h]": "skipped",
+    "tests/test_termui.py::test_getchar_windows_exceptions[\\x03-KeyboardInterrupt]": "skipped",
+    "tests/test_termui.py::test_getchar_windows_exceptions[\\x1a-EOFError]": "skipped",
+    "tests/test_testing.py::test_capture_fd_windows_error": "skipped"
+   }
+  },
+  "nop": {
+   "command": "run -p <task> -a nop -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 17.6,
+   "trials": 1,
+   "rewards": [
+    0.0
+   ],
+   "errors": [],
+   "grading": [
+    {
+     "reward": 0.0,
+     "fail_to_pass": {
+      "total": 2,
+      "passed": 0,
+      "failed": [
+       {
+        "id": "tests/test_spike_feature.py::test_double",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_spike_feature.py::test_triple",
+        "outcome": "failed"
+       }
+      ]
+     },
+     "pass_to_pass": {
+      "total": 2434,
+      "broken": 0,
+      "broken_ids": []
+     }
+    }
+   ],
+   "expected": 0.0,
+   "pass": true
+  },
+  "oracle": {
+   "command": "run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 17.1,
+   "trials": 1,
+   "rewards": [
+    1.0
+   ],
+   "errors": [],
+   "grading": [
+    {
+     "reward": 1.0,
+     "fail_to_pass": {
+      "total": 2,
+      "passed": 2,
+      "failed": []
+     },
+     "pass_to_pass": {
+      "total": 2434,
+      "broken": 0,
+      "broken_ids": []
+     }
+    }
+   ],
+   "expected": 1.0,
+   "pass": true
+  },
+  "half": {
+   "command": "run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 11.7,
+   "trials": 1,
+   "rewards": [
+    0.5
+   ],
+   "errors": [],
+   "grading": [
+    {
+     "reward": 0.5,
+     "fail_to_pass": {
+      "total": 2,
+      "passed": 1,
+      "failed": [
+       {
+        "id": "tests/test_spike_feature.py::test_triple",
+        "outcome": "failed"
+       }
+      ]
+     },
+     "pass_to_pass": {
+      "total": 2434,
+      "broken": 0,
+      "broken_ids": []
+     }
+    }
+   ],
+   "expected": 0.5,
+   "pass": true
+  },
+  "regress": {
+   "command": "run -p <task> -a oracle -k 1 -o <out> --no-delete -y",
+   "exit": 0,
+   "seconds": 12.2,
+   "trials": 1,
+   "rewards": [
+    0.0
+   ],
+   "errors": [],
+   "grading": [
+    {
+     "reward": 0.0,
+     "fail_to_pass": {
+      "total": 2,
+      "passed": 2,
+      "failed": []
+     },
+     "pass_to_pass": {
+      "total": 2434,
+      "broken": 327,
+      "broken_ids": [
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles0--38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles0--[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles0--p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles0--x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles0--x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles1-\\x1b[30m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles10-\\x1b[91m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles11-\\x1b[92m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles12-\\x1b[93m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles13-\\x1b[94m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles14-\\x1b[95m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles15-\\x1b[96m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles16-\\x1b[97m-x\\ny]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-38;5;91m]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-[1mx y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-p\\xeache \\U0001f351]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-x y]",
+        "outcome": "failed"
+       },
+       {
+        "id": "tests/test_utils/test_style.py::test_styling[styles17-\\x1b[39m-x\\ny]",
+        "outcome": "failed"
+       }
+      ]
+     }
+    }
+   ],
+   "expected": 0.0,
+   "pass": true
+  }
+ },
+ "all_pass": true
+}

@@ -6,3 +6,4 @@ __pycache__/
 /build/
 /jobs/
 .DS_Store
+.venv-harbor025/

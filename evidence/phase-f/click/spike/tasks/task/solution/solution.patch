@@ -1,0 +1,12 @@
+diff --git a/src/click/_spike.py b/src/click/_spike.py
+new file mode 100644
+index 0000000..b491e60
+--- /dev/null
++++ b/src/click/_spike.py
+@@ -0,0 +1,6 @@
++def double(x):
++    return 2 * x
++
++
++def triple(x):
++    return 3 * x

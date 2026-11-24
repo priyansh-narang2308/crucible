@@ -1,0 +1,19 @@
+{
+ "reward": 0.5,
+ "fail_to_pass": {
+  "total": 2,
+  "passed": 1,
+  "failed": [
+   {
+    "id": "tests/test_spike_feature.py::test_triple",
+    "outcome": "failed"
+   }
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "broken": 0,
+  "broken_ids": []
+ },
+ "pytest_exitstatus": 1
+}

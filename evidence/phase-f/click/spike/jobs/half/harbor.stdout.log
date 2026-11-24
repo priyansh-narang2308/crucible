@@ -1,0 +1,27 @@
+  1/1 Mean: 0.500 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:08 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.500 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.5    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 8s
+Results written to 
+<HOME>/Developer/innodata/crucible/build/phase-f/spike/jobs/half/
+2026-11-24__18-33-51/result.json
+Inspect results by running `harbor view 
+<HOME>/Developer/innodata/crucible/build/phase-f/spike/jobs/half`
+Share results by running `harbor upload 
+<HOME>/Developer/innodata/crucible/build/phase-f/spike/jobs/half/
+2026-11-24__18-33-51`
+
+
+--- stderr ---

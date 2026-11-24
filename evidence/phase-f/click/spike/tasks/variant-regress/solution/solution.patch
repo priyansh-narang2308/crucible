@@ -1,0 +1,25 @@
+diff --git a/src/click/_spike.py b/src/click/_spike.py
+new file mode 100644
+index 0000000..b491e60
+--- /dev/null
++++ b/src/click/_spike.py
+@@ -0,0 +1,6 @@
++def double(x):
++    return 2 * x
++
++
++def triple(x):
++    return 3 * x
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..d86435e 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -774,7 +774,7 @@ def unstyle(text: str) -> str:
+ 
+     :param text: the text to remove style information from.
+     """
+-    return strip_ansi(text)
++    return strip_ansi(text).upper()
+ 
+ 
+ def secho(

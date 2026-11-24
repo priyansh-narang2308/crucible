@@ -1,0 +1,4 @@
+[
+ "tests/test_spike_feature.py::test_double",
+ "tests/test_spike_feature.py::test_triple"
+]

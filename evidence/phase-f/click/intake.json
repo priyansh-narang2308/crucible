@@ -1,0 +1,254 @@
+{
+ "checklist": [
+  {
+   "area": "provenance",
+   "check": "git repository with a commit",
+   "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "status": "PASS"
+  },
+  {
+   "area": "provenance",
+   "check": "clean working tree",
+   "detail": "clean",
+   "status": "PASS"
+  },
+  {
+   "area": "licence",
+   "check": "licence file present",
+   "detail": "LICENSE.txt",
+   "status": "PASS"
+  },
+  {
+   "area": "licence",
+   "check": "licence identified",
+   "detail": "BSD-3-Clause",
+   "status": "PASS"
+  },
+  {
+   "area": "language",
+   "check": "primary language supported (Python)",
+   "detail": "primary=Python; census={'Python': 91}",
+   "status": "PASS"
+  },
+  {
+   "area": "dependencies",
+   "check": "dependency manager",
+   "detail": "uv; lockfiles=['uv.lock']",
+   "status": "PASS"
+  },
+  {
+   "area": "dependencies",
+   "check": "reproducible pins",
+   "detail": "0 runtime deps",
+   "status": "PASS"
+  },
+  {
+   "area": "dependencies",
+   "check": "python version",
+   "detail": ">=3.10",
+   "status": "PASS"
+  },
+  {
+   "area": "tests",
+   "check": "test framework",
+   "detail": "pytest",
+   "status": "PASS"
+  },
+  {
+   "area": "tests",
+   "check": "tests discovered",
+   "detail": "paths=['tests']; command=['python', '-m', 'pytest']",
+   "status": "PASS"
+  },
+  {
+   "area": "structure",
+   "check": "import roots",
+   "detail": [
+    "src"
+   ],
+   "status": "PASS"
+  },
+  {
+   "area": "environment",
+   "check": "no network in source",
+   "detail": "none found (verifier and baseline run offline)",
+   "status": "PASS"
+  },
+  {
+   "area": "environment",
+   "check": "no external services",
+   "detail": "none found (no Postgres/MySQL/Redis/Mongo clients)",
+   "status": "PASS"
+  },
+  {
+   "area": "environment",
+   "check": "container files",
+   "detail": "none",
+   "status": "PASS"
+  },
+  {
+   "area": "environment",
+   "check": "large files (>5 MB)",
+   "detail": "none",
+   "status": "PASS"
+  },
+  {
+   "area": "security",
+   "check": "no committed secrets",
+   "detail": "none matched (heuristic regex)",
+   "status": "PASS"
+  },
+  {
+   "area": "harbor",
+   "check": "organiser task-interface spec",
+   "detail": "manual: compare its task.toml/schema, reward format and submission layout with harborx (Harbor 0.26.0, schema 1.4)",
+   "status": "WARN"
+  }
+ ],
+ "git": {
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "dirty": false,
+  "remote": "https://github.com/pallets/click.git"
+ },
+ "licence": {
+  "file": "LICENSE.txt",
+  "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
+  "spdx_guess": "BSD-3-Clause"
+ },
+ "next_steps": [
+  "crucible profile <repo> --baseline --runs 3   # Docker, offline: stable/flaky/failing tests",
+  "scripts/run_phase_d.py discover --repo <repo>  # intel + 3\u20135 scored candidates",
+  "human approval of one candidate (recorded, hash-chained)",
+  "contract -> reference -> twins -> scripts/run_phase_d.py factory"
+ ],
+ "profile": {
+  "baseline": null,
+  "build_backend": "flit_core.buildapi",
+  "build_command": [
+   "python",
+   "-m",
+   "build"
+  ],
+  "dependencies": [],
+  "dependency_manager": "uv",
+  "execution_requirements": [
+   "tests invoke the git CLI (provided by the shared system layer)"
+  ],
+  "frameworks": [],
+  "import_roots": [
+   "src"
+  ],
+  "important_modules": [
+   {
+    "imported_by": 0,
+    "loc": 2816,
+    "module": "click.core",
+    "path": "src/click/core.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 1083,
+    "module": "click.types",
+    "path": "src/click/types.py"
+   },
+   {
+    "imported_by": 6,
+    "loc": 585,
+    "module": "click.shell_completion",
+    "path": "src/click/shell_completion.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 823,
+    "module": "click.termui",
+    "path": "src/click/termui.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 680,
+    "module": "click._termui_impl",
+    "path": "src/click/_termui_impl.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 644,
+    "module": "click.testing",
+    "path": "src/click/testing.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 506,
+    "module": "click.utils",
+    "path": "src/click/utils.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 467,
+    "module": "click.decorators",
+    "path": "src/click/decorators.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 429,
+    "module": "click._compat",
+    "path": "src/click/_compat.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 382,
+    "module": "click.parser",
+    "path": "src/click/parser.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 281,
+    "module": "click.exceptions",
+    "path": "src/click/exceptions.py"
+   },
+   {
+    "imported_by": 0,
+    "loc": 258,
+    "module": "click.formatting",
+    "path": "src/click/formatting.py"
+   }
+  ],
+  "language": "python",
+  "lockfiles": [
+   "uv.lock"
+  ],
+  "other_languages": {},
+  "packages": [
+   "click"
+  ],
+  "pytest_plugins_required": [],
+  "python_files": 76,
+  "requires_python": ">=3.10",
+  "root": "<HOME>/Developer/innodata/click",
+  "test_command": [
+   "python",
+   "-m",
+   "pytest"
+  ],
+  "test_dependencies": [
+   "ruff",
+   "tox",
+   "tox-uv",
+   "pytest"
+  ],
+  "test_framework": "pytest",
+  "test_paths": [
+   "tests"
+  ],
+  "version": "8.5.1",
+  "warnings": []
+ },
+ "root": "click",
+ "schema": "crucible-intake/1",
+ "size": {
+  "files": 179,
+  "loc_by_language": {
+   "Python": 29265
+  }
+ },
+ "verdict": "WARN"
+}
