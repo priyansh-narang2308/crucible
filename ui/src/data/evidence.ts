@@ -2,6 +2,37 @@ import raw from "./evidence.json"
 
 export type Reward = { reward: number; expected: number; pass: boolean; seconds: number }
 
+export type Twin = {
+  twin_id: string
+  target: string
+  population: "discovery" | "holdout"
+  rationale: string
+  classification: "attributed" | "collateral" | "misattributed" | "survived" | "invalid"
+  reward: number
+  failing_target: string[]
+  failing_other: string[]
+  failing_regression: string[]
+  file: string
+  old: string
+  new: string
+}
+
+export type Mutant = {
+  mutant_id: string
+  file: string
+  line: number
+  operator: string
+  old: string
+  new: string
+  result: "killed" | "survived"
+  reward: number
+  by_requirements?: string[]
+  feature_tests_failed?: number
+  regression_failed?: number
+  killed_only_by_regression?: boolean
+  note: { text: string; source: string } | null
+}
+
 export type Task = {
   feature: string
   task_id: string
@@ -25,6 +56,23 @@ export type Task = {
   approval: { approver: string; quote: string }
   model_calls: number
   agent: { model: string; reward: number; f2p: string; p2p_broken: number; steps: number } | null
+  detail: {
+    instruction: string
+    fail_to_pass_tests: string[]
+    guard_tests: string[]
+    twins: Twin[]
+    mutants: Mutant[]
+    census: { image: string; stable_pass: number; flaky: number; failing: number }
+    harbor_command: { nop: string; oracle: string }
+    agent_run: {
+      seconds: number
+      agent_seconds: number
+      agent_stop: string
+      tokens_in: number
+      tokens_out: number
+      trial_dir: string
+    } | null
+  }
   sources: string[]
 }
 
@@ -56,3 +104,5 @@ export type Evidence = {
 
 // Generated from evidence/ by scripts/build_ui_data.py; never edited by hand.
 export const evidence = raw as unknown as Evidence
+
+export const taskByFeature = (f: string) => evidence.tasks.find((t) => t.feature === f)

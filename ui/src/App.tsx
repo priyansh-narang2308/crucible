@@ -2,7 +2,9 @@ import { useEffect, useState } from "react"
 
 import { SiteHeader } from "@/components/site-header"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { taskByFeature } from "@/data/evidence"
 import { Overview } from "@/pages/overview"
+import { NotFound, TaskPage } from "@/pages/task"
 
 /** Hash routing keeps the single-file build working straight from disk. */
 function useRoute() {
@@ -15,13 +17,20 @@ function useRoute() {
   return hash
 }
 
+function Page({ route }: { route: string }) {
+  const m = /^#\/task\/([^/]+)$/.exec(route)
+  if (!m) return <Overview />
+  const t = taskByFeature(decodeURIComponent(m[1]))
+  return t ? <TaskPage t={t} /> : <NotFound />
+}
+
 export default function App() {
   const route = useRoute()
   return (
     <TooltipProvider delayDuration={250}>
       <SiteHeader />
-      <main className="mx-auto max-w-[1120px] px-4 sm:px-8">
-        {route === "#/" ? <Overview /> : <Overview />}
+      <main className="mx-auto max-w-280 px-4 sm:px-8">
+        <Page route={route} />
       </main>
     </TooltipProvider>
   )

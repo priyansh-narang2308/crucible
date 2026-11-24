@@ -20,6 +20,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "evidence/phase-f/click"
 ORDER = ["M1", "M4", "M2", "M3", "M6"]  # approval order
 
+# Explanations for results that are not clean passes, quoted from the reports that argue them.
+NOTES = {
+    "mu_018_or_to_and": {
+        "text": "Only the reason text after \"Could not read response file '<name>': \" changes, and the "
+                "instruction deliberately leaves that text unspecified, so this mutant is equivalent "
+                "under the spec.",
+        "source": "docs/PHASE_F3_FACTORY_M1.md",
+    },
+}
+
 
 def rel(p: Path) -> str:
     return str(p.relative_to(ROOT))
@@ -33,6 +43,9 @@ def task_entry(f: str, agents: dict) -> dict:
     st = s["steps"]
     tw, mu = st["twins"], st["mutants"]
     agent = agents.get(f)
+    twin_src = {t["twin_id"]: t for t in json.loads((ROOT / "factory/click" / f / "twins.json").read_text())}
+    ip = EV / f / "task/instruction.md"
+    f2p_path = EV / f / "task/tests/fail_to_pass.json"
     return {
         "feature": f,
         "task_id": s["task_id"],
@@ -54,7 +67,21 @@ def task_entry(f: str, agents: dict) -> dict:
         "agent": None if agent is None else {
             "model": agent["model"], "reward": agent["reward"], "f2p": agent["f2p"],
             "p2p_broken": agent["p2p_broken"], "steps": agent["agent_steps"]},
-        "sources": [rel(sp), rel(tp), rel(cp)],
+        "detail": {
+            "instruction": ip.read_text(),
+            "fail_to_pass_tests": json.loads(f2p_path.read_text()),
+            "guard_tests": st["split"]["guards"],
+            "twins": [{**t, "file": twin_src[t["twin_id"]]["file"], "old": twin_src[t["twin_id"]]["old"],
+                       "new": twin_src[t["twin_id"]]["new"]} for t in tw["items"]],
+            "mutants": [{**m, "note": NOTES.get(m["mutant_id"])} for m in mu["items"]],
+            "census": st["census"],
+            "harbor_command": {a: st[f"harbor_{a}"]["command"] for a in ("nop", "oracle")},
+            "agent_run": None if agent is None else {
+                k: agent[k] for k in ("seconds", "agent_seconds", "agent_stop", "tokens_in", "tokens_out",
+                                      "trial_dir")},
+        },
+        "sources": [rel(sp), rel(tp), rel(cp), rel(ip), rel(f2p_path),
+                    rel(ROOT / "factory/click" / f / "twins.json")],
     }
 
 
