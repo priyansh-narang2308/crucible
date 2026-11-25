@@ -1,8 +1,7 @@
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { Fact, fmt, Metric, Of, reward, SectionHead, Th } from "@/components/evidence"
-import { Badge } from "@/components/ui/badge"
+import { Fact, fmt, Metric, Of, reward, Section, Tag, type Tone, Th } from "@/components/evidence"
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
 import { evidence, type Mutant, type Task, type Twin } from "@/data/evidence"
 import { Inline, Markdown } from "@/lib/markdown"
@@ -13,24 +12,6 @@ const testFile = (id: string) => id.split("::")[0]
 const reqOf = (id: string) => /::test_r(\d+)_/.exec(id)?.[1]
 
 /* ---------- Small pieces ---------- */
-
-type Tone = "ok" | "warn" | "bad" | "plain"
-
-function Tag({ tone = "plain", children }: { tone?: Tone; children: React.ReactNode }) {
-  return (
-    <Badge
-      className={cn(
-        "h-5 rounded-[5px] border-0 px-1.5 text-[11px] font-semibold",
-        tone === "ok" && "bg-ok-soft text-ok",
-        tone === "warn" && "bg-ember-soft text-ember",
-        tone === "bad" && "bg-destructive/12 text-destructive",
-        tone === "plain" && "bg-muted text-ink-2",
-      )}
-    >
-      {children}
-    </Badge>
-  )
-}
 
 const twinTone = (c: Twin["classification"]): Tone =>
   c === "attributed" ? "ok" : c === "collateral" ? "plain" : "bad"
@@ -61,25 +42,6 @@ function Diff({ old, next }: { old: string; next: string }) {
         </div>
       ))}
     </pre>
-  )
-}
-
-function Section({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string
-  title: string
-  note: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <section id={id} className="scroll-mt-20 pt-14">
-      <SectionHead title={title} note={note} />
-      {children}
-    </section>
   )
 }
 
@@ -341,7 +303,9 @@ function TwinRow({ x, total }: { x: Twin; total: number }) {
           </button>
         </TableCell>
         <TableCell className="num py-3 text-ember">{x.target}</TableCell>
-        <TableCell className="hidden py-3 text-[13px] text-muted-foreground sm:table-cell">{x.population}</TableCell>
+        <TableCell className="hidden py-3 text-[13px] text-muted-foreground sm:table-cell">
+          {x.population}
+        </TableCell>
         <TableCell className="py-3 text-right">
           <span className="num">{x.failing_target.length}</span>
           <span className="text-muted-foreground"> / {failing}</span>

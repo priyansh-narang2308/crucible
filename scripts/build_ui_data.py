@@ -85,9 +85,34 @@ def task_entry(f: str, agents: dict) -> dict:
     }
 
 
+def cross_entry(cross: dict) -> dict:
+    """Every task's reference solution graded by every other task's verifier, plus overlap facts."""
+    runs = []
+    for key, r in cross["cross_solutions"].items():
+        sol, ver = key.replace(" verifier", "").split(" solution -> ")
+        runs.append({"solution": sol, "verifier": ver, **r})
+    pairs = [{"a": k.split("-")[0], "b": k.split("-")[1], **v} for k, v in cross["pairs"].items()]
+    return {"features": cross["features"], "runs": runs, "pairs": pairs,
+            "all_zero": cross["all_cross_rewards_zero"],
+            "max_instruction_jaccard": cross["max_instruction_jaccard"]}
+
+
+def agent_entry(r: dict) -> dict:
+    """One local-agent Harbor trial, with its full (already redacted) trajectory."""
+    d = ROOT / r["trial_dir"]
+    traj = json.loads((d / "trajectory.json").read_text())
+    return {**{k: r[k] for k in ("model", "feature", "task_id", "reward", "f2p", "p2p_broken", "agent_steps",
+                                 "agent_stop", "agent_seconds", "seconds", "tokens_in", "tokens_out",
+                                 "trial_dir", "exception")},
+            "visibility": traj["tests_and_solution_visibility"],
+            "steps": traj["steps"],
+            "sources": [rel(d / "trajectory.json"), rel(d / "grading.json"), rel(d / "trial_result.json")]}
+
+
 def main() -> None:
     agents_path = EV / "agents/results.json"
-    agents = {r["feature"]: r for r in json.loads(agents_path.read_text())}
+    agents_list = json.loads(agents_path.read_text())
+    agents = {r["feature"]: r for r in agents_list}
     tasks = [task_entry(f, agents) for f in ORDER]
     cross_path = EV / "cross_task.json"
     cross = json.loads(cross_path.read_text())
@@ -122,6 +147,8 @@ def main() -> None:
             "spend_usd": 0,
         },
         "tasks": tasks,
+        "cross": cross_entry(cross),
+        "agent_runs": [agent_entry(r) for f in ORDER for r in agents_list if r["feature"] == f],
         "sources": [rel(cross_path), rel(agents_path)],
     }
     out = ROOT / "ui/src/data/evidence.json"

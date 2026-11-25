@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { evidence } from "@/data/evidence"
 import { type ThemeChoice, useTheme } from "@/lib/theme"
+import { cn } from "@/lib/utils"
 
 function Mark() {
   return (
@@ -30,19 +31,25 @@ function Mark() {
 
 const icons = { system: Monitor, light: Sun, dark: Moon } as const
 
-export function SiteHeader() {
+const NAV = [
+  ["#/", "Tasks"],
+  ["#/cross", "Cross-task"],
+  ["#/agents", "Agent runs"],
+] as const
+
+export function SiteHeader({ route }: { route: string }) {
   const [theme, setTheme] = useTheme()
   const { repo } = evidence
   const Icon = icons[theme]
 
   return (
     <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-5 px-4 sm:px-8">
+      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-2 px-4 sm:gap-5 sm:px-8">
         <a href="#/" className="flex items-center gap-2.5 font-semibold tracking-tight">
           <Mark />
           Crucible
         </a>
-        <div className="hidden min-w-0 items-center gap-3 text-[13px] text-muted-foreground sm:flex">
+        <div className="hidden min-w-0 items-center gap-3 text-[13px] text-muted-foreground lg:flex">
           <span className="text-rule-strong" aria-hidden="true">/</span>
           <span className="truncate">
             {repo.name} <span className="num">{repo.ref}</span>
@@ -51,6 +58,24 @@ export function SiteHeader() {
           <span className="hidden lg:inline">{repo.license}</span>
         </div>
         <div className="flex-1" />
+        <nav aria-label="Pages" className="flex items-center gap-0.5 text-[13px]">
+          {NAV.map(([href, label]) => {
+            const active = href === "#/" ? route === "#/" || route.startsWith("#/task/") : route === href
+            return (
+              <a
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-2 py-1 whitespace-nowrap transition-[background-color,color] duration-150 hover:bg-muted hover:text-foreground",
+                  active ? "font-semibold text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {label}
+              </a>
+            )
+          })}
+        </nav>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" aria-label={`Theme: ${theme}`}>

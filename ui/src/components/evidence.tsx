@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
 import { TableHead } from "@/components/ui/table"
 
 export const fmt = (n: number) => n.toLocaleString("en-US")
@@ -77,5 +78,42 @@ export function SectionHead({ title, note }: { title: string; note: React.ReactN
       <h2 className="text-[19px] font-semibold tracking-[-0.012em]">{title}</h2>
       <p className="text-[13.5px] text-muted-foreground">{note}</p>
     </div>
+  )
+}
+
+export type Tone = "ok" | "warn" | "bad" | "plain"
+
+export function Tag({ tone = "plain", children }: { tone?: Tone; children: React.ReactNode }) {
+  return (
+    <Badge
+      className={cn(
+        "h-5 rounded-[5px] border-0 px-1.5 text-[11px] font-semibold",
+        tone === "ok" && "bg-ok-soft text-ok",
+        tone === "warn" && "bg-ember-soft text-ember",
+        tone === "bad" && "bg-destructive/12 text-destructive",
+        tone === "plain" && "bg-muted text-ink-2",
+      )}
+    >
+      {children}
+    </Badge>
+  )
+}
+
+export function Section({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string
+  title: string
+  note: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <section id={id} className="scroll-mt-20 pt-14">
+      <SectionHead title={title} note={note} />
+      {children}
+    </section>
   )
 }

@@ -76,6 +76,55 @@ export type Task = {
   sources: string[]
 }
 
+export type CrossRun = {
+  solution: string
+  verifier: string
+  status: string
+  reward: number
+  f2p_passed: number
+  f2p_total: number
+  p2p_broken: number
+}
+
+export type CrossPair = {
+  a: string
+  b: string
+  shared_files: string[]
+  shared_functions: string[]
+  shared_fail_to_pass: number
+  instruction_jaccard_5gram: number
+}
+
+export type Cross = {
+  features: Record<string, { task_id: string; files: string[]; functions: string[]; fail_to_pass: number }>
+  runs: CrossRun[]
+  pairs: CrossPair[]
+  all_zero: boolean
+  max_instruction_jaccard: number
+}
+
+export type AgentStep = { i: string | number; cmd?: string; obs?: string; reply?: string; action?: string | null }
+
+export type AgentRun = {
+  model: string
+  feature: string
+  task_id: string
+  reward: number
+  f2p: string
+  p2p_broken: number
+  agent_steps: number
+  agent_stop: string
+  agent_seconds: number
+  seconds: number
+  tokens_in: number
+  tokens_out: number
+  trial_dir: string
+  exception: string | null
+  visibility: string
+  steps: AgentStep[]
+  sources: string[]
+}
+
 export type Evidence = {
   generated_from_commit: string
   harbor_version: string
@@ -99,6 +148,8 @@ export type Evidence = {
     spend_usd: number
   }
   tasks: Task[]
+  cross: Cross
+  agent_runs: AgentRun[]
   sources: string[]
 }
 
