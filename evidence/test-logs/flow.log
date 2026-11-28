@@ -1,0 +1,6 @@
+$ -m pytest tests/flow -q -rs -p no:cacheprovider -m not docker and not harbor and not realrepo
+
+..................                                                       [100%]
+18 passed in 0.36s
+
+--- stderr ---

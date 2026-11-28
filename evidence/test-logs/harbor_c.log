@@ -1,0 +1,6 @@
+$ -m pytest tests/harbor_c -q -rs -p no:cacheprovider -m not docker and not harbor and not realrepo
+
+
+54 deselected in 0.05s
+
+--- stderr ---

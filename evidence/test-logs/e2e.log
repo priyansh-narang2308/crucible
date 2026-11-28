@@ -1,0 +1,6 @@
+$ -m pytest tests/e2e -q -rs -p no:cacheprovider -m not docker and not harbor and not realrepo
+
+
+4 deselected in 0.01s
+
+--- stderr ---
