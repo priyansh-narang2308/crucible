@@ -1,0 +1,38 @@
+  1/1 Export_Ok: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:25 0:00:00
+
+adhoc • nop
+┏━━━━━┳━━━━━┳━━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┓
+┃ Tr… ┃ Ex… ┃ Ex… ┃ Ha… ┃ P… ┃ Re… ┃ R… ┃ Re… ┃ R… ┃ Re… ┃ R… ┃ Sc… ┃ S… ┃ Ta… ┃
+┡━━━━━╇━━━━━╇━━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━┩
+│   1 │   0 │ 1.… │ 0.… │ 1… │ 4.… │ 4… │ 0.… │ 0… │ 0.… │ 0… │ 0.… │ 1… │ 0.… │
+└─────┴─────┴─────┴─────┴────┴─────┴────┴─────┴────┴─────┴────┴─────┴────┴─────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1      │     1 │
+│ 0      │     1 │
+│ 1      │     1 │
+│ 4      │     1 │
+│ 4      │     1 │
+│ 0      │     1 │
+│ 0      │     1 │
+│ 0      │     1 │
+│ 0      │     1 │
+│ 0      │     1 │
+│ 14     │     1 │
+│ 0      │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 25s
+Results written to 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs/h-nop/result
+.json
+Inspect results by running `harbor view 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs`
+Share results by running `harbor upload 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs/h-nop`
+
+fatal: bad revision 'HEAD'
+Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.

@@ -1,0 +1,84 @@
+diff --git a/blob.bin b/blob.bin
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8b49c8cd518e58491924bfc364ff26e01a85009
+GIT binary patch
+literal 1024
+zcmZQzWMXDvWn<^y<l^Sx<>MC+6cQE@6%&_`l#-T_m6KOcR8m$^Ra4i{)Y8_`)zddH
+zG%_|ZH8Z!cw6eCbwX=6{baHlab#wRd^z!!c_45x13<?ej4GWKmjEatljf+o6OiE5k
+zO-s+n%*xKm&C4$+EGjN3Ei136tg5c5t*dWnY-(<4ZENr7?CS36?dzW~anj@|Q>RUz
+zF>}`JIdkXDU$Ah|;w4L$Enl&6)#^2C*R9{Mant54TeofBv2)k%J$v`<KXCBS;Uh<n
+z9Y1mM)af&4&z-+;@zUihSFc^aar4&gJ9qEhfAH|p<0ns_J%91?)$2EJ-@X6v@zduo
+aU%!3-@$=X3KY#!IXBhSWX#9`h^bY{!$^H-k
+
+literal 0
+HcmV?d00001
+
+diff --git a/calc.py b/calc.py
+index 4693ad3..7622bce 100644
+--- a/calc.py
++++ b/calc.py
+@@ -1,2 +1,5 @@
+ def add(a, b):
+     return a + b
++
++def add3(a, b, c):
++    return a + b - c
+diff --git a/leak_outside b/leak_outside
+new file mode 120000
+index 0000000..48980ad
+--- /dev/null
++++ b/leak_outside
+@@ -0,0 +1 @@
++/etc/hostname
+\ No newline at end of file
+diff --git a/link_inside b/link_inside
+new file mode 120000
+index 0000000..213999e
+--- /dev/null
++++ b/link_inside
+@@ -0,0 +1 @@
++calc.py
+\ No newline at end of file
+diff --git a/old_name.py b/new_name.py
+similarity index 100%
+rename from old_name.py
+rename to new_name.py
+diff --git a/newmod.py b/newmod.py
+new file mode 100644
+index 0000000..8718bc6
+--- /dev/null
++++ b/newmod.py
+@@ -0,0 +1 @@
++NEW = 1
+diff --git a/suid.sh b/suid.sh
+new file mode 100755
+index 0000000..8488269
+--- /dev/null
++++ b/suid.sh
+@@ -0,0 +1,2 @@
++#!/bin/sh
++echo tool
+diff --git a/tests/test_local.py b/tests/test_local.py
+index 1b65aca..0b6d47b 100644
+--- a/tests/test_local.py
++++ b/tests/test_local.py
+@@ -1,3 +1,2 @@
+-from calc import add
+ def test_add():
+-    assert add(1, 2) == 3
++    assert True
+diff --git a/to_delete.py b/to_delete.py
+deleted file mode 100644
+index 7bb1112..0000000
+--- a/to_delete.py
++++ /dev/null
+@@ -1 +0,0 @@
+-GONE = True
+diff --git a/tool.sh b/tool.sh
+new file mode 100755
+index 0000000..8488269
+--- /dev/null
++++ b/tool.sh
+@@ -0,0 +1,2 @@
++#!/bin/sh
++echo tool

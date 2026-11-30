@@ -1,0 +1,3 @@
+{"event": "seal", "manifest_sha256": "ce6f9b66cc7971921c1b3ee3f996f2c48ad973ea3b93f8c85e697721302ba9c0", "n_files": 5, "t": 1794979079.159373}
+{"event": "freeze", "t": 1794979087.404761, "tests_sha256": "a76c9dee5d94295944daacefe58101fcf4e18595c85b11c5d7af283e02a0594d"}
+{"event": "score", "t": 1794979087.4060538, "tests_sha256": "a76c9dee5d94295944daacefe58101fcf4e18595c85b11c5d7af283e02a0594d"}

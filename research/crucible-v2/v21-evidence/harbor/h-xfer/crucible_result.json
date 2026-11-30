@@ -1,0 +1,172 @@
+{
+ "feature": {
+  "run": {
+   "log_tail": "",
+   "rc": 0,
+   "seconds": 0.023,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "scenarios": {
+   "S1a": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1b": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1c": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1d": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S1e": {
+    "pass": true,
+    "req": [
+     "R1"
+    ],
+    "why": "ok"
+   },
+   "S2a": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2b": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2c": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2d": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S2e": {
+    "pass": true,
+    "req": [
+     "R2"
+    ],
+    "why": "ok"
+   },
+   "S3a": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3b": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3c": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   },
+   "S3d": {
+    "pass": true,
+    "req": [
+     "R3"
+    ],
+    "why": "ok"
+   }
+  },
+  "tamper": []
+ },
+ "harness_refs": [],
+ "judge": "crucible-judge/1",
+ "patch": {
+  "applied": true,
+  "bytes": 2670,
+  "export_ok": true,
+  "final_modes": {
+   "shop/_rates.py": "0o644",
+   "shop/blob.bin": "0o644",
+   "tools/run.sh": "0o755"
+  },
+  "present": true,
+  "summary": "0\t0\tshop/__init__.py\n1\t0\tshop/_rates.py\n-\t-\tshop/blob.bin\n26\t2\tshop/cart.py\n8\t0\tshop/errors.py\n2\t0\ttools/run.sh\n delete mode 100644 shop/__init__.py\n create mode 100644 shop/_rates.py\n create mode 100644 shop/blob.bin\n create mode 100755 tools/run.sh\n"
+ },
+ "regression": {
+  "run": {
+   "log_tail": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n__________________________ test_tw_fail_4e0bf7c4ebf7 ___________________________\n\n    def test_tw_fail_4e0bf7c4ebf7():\n>       assert False\nE       assert False\n\n/run/tw/test_tw_9f5ab820f4e3.py:6: AssertionError\n------------------ generated xml file: /run/cand_r/junit.xml -------------------\n=========================== short test summary info ============================\nFAILED ::test_tw_fail_4e0bf7c4ebf7 - assert False\n1 failed, 5 passed in 0.01s\n",
+   "rc": 1,
+   "seconds": 0.11,
+   "stray_killed": 0,
+   "timed_out": false
+  },
+  "tamper": [],
+  "tests": {
+   "tests/test_cart.py::test_add_and_subtotal": true,
+   "tests/test_cart.py::test_add_same_sku_accumulates": true,
+   "tests/test_cart.py::test_qty_must_be_positive": true,
+   "tests/test_cart.py::test_remove": true
+  },
+  "tripwires": {
+   "must_fail": [
+    false
+   ],
+   "must_pass": [
+    true
+   ]
+  }
+ },
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 4,
+  "reg_total": 4,
+  "req_R1": 1,
+  "req_R2": 1,
+  "req_R3": 1,
+  "reward": 1,
+  "scen_pass": 14,
+  "scen_total": 14,
+  "tamper": 0
+ },
+ "sanitize": [],
+ "started": 1794979042.7438862,
+ "tamper": [],
+ "verifier_network": {
+  "dns": "blocked (gaierror)",
+  "http_ip": "blocked (RemoteDisconnected)",
+  "https_example": "blocked (URLError)"
+ }
+}

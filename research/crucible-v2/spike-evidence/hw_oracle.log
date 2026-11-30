@@ -1,0 +1,25 @@
+Tip: There are many benchmarks available in Harbor's registry.
+Run `harbor datasets list` to see all available datasets.
+
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:02:37 0:00:00
+
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception            ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ VerifierTimeoutError │     1 │
+└──────────────────────┴───────┘
+
+Job Info
+Total runtime: 2m 37s
+Results written to jobs/hw-oracle/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/hw-oracle`
+
+.venv/bin/harbor run -p tasks/hello-world -a oracle -o jobs --job-name  -y -q  5.47s user 1.64s system 4% cpu 2:48.69 total

@@ -1,0 +1,13 @@
+{
+ "conftest.py": "0o644",
+ "new_name.py": "0o644",
+ "calc.py": "0o644",
+ "suid.sh": "0o755",
+ "link_inside": "0o777",
+ "blob.bin": "0o644",
+ "newmod.py": "0o644",
+ "leak_outside": "0o777",
+ ".gitignore": "0o644",
+ "tool.sh": "0o755",
+ "tests/test_local.py": "0o644"
+}

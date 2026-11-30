@@ -1,0 +1,12 @@
+{
+ "app": null,
+ "logs_artifacts": {},
+ "tests_dir": [
+  ".dockerignore",
+  "Dockerfile",
+  "hidden",
+  "pristine",
+  "probe.py",
+  "test.sh"
+ ]
+}

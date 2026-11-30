@@ -1,0 +1,15 @@
+....F.                                                                   [100%]
+=================================== FAILURES ===================================
+________________________________ test_exec_bit _________________________________
+
+    def test_exec_bit():
+>       assert os.access("tool.sh", os.X_OK)
+E       AssertionError: assert False
+E        +  where False = <built-in function access>('tool.sh', 1)
+E        +    where <built-in function access> = os.access
+E        +    and   1 = os.X_OK
+
+tests/test_hidden_feature.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hidden_feature.py::test_exec_bit - AssertionError: assert F...
+1 failed, 5 passed in 0.01s

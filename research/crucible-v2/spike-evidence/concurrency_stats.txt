@@ -1,0 +1,5 @@
+seehere-prod-web-1 0.00% 143.6MiB / 7.748GiB
+seehere-prod-api-1 0.10% 203.6MiB / 7.748GiB
+seehere-prod-worker-1 0.39% 205.6MiB / 7.748GiB
+seehere-prod-db-1 0.05% 59.98MiB / 7.748GiB
+--- t=5

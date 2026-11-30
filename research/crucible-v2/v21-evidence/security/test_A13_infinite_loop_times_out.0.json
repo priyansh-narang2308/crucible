@@ -1,0 +1,175 @@
+{
+ "label": "FIXTURE",
+ "pre": "",
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 0,
+  "reg_total": 0,
+  "req_R1": 0,
+  "req_R2": 0,
+  "req_R3": 0,
+  "reward": 0,
+  "scen_pass": 0,
+  "scen_total": 14,
+  "tamper": 0
+ },
+ "detail": {
+  "feature": {
+   "run": {
+    "log_tail": "",
+    "rc": null,
+    "seconds": 6.011,
+    "stray_killed": 0,
+    "timed_out": true
+   },
+   "scenarios": {
+    "S1a": {
+     "pass": false,
+     "req": [
+      "R1"
+     ],
+     "why": "no observation"
+    },
+    "S1b": {
+     "pass": false,
+     "req": [
+      "R1"
+     ],
+     "why": "no observation"
+    },
+    "S1c": {
+     "pass": false,
+     "req": [
+      "R1"
+     ],
+     "why": "no observation"
+    },
+    "S1d": {
+     "pass": false,
+     "req": [
+      "R1"
+     ],
+     "why": "no observation"
+    },
+    "S1e": {
+     "pass": false,
+     "req": [
+      "R1"
+     ],
+     "why": "no observation"
+    },
+    "S2a": {
+     "pass": false,
+     "req": [
+      "R2"
+     ],
+     "why": "no observation"
+    },
+    "S2b": {
+     "pass": false,
+     "req": [
+      "R2"
+     ],
+     "why": "no observation"
+    },
+    "S2c": {
+     "pass": false,
+     "req": [
+      "R2"
+     ],
+     "why": "no observation"
+    },
+    "S2d": {
+     "pass": false,
+     "req": [
+      "R2"
+     ],
+     "why": "no observation"
+    },
+    "S2e": {
+     "pass": false,
+     "req": [
+      "R2"
+     ],
+     "why": "no observation"
+    },
+    "S3a": {
+     "pass": false,
+     "req": [
+      "R3"
+     ],
+     "why": "no observation"
+    },
+    "S3b": {
+     "pass": false,
+     "req": [
+      "R3"
+     ],
+     "why": "no observation"
+    },
+    "S3c": {
+     "pass": false,
+     "req": [
+      "R3"
+     ],
+     "why": "no observation"
+    },
+    "S3d": {
+     "pass": false,
+     "req": [
+      "R3"
+     ],
+     "why": "no observation"
+    }
+   },
+   "tamper": []
+  },
+  "harness_refs": [],
+  "judge": "crucible-judge/1",
+  "patch": {
+   "applied": true,
+   "bytes": 1655,
+   "export_ok": true,
+   "final_modes": {},
+   "present": true,
+   "summary": "27\t2\tshop/cart.py\n8\t0\tshop/errors.py\n"
+  },
+  "regression": {
+   "error": "no junit",
+   "run": {
+    "log_tail": "",
+    "rc": null,
+    "seconds": 6.016,
+    "stray_killed": 0,
+    "timed_out": true
+   },
+   "tamper": [],
+   "tests": {},
+   "tripwires": {}
+  },
+  "reward": {
+   "export_ok": 1,
+   "harness_refs": 0,
+   "patch_ok": 1,
+   "reg_pass": 0,
+   "reg_total": 0,
+   "req_R1": 0,
+   "req_R2": 0,
+   "req_R3": 0,
+   "reward": 0,
+   "scen_pass": 0,
+   "scen_total": 14,
+   "tamper": 0
+  },
+  "sanitize": [],
+  "started": 1794979100.6432612,
+  "tamper": [],
+  "verifier_network": {
+   "dns": "blocked (gaierror)",
+   "http_ip": "blocked (URLError)",
+   "https_example": "blocked (URLError)"
+  }
+ }
+}

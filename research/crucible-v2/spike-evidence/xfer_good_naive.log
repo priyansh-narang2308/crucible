@@ -1,0 +1,23 @@
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:02:48 0:00:00
+
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0      │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 48s
+Results written to jobs/xfer-good-naive/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/xfer-good-naive`
+
+.venv/bin/harbor run -p tasks/xfer -a oracle -o jobs --job-name  -y -q  6.94s user 3.11s system 5% cpu 2:58.83 total

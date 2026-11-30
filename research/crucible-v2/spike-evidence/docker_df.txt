@@ -1,0 +1,5 @@
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          15        5         7.383GB   2.268GB (30%)
+Containers      7         4         1.298MB   311.3kB (23%)
+Local Volumes   43        5         4.343GB   4.222GB (97%)
+Build Cache     165       0         21.43GB   16.75GB

@@ -1,0 +1,26 @@
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+  1/1 N_Passed: 6.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:32 0:00:00
+
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃ N_Passed ┃ Reward ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━┩
+│      1 │          0 │    6.000 │  1.000 │
+└────────┴────────────┴──────────┴────────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1      │     1 │
+│ 6      │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 32s
+Results written to jobs/m-good-hard/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/m-good-hard`
+
+real 38.47
+user 6.06
+sys 2.12

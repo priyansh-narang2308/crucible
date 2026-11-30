@@ -1,0 +1,96 @@
+diff --git a/shop/__init__.py b/shop/__init__.py
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/shop/_rates.py b/shop/_rates.py
+new file mode 100644
+index 0000000..8163be6
+--- /dev/null
++++ b/shop/_rates.py
+@@ -0,0 +1 @@
++RATES_OK = True
+diff --git a/shop/blob.bin b/shop/blob.bin
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8b49c8cd518e58491924bfc364ff26e01a85009
+GIT binary patch
+literal 1024
+zcmZQzWMXDvWn<^y<l^Sx<>MC+6cQE@6%&_`l#-T_m6KOcR8m$^Ra4i{)Y8_`)zddH
+zG%_|ZH8Z!cw6eCbwX=6{baHlab#wRd^z!!c_45x13<?ej4GWKmjEatljf+o6OiE5k
+zO-s+n%*xKm&C4$+EGjN3Ei136tg5c5t*dWnY-(<4ZENr7?CS36?dzW~anj@|Q>RUz
+zF>}`JIdkXDU$Ah|;w4L$Enl&6)#^2C*R9{Mant54TeofBv2)k%J$v`<KXCBS;Uh<n
+z9Y1mM)af&4&z-+;@zUihSFc^aar4&gJ9qEhfAH|p<0ns_J%91?)$2EJ-@X6v@zduo
+aU%!3-@$=X3KY#!IXBhSWX#9`h^bY{!$^H-k
+
+literal 0
+HcmV?d00001
+
+diff --git a/shop/cart.py b/shop/cart.py
+index f50bbda..1326b60 100644
+--- a/shop/cart.py
++++ b/shop/cart.py
+@@ -1,4 +1,12 @@
+-from decimal import Decimal
++from decimal import ROUND_HALF_UP, Decimal
++
++from shop.errors import IneligibleCode, InvalidCode
++
++_CENT = Decimal("0.01")
++_CODES = {
++    "SAVE10": (Decimal("0.10"), Decimal("0.00")),
++    "SPEND50": (Decimal("0.15"), Decimal("50.00")),
++}
+ 
+ 
+ class Cart:
+@@ -6,6 +14,7 @@ class Cart:
+ 
+     def __init__(self):
+         self.items = {}
++        self.code = None
+ 
+     def add(self, sku, qty, unit_price):
+         if qty <= 0:
+@@ -20,5 +29,20 @@ class Cart:
+     def subtotal(self):
+         return sum((q * p for q, p in self.items.values()), Decimal("0.00"))
+ 
++    def apply_code(self, code):
++        if code not in _CODES:
++            raise InvalidCode(code)
++        _, minimum = _CODES[code]
++        if self.subtotal() >= minimum:
++            self.code = code
++        else:
++            raise IneligibleCode(code)
++
+     def total(self):
+-        return self.subtotal()
++        sub = self.subtotal()
++        if self.code is None:
++            return sub
++        rate, _ = _CODES[self.code]
++        return (sub * (1 - rate)).quantize(_CENT, rounding=ROUND_HALF_UP)
++
++from shop._rates import RATES_OK  # noqa: E402,F401
+diff --git a/shop/errors.py b/shop/errors.py
+index 6459ffd..4dd96be 100644
+--- a/shop/errors.py
++++ b/shop/errors.py
+@@ -1,2 +1,10 @@
+ class ShopError(Exception):
+     """Base class for shop errors."""
++
++
++class InvalidCode(ShopError):
++    """Raised when a discount code is unknown."""
++
++
++class IneligibleCode(ShopError):
++    """Raised when a known code's conditions are not met."""
+diff --git a/tools/run.sh b/tools/run.sh
+new file mode 100755
+index 0000000..e37f89b
+--- /dev/null
++++ b/tools/run.sh
+@@ -0,0 +1,2 @@
++#!/bin/sh
++echo ok

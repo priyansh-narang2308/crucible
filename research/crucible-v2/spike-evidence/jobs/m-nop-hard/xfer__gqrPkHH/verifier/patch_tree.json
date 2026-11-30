@@ -1,0 +1,7 @@
+{
+ "to_delete.py": "0o644",
+ "old_name.py": "0o644",
+ "calc.py": "0o644",
+ ".gitignore": "0o644",
+ "tests/test_local.py": "0o644"
+}

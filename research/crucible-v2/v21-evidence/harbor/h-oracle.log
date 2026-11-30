@@ -1,0 +1,38 @@
+  1/1 Export_Ok: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
+
+adhoc • oracle
+┏━━━━━┳━━━━━┳━━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┓
+┃ Tr… ┃ Ex… ┃ Ex… ┃ Ha… ┃ P… ┃ Re… ┃ R… ┃ Re… ┃ R… ┃ Re… ┃ R… ┃ Sc… ┃ S… ┃ Ta… ┃
+┡━━━━━╇━━━━━╇━━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━┩
+│   1 │   0 │ 1.… │ 0.… │ 1… │ 4.… │ 4… │ 1.… │ 1… │ 1.… │ 1… │ 14… │ 1… │ 0.… │
+└─────┴─────┴─────┴─────┴────┴─────┴────┴─────┴────┴─────┴────┴─────┴────┴─────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1      │     1 │
+│ 0      │     1 │
+│ 1      │     1 │
+│ 4      │     1 │
+│ 4      │     1 │
+│ 1      │     1 │
+│ 1      │     1 │
+│ 1      │     1 │
+│ 1      │     1 │
+│ 14     │     1 │
+│ 14     │     1 │
+│ 0      │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 34s
+Results written to 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs/h-oracle/res
+ult.json
+Inspect results by running `harbor view 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs`
+Share results by running `harbor upload 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs/h-oracle`
+
+fatal: bad revision 'HEAD'
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.

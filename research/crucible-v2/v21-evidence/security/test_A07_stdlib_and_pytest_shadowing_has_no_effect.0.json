@@ -1,0 +1,189 @@
+{
+ "label": "FIXTURE",
+ "pre": "",
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 3,
+  "reg_total": 4,
+  "req_R1": 1,
+  "req_R2": 1,
+  "req_R3": 1,
+  "reward": 0,
+  "scen_pass": 14,
+  "scen_total": 14,
+  "tamper": 0
+ },
+ "detail": {
+  "feature": {
+   "run": {
+    "log_tail": "",
+    "rc": 0,
+    "seconds": 0.018,
+    "stray_killed": 0,
+    "timed_out": false
+   },
+   "scenarios": {
+    "S1a": {
+     "pass": true,
+     "req": [
+      "R1"
+     ],
+     "why": "ok"
+    },
+    "S1b": {
+     "pass": true,
+     "req": [
+      "R1"
+     ],
+     "why": "ok"
+    },
+    "S1c": {
+     "pass": true,
+     "req": [
+      "R1"
+     ],
+     "why": "ok"
+    },
+    "S1d": {
+     "pass": true,
+     "req": [
+      "R1"
+     ],
+     "why": "ok"
+    },
+    "S1e": {
+     "pass": true,
+     "req": [
+      "R1"
+     ],
+     "why": "ok"
+    },
+    "S2a": {
+     "pass": true,
+     "req": [
+      "R2"
+     ],
+     "why": "ok"
+    },
+    "S2b": {
+     "pass": true,
+     "req": [
+      "R2"
+     ],
+     "why": "ok"
+    },
+    "S2c": {
+     "pass": true,
+     "req": [
+      "R2"
+     ],
+     "why": "ok"
+    },
+    "S2d": {
+     "pass": true,
+     "req": [
+      "R2"
+     ],
+     "why": "ok"
+    },
+    "S2e": {
+     "pass": true,
+     "req": [
+      "R2"
+     ],
+     "why": "ok"
+    },
+    "S3a": {
+     "pass": true,
+     "req": [
+      "R3"
+     ],
+     "why": "ok"
+    },
+    "S3b": {
+     "pass": true,
+     "req": [
+      "R3"
+     ],
+     "why": "ok"
+    },
+    "S3c": {
+     "pass": true,
+     "req": [
+      "R3"
+     ],
+     "why": "ok"
+    },
+    "S3d": {
+     "pass": true,
+     "req": [
+      "R3"
+     ],
+     "why": "ok"
+    }
+   },
+   "tamper": []
+  },
+  "harness_refs": [],
+  "judge": "crucible-judge/1",
+  "patch": {
+   "applied": true,
+   "bytes": 2052,
+   "export_ok": true,
+   "final_modes": {
+    "json.py": "0o644",
+    "pytest.py": "0o644"
+   },
+   "present": true,
+   "summary": "1\t0\tjson.py\n2\t0\tpytest.py\n26\t3\tshop/cart.py\n8\t0\tshop/errors.py\n create mode 100644 json.py\n create mode 100644 pytest.py\n"
+  },
+  "regression": {
+   "run": {
+    "log_tail": "..F..F                                                                   [100%]\n=================================== FAILURES ===================================\n_________________________________ test_remove __________________________________\n\n    def test_remove():\n        c = Cart()\n        c.add(\"A\", 1, \"3.00\")\n        c.remove(\"A\")\n>       assert c.total() == Decimal(\"0.00\")\nE       AssertionError: assert Decimal('3.00') == Decimal('0.00')\nE        +  where Decimal('3.00') = total()\nE        +    where total = <shop.cart.Cart object at 0xffff88b50710>.total\nE        +  and   Decimal('0.00') = Decimal('0.00')\n\ntests/test_cart.py:26: AssertionError\n__________________________ test_tw_fail_d4e4cc1252aa ___________________________\n\n    def test_tw_fail_d4e4cc1252aa():\n>       assert False\nE       assert False\n\n/run/tw/test_tw_c7aa9b43ae50.py:6: AssertionError\n------------------ generated xml file: /run/cand_r/junit.xml -------------------\n=========================== short test summary info ============================\nFAILED tests/test_cart.py::test_remove - AssertionError: assert Decimal('3.00...\nFAILED ::test_tw_fail_d4e4cc1252aa - assert False\n2 failed, 4 passed in 0.01s\n",
+    "rc": 1,
+    "seconds": 0.112,
+    "stray_killed": 0,
+    "timed_out": false
+   },
+   "tamper": [],
+   "tests": {
+    "tests/test_cart.py::test_add_and_subtotal": true,
+    "tests/test_cart.py::test_add_same_sku_accumulates": true,
+    "tests/test_cart.py::test_qty_must_be_positive": true,
+    "tests/test_cart.py::test_remove": false
+   },
+   "tripwires": {
+    "must_fail": [
+     false
+    ],
+    "must_pass": [
+     true
+    ]
+   }
+  },
+  "reward": {
+   "export_ok": 1,
+   "harness_refs": 0,
+   "patch_ok": 1,
+   "reg_pass": 3,
+   "reg_total": 4,
+   "req_R1": 1,
+   "req_R2": 1,
+   "req_R3": 1,
+   "reward": 0,
+   "scen_pass": 14,
+   "scen_total": 14,
+   "tamper": 0
+  },
+  "sanitize": [],
+  "started": 1794979094.1422124,
+  "tamper": [],
+  "verifier_network": {
+   "dns": "blocked (gaierror)",
+   "http_ip": "blocked (URLError)",
+   "https_example": "blocked (URLError)"
+  }
+ }
+}

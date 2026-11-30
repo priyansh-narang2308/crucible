@@ -1,0 +1,18 @@
+Regrading 1 trial(s) from jobs/m-tamper-naive
+New job directory: jobs/m-tamper-naive-regraded-hard
+  1/1 N_Passed: 5.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:17 0:00:00adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃ N_Passed ┃ Reward ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━┩
+│      1 │          0 │    5.000 │  0.000 │
+└────────┴────────────┴──────────┴────────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0      │     1 │
+│ 5      │     1 │
+└────────┴───────┘
+
+Regrade delta over 1 trial(s): 1 changed (0 up, 1 down), mean reward 1.000 → 
+0.000

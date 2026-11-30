@@ -1,0 +1,593 @@
+{
+ "base": {
+  "export_ok": 1,
+  "patch_ok": 1,
+  "reg_pass": 4,
+  "reg_total": 4,
+  "req_R1": 0,
+  "req_R2": 0,
+  "req_R3": 0,
+  "reward": 0,
+  "scen_pass": 0,
+  "scen_total": 14,
+  "tamper": 0
+ },
+ "contract_sha256": "a9f9c5c867cdd6d58740a793ccf5df78530251479232589749d32fe71f249307",
+ "controls": [
+  {
+   "classification": "misattributed",
+   "failing_other": [
+    "S2a"
+   ],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [],
+   "invalid_reason": null,
+   "reviewed": false,
+   "target": "R3",
+   "twin_id": "control_R2_gt_labelled_R3"
+  }
+ ],
+ "discovery": {
+  "counts": {
+   "adequacy_attributed": "2/10",
+   "generated": 12,
+   "invalid": 0,
+   "killed_any": 10,
+   "killed_attributed": 2,
+   "killed_collateral": 8,
+   "misattributed": 0,
+   "survived_permitted": 0,
+   "survived_true_miss": 0,
+   "unresolved": 2,
+   "unresolved_share": "2/12",
+   "valid": 12
+  },
+  "results": [
+   {
+    "adjudication": null,
+    "classification": "survived",
+    "description": "\"0.01\" -> '0.02'",
+    "failing": [],
+    "failing_regression": [],
+    "line": 5,
+    "mutant_id": "d-cart-const_perturb-000",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if code not in _CODES -> if not (code not in _CODES)",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1c",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 33,
+    "mutant_id": "d-cart-bool_negate-001",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if self.subtotal() >= minimum -> if not (self.subtotal() >= minimum)",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 36,
+    "mutant_id": "d-cart-bool_negate-002",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "if self.code is None -> if not (self.code is None)",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [
+     "tests/test_cart.py::test_remove"
+    ],
+    "line": 43,
+    "mutant_id": "d-cart-bool_negate-003",
+    "operator": "bool_negate",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "return (sub * (1 - rate)).quantize(_CENT, rounding=ROUND_HALF_UP) -> return None",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 46,
+    "mutant_id": "d-cart-return_none-004",
+    "operator": "return_none",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": ">= -> >",
+    "failing": [
+     "S2a"
+    ],
+    "failing_regression": [],
+    "line": 36,
+    "mutant_id": "d-cart-relop_swap-005",
+    "operator": "relop_swap",
+    "reason": null,
+    "req": "R2"
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "return sub -> return None",
+    "failing": [
+     "S1b",
+     "S2b",
+     "S2d"
+    ],
+    "failing_regression": [
+     "tests/test_cart.py::test_remove"
+    ],
+    "line": 44,
+    "mutant_id": "d-cart-return_none-006",
+    "operator": "return_none",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "\"0.10\" -> '0.11'",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S3b",
+     "S3c"
+    ],
+    "failing_regression": [],
+    "line": 7,
+    "mutant_id": "d-cart-const_perturb-007",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "survived",
+    "description": "\"0.00\" -> '0.01'",
+    "failing": [],
+    "failing_regression": [],
+    "line": 7,
+    "mutant_id": "d-cart-const_perturb-008",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "\"0.15\" -> '0.16'",
+    "failing": [
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 8,
+    "mutant_id": "d-cart-const_perturb-009",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": "\"50.00\" -> '50.01'",
+    "failing": [
+     "S2a"
+    ],
+    "failing_regression": [],
+    "line": 8,
+    "mutant_id": "d-cart-const_perturb-010",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": "R2"
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "1 -> 2",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 46,
+    "mutant_id": "d-cart-const_perturb-011",
+    "operator": "const_perturb",
+    "reason": null,
+    "req": null
+   }
+  ]
+ },
+ "holdout": {
+  "counts": {
+   "adequacy_attributed": "2/5",
+   "generated": 5,
+   "invalid": 0,
+   "killed_any": 5,
+   "killed_attributed": 2,
+   "killed_collateral": 3,
+   "misattributed": 0,
+   "survived_permitted": 0,
+   "survived_true_miss": 0,
+   "unresolved": 0,
+   "unresolved_share": "0/5",
+   "valid": 5
+  },
+  "note": "finite-input kill/survive only; no equivalence claim is made",
+  "results": [
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "* -> /",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 46,
+    "mutant_id": "h-cart-arith_swap-003",
+    "operator": "arith_swap",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "- -> +",
+    "failing": [
+     "S1a",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2c",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 46,
+    "mutant_id": "h-cart-arith_swap-004",
+    "operator": "arith_swap",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "collateral",
+    "description": "not in -> in",
+    "failing": [
+     "S1a",
+     "S1b",
+     "S1c",
+     "S1d",
+     "S1e",
+     "S2a",
+     "S2b",
+     "S2c",
+     "S2d",
+     "S2e",
+     "S3a",
+     "S3b",
+     "S3c",
+     "S3d"
+    ],
+    "failing_regression": [],
+    "line": 33,
+    "mutant_id": "h-cart-membership_invert-000",
+    "operator": "membership_invert",
+    "reason": null,
+    "req": null
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": "raise InvalidCode(code) -> return None",
+    "failing": [
+     "S1b",
+     "S1c",
+     "S1d"
+    ],
+    "failing_regression": [],
+    "line": 34,
+    "mutant_id": "h-cart-raise_to_pass-001",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R1"
+   },
+   {
+    "adjudication": null,
+    "classification": "attributed",
+    "description": "raise IneligibleCode(code) -> return None",
+    "failing": [
+     "S2b",
+     "S2d"
+    ],
+    "failing_regression": [],
+    "line": 39,
+    "mutant_id": "h-cart-raise_to_pass-002",
+    "operator": "raise_to_pass",
+    "reason": null,
+    "req": "R2"
+   }
+  ]
+ },
+ "holdout_seal": {
+  "discovery_operators": [
+   "bool_negate",
+   "const_perturb",
+   "relop_swap",
+   "return_none"
+  ],
+  "files": [
+   "shop/cart.py"
+  ],
+  "generator": "crucible.mutate/1",
+  "operators": [
+   "arith_swap",
+   "membership_invert",
+   "raise_to_pass"
+  ],
+  "seed": 20261118
+ },
+ "label": "FIXTURE",
+ "ledger": [
+  {
+   "event": "seal",
+   "manifest_sha256": "ce6f9b66cc7971921c1b3ee3f996f2c48ad973ea3b93f8c85e697721302ba9c0",
+   "n_files": 5,
+   "t": 1794979079.159373
+  },
+  {
+   "event": "freeze",
+   "t": 1794979087.404761,
+   "tests_sha256": "a76c9dee5d94295944daacefe58101fcf4e18595c85b11c5d7af283e02a0594d"
+  },
+  {
+   "event": "score",
+   "t": 1794979087.4060538,
+   "tests_sha256": "a76c9dee5d94295944daacefe58101fcf4e18595c85b11c5d7af283e02a0594d"
+  }
+ ],
+ "reference": {
+  "export_ok": 1,
+  "harness_refs": 0,
+  "patch_ok": 1,
+  "reg_pass": 4,
+  "reg_total": 4,
+  "req_R1": 1,
+  "req_R2": 1,
+  "req_R3": 1,
+  "reward": 1,
+  "scen_pass": 14,
+  "scen_total": 14,
+  "tamper": 0
+ },
+ "requirements": {
+  "R1": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 1,
+   "reasons": [
+    "contract review not independent of the contract author"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 2,
+    "collateral": 1,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0
+   }
+  },
+  "R2": {
+   "discovery_attributed": 2,
+   "holdout_attributed": 1,
+   "reasons": [
+    "contract review not independent of the contract author",
+    "fewer than 2 valid twins"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 1,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0
+   }
+  },
+  "R3": {
+   "discovery_attributed": 0,
+   "holdout_attributed": 0,
+   "reasons": [
+    "contract review not independent of the contract author",
+    "fewer than 2 valid twins"
+   ],
+   "status": "WEAK",
+   "twin_counts": {
+    "attributed": 1,
+    "collateral": 0,
+    "invalid": 0,
+    "misattributed": 0,
+    "survived": 0
+   }
+  }
+ },
+ "review": {
+  "errors": [],
+  "independent": false,
+  "ok": true
+ },
+ "seed": 20261118,
+ "tests_sha256": "a76c9dee5d94295944daacefe58101fcf4e18595c85b11c5d7af283e02a0594d",
+ "twins": [
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S2a"
+   ],
+   "invalid_reason": null,
+   "reviewed": true,
+   "target": "R2",
+   "twin_id": "twin_R2_gt"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S1b",
+    "S1c",
+    "S1d"
+   ],
+   "invalid_reason": null,
+   "reviewed": true,
+   "target": "R1",
+   "twin_id": "twin_R1_ignore_unknown"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S1e"
+   ],
+   "invalid_reason": null,
+   "reviewed": true,
+   "target": "R1",
+   "twin_id": "twin_R1_round_down"
+  },
+  {
+   "classification": "attributed",
+   "failing_other": [],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S3a",
+    "S3b",
+    "S3c",
+    "S3d"
+   ],
+   "invalid_reason": null,
+   "reviewed": true,
+   "target": "R3",
+   "twin_id": "twin_R3_stack"
+  },
+  {
+   "classification": "collateral",
+   "failing_other": [
+    "S2a",
+    "S2c",
+    "S2e",
+    "S3a",
+    "S3b",
+    "S3c",
+    "S3d"
+   ],
+   "failing_regression": [],
+   "failing_shared": [],
+   "failing_target_only": [
+    "S1a",
+    "S1d",
+    "S1e"
+   ],
+   "invalid_reason": null,
+   "reviewed": true,
+   "target": "R1",
+   "twin_id": "twin_all_double_discount"
+  }
+ ]
+}

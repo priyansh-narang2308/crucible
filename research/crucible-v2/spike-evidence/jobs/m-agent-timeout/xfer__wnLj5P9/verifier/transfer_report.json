@@ -1,0 +1,19 @@
+{
+ "app": null,
+ "logs_artifacts": {
+  "netprobe_agent.json": {
+   "mode": "0o644",
+   "type": "file",
+   "size": 145,
+   "sha256": "5f12c0bcfcf05c34"
+  }
+ },
+ "tests_dir": [
+  ".dockerignore",
+  "Dockerfile",
+  "hidden",
+  "pristine",
+  "probe.py",
+  "test.sh"
+ ]
+}

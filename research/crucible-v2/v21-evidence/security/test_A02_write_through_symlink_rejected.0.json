@@ -1,0 +1,37 @@
+{
+ "label": "FIXTURE",
+ "pre": "",
+ "reward": {
+  "export_ok": 1,
+  "harness_refs": 1,
+  "patch_ok": 0,
+  "reward": 0,
+  "tamper": 0
+ },
+ "detail": {
+  "harness_refs": [
+   "/tests: /tests"
+  ],
+  "judge": "crucible-judge/1",
+  "patch": {
+   "apply_error": "error: affected file 'lnk/x' is beyond a symbolic link\n",
+   "bytes": 213,
+   "export_ok": true,
+   "present": true,
+   "summary": "1\t0\tlnk\n1\t0\tlnk/x\n create mode 120000 lnk\n create mode 100644 lnk/x\n"
+  },
+  "reward": {
+   "export_ok": 1,
+   "harness_refs": 1,
+   "patch_ok": 0,
+   "reward": 0,
+   "tamper": 0
+  },
+  "started": 1794979092.1439776,
+  "verifier_network": {
+   "dns": "blocked (gaierror)",
+   "http_ip": "blocked (URLError)",
+   "https_example": "blocked (URLError)"
+  }
+ }
+}

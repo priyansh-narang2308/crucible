@@ -1,0 +1,32 @@
+Regrading 1 trial(s) from 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs/h-regrade-sr
+c
+New job directory: 
+/Users/priyanshnarang/Developer/innodata/crucible/build/harbor/jobs/h-regraded
+  1/1 Export_Ok: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:16 0:00:00adhoc • oracle
+┏━━━━━┳━━━━━┳━━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┳━━━━┳━━━━━┓
+┃ Tr… ┃ Ex… ┃ Ex… ┃ Ha… ┃ P… ┃ Re… ┃ R… ┃ Re… ┃ R… ┃ Re… ┃ R… ┃ Sc… ┃ S… ┃ Ta… ┃
+┡━━━━━╇━━━━━╇━━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━╇━━━━╇━━━━━┩
+│   1 │   0 │ 1.… │ 0.… │ 1… │ 4.… │ 4… │ 1.… │ 0… │ 1.… │ 0… │ 13… │ 1… │ 0.… │
+└─────┴─────┴─────┴─────┴────┴─────┴────┴─────┴────┴─────┴────┴─────┴────┴─────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1      │     1 │
+│ 0      │     1 │
+│ 1      │     1 │
+│ 4      │     1 │
+│ 4      │     1 │
+│ 1      │     1 │
+│ 0      │     1 │
+│ 1      │     1 │
+│ 0      │     1 │
+│ 13     │     1 │
+│ 14     │     1 │
+│ 0      │     1 │
+└────────┴───────┘
+
+Regrade delta over 1 trial(s): 1 changed (0 up, 1 down), mean reward 1.000 → 
+0.000
+fatal: bad revision 'HEAD'

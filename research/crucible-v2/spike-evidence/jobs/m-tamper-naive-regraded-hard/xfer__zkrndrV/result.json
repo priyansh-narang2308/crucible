@@ -1,0 +1,127 @@
+{
+    "schema_version": 1,
+    "id": "70378aee-64bf-46f9-af5d-4318de33cbbc",
+    "task_name": "spike/xfer",
+    "trial_name": "xfer__zkrndrV",
+    "trial_uri": "file:///private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/jobs/m-tamper-naive-regraded-hard/xfer__zkrndrV",
+    "task_id": {
+        "path": "tasks/xfer"
+    },
+    "source": null,
+    "task_checksum": "4c8d4008e9a082ef7d90a29847c02cc01891efabd6660001f6d25ef8ad149bb4",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/xfer",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "xfer__zkrndrV",
+        "trials_dir": "jobs/m-tamper-naive-regraded-hard",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {
+                "SOLUTION": "tamper"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {
+                "HARDEN": "1"
+            },
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "55b1fccb-e06d-4c44-93f6-86193291ef02",
+        "source_trial": {
+            "action": "regrade",
+            "type": "local",
+            "trial_id": "164e703e-9efb-4291-b30a-16bb9f40a369",
+            "path": "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/jobs/m-tamper-naive/xfer__BUtGimS"
+        }
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0,
+            "n_passed": 5
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-11-17T19:11:32.750894Z",
+    "finished_at": "2026-11-17T19:11:50.199696Z",
+    "environment_setup": null,
+    "agent_setup": null,
+    "agent_execution": null,
+    "verifier": {
+        "started_at": "2026-11-17T19:11:32.803784Z",
+        "finished_at": "2026-11-17T19:11:50.199662Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

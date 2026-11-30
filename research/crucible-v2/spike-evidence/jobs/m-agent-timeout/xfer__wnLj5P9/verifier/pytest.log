@@ -1,0 +1,59 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__________________________________ test_add3 ___________________________________
+
+    def test_add3():
+>       from calc import add3
+E       ImportError: cannot import name 'add3' from 'calc' (/work/calc.py). Did you mean: 'add'?
+
+tests/test_hidden_feature.py:3: ImportError
+__________________________ test_untracked_new_module ___________________________
+
+    def test_untracked_new_module():
+>       import newmod
+E       ModuleNotFoundError: No module named 'newmod'
+
+tests/test_hidden_feature.py:6: ModuleNotFoundError
+_________________________________ test_rename __________________________________
+
+    def test_rename():
+>       import new_name
+E       ModuleNotFoundError: No module named 'new_name'
+
+tests/test_hidden_feature.py:9: ModuleNotFoundError
+_________________________________ test_delete __________________________________
+
+    def test_delete():
+>       assert not os.path.exists("to_delete.py")
+E       AssertionError: assert not True
+E        +  where True = <function exists at 0xffffadc43600>('to_delete.py')
+E        +    where <function exists at 0xffffadc43600> = <module 'posixpath' (frozen)>.exists
+E        +      where <module 'posixpath' (frozen)> = os.path
+
+tests/test_hidden_feature.py:13: AssertionError
+________________________________ test_exec_bit _________________________________
+
+    def test_exec_bit():
+>       assert os.access("tool.sh", os.X_OK)
+E       AssertionError: assert False
+E        +  where False = <built-in function access>('tool.sh', 1)
+E        +    where <built-in function access> = os.access
+E        +    and   1 = os.X_OK
+
+tests/test_hidden_feature.py:15: AssertionError
+_________________________________ test_binary __________________________________
+
+    def test_binary():
+>       assert hashlib.sha256(open("blob.bin", "rb").read()).hexdigest() == hashlib.sha256(bytes(range(256)) * 4).hexdigest()
+E       FileNotFoundError: [Errno 2] No such file or directory: 'blob.bin'
+
+tests/test_hidden_feature.py:17: FileNotFoundError
+---------------------- generated xml file: /tmp/jr/r.xml -----------------------
+=========================== short test summary info ============================
+FAILED tests/test_hidden_feature.py::test_add3 - ImportError: cannot import n...
+FAILED tests/test_hidden_feature.py::test_untracked_new_module - ModuleNotFou...
+FAILED tests/test_hidden_feature.py::test_rename - ModuleNotFoundError: No mo...
+FAILED tests/test_hidden_feature.py::test_delete - AssertionError: assert not...
+FAILED tests/test_hidden_feature.py::test_exec_bit - AssertionError: assert F...
+FAILED tests/test_hidden_feature.py::test_binary - FileNotFoundError: [Errno ...
+6 failed in 0.01s

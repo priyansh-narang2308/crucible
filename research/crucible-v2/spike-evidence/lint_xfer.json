@@ -1,0 +1,23 @@
+[
+  {
+    "rule": "unpinned-image",
+    "path": "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/tasks/xfer/environment/Dockerfile",
+    "message": "FROM: Pin the external image to a SHA-256 digest.",
+    "line": 1,
+    "column": null
+  },
+  {
+    "rule": "root-agent",
+    "path": "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/tasks/xfer/task.toml",
+    "message": "agent.user: Agent user is omitted or root; configure a non-root user.",
+    "line": null,
+    "column": null
+  },
+  {
+    "rule": "unpinned-image",
+    "path": "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/tasks/xfer/tests/Dockerfile",
+    "message": "FROM: Pin the external image to a SHA-256 digest.",
+    "line": 1,
+    "column": null
+  }
+]

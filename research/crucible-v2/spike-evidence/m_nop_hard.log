@@ -1,0 +1,26 @@
+Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+  1/1 N_Passed: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:28 0:00:00
+
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃ N_Passed ┃ Reward ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━┩
+│      1 │          0 │    0.000 │  0.000 │
+└────────┴────────────┴──────────┴────────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0      │     1 │
+│ 0      │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 28s
+Results written to jobs/m-nop-hard/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/m-nop-hard`
+
+real 34.28
+user 5.46
+sys 2.27

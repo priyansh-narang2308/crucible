@@ -1,0 +1,4 @@
+{
+"https://pypi.org/simple/pytest/": "blocked",
+"https://example.com/": "blocked",
+"_": 0}

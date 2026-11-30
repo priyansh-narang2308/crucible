@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 613, in run
+    await self._prepare()
+  File "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/.venv/lib/python3.12/site-packages/harbor/trial/regrade.py", line 393, in _prepare
+    self._validate_regradable()
+  File "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/.venv/lib/python3.12/site-packages/harbor/trial/regrade.py", line 427, in _validate_regradable
+    self._validate_artifact_coverage()
+  File "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/.venv/lib/python3.12/site-packages/harbor/trial/regrade.py", line 472, in _validate_artifact_coverage
+    self._raise_artifact_coverage_error(problems)
+  File "/private/tmp/claude-501/-Users-priyanshnarang-Developer-innodata/e51fb4fd-a3ff-4105-b271-68d17f952c70/scratchpad/spikes/.venv/lib/python3.12/site-packages/harbor/trial/regrade.py", line 621, in _raise_artifact_coverage_error
+    raise RegradeError(
+harbor.trial.regrade.RegradeError: Task 'spike/xfer' cannot regrade source trial 'xfer__aCVRjwD': /app: collection failed in the source trial; the record does not contain it; /logs/artifacts/agent.patch: skipped in the source trial (host-path collision); the recorded bytes belong to a different artifact; /logs/artifacts/netprobe_agent.json: skipped in the source trial (host-path collision); the recorded bytes belong to a different artifact

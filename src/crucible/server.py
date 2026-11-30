@@ -36,7 +36,8 @@ def load_evidence() -> dict[str, Any]:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Crucible Workbench", description="Certified Coding-Task Factory for Harbor")
+    app = FastAPI(title="Crucible Workbench",
+                  description="Certified Coding-Task Factory for Harbor")
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
     data = load_evidence()
@@ -80,7 +81,8 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=404, detail="Tab not found")
         extra: dict[str, Any] = {}
         if tab_name == "inspector":
-            first_feature = data.get("tasks", [{}])[0].get("feature", "M3") if data.get("tasks") else "M3"
+            first_feature = data.get("tasks", [{}])[0].get(
+                "feature", "M3") if data.get("tasks") else "M3"
             extra["selected_task"] = tasks_by_feature.get(first_feature, {})
             extra["selected_feature"] = first_feature
         return render_tab_or_page(request, tab_name, extra)
@@ -89,7 +91,8 @@ def create_app() -> FastAPI:
     async def inspect_task(request: Request, feature_id: str):
         task = tasks_by_feature.get(feature_id)
         if not task:
-            raise HTTPException(status_code=404, detail=f"Task {feature_id} not found")
+            raise HTTPException(
+                status_code=404, detail=f"Task {feature_id} not found")
         extra = {"selected_task": task, "selected_feature": feature_id}
         return render_tab_or_page(request, "inspector", extra)
 
@@ -114,7 +117,8 @@ def create_app() -> FastAPI:
 
     @app.get("/api/certificate")
     async def get_certificate():
-        cert_path = ROOT / "evidence" / "phase-b" / "certificates" / "fixture_certify_docker.json"
+        cert_path = ROOT / "evidence" / "phase-b" / \
+            "certificates" / "fixture_certify_docker.json"
         if cert_path.exists():
             return JSONResponse(json.loads(cert_path.read_text()))
         return JSONResponse({"status": "no_certificate"})

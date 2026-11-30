@@ -1,0 +1,3 @@
+tasks/xfer/environment/Dockerfile:1 [unpinned-image] FROM: Pin the external image to a SHA-256 digest.
+tasks/xfer/task.toml [root-agent] agent.user: Agent user is omitted or root; configure a non-root user.
+tasks/xfer/tests/Dockerfile:1 [unpinned-image] FROM: Pin the external image to a SHA-256 digest.

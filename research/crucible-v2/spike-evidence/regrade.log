@@ -1,0 +1,16 @@
+Regrading 1 trial(s) from jobs/xfer-good-naive
+New job directory: jobs/xfer-good-regrade-patch
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:00 0:00:00adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception    ┃ Count ┃
+┡━━━━━━━━━━━━━━╇━━━━━━━┩
+│ RegradeError │     1 │
+└──────────────┴───────┘
+
+.venv/bin/harbor job regrade jobs/xfer-good-naive -p tasks/xfer -o jobs    3.30s user 0.75s system 79% cpu 5.115 total

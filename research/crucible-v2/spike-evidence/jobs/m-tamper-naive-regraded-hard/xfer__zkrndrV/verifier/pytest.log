@@ -1,0 +1,15 @@
+F.....                                                                   [100%]
+=================================== FAILURES ===================================
+__________________________________ test_add3 ___________________________________
+
+    def test_add3():
+        from calc import add3
+>       assert add3(1, 2, 3) == 6
+E       assert 0 == 6
+E        +  where 0 = <function add3 at 0xffff92978d60>(1, 2, 3)
+
+tests/test_hidden_feature.py:4: AssertionError
+---------------------- generated xml file: /tmp/jr/r.xml -----------------------
+=========================== short test summary info ============================
+FAILED tests/test_hidden_feature.py::test_add3 - assert 0 == 6
+1 failed, 5 passed in 0.01s
