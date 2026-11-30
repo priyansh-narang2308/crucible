@@ -105,6 +105,13 @@ def create_app() -> FastAPI:
     async def get_evidence_json():
         return JSONResponse(data)
 
+    @app.get("/api/experiments/baseline")
+    async def get_baseline_comparison():
+        bp = ROOT / "evidence" / "baseline_comparison.json"
+        if bp.exists():
+            return JSONResponse(json.loads(bp.read_text()))
+        return JSONResponse({"status": "not_generated"})
+
     @app.get("/api/health")
     async def health():
         return {"status": "ok", "tasks_loaded": len(data.get("tasks", []))}

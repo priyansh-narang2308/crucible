@@ -301,6 +301,7 @@ class OllamaProvider(Provider):
             "model": self.model,
             "prompt": prompt,
             "stream": False,
+            "think": False,
             "options": {"num_predict": max_tokens, "temperature": 0.2}
         }).encode("utf-8")
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
