@@ -1,0 +1,34 @@
+# Crucible API Budget Configuration
+# Enforced by crucible.llm.Budget before every live API call.
+# Calls that would risk exceeding max_usd are refused before dispatch.
+
+max_usd = 10.00
+per_call_max_output_tokens = 8000
+
+[pricing."claude-sonnet-5-5"]
+input_per_mtok = 3.00
+output_per_mtok = 15.00
+
+[pricing."claude-3-5-sonnet-20241022"]
+input_per_mtok = 3.00
+output_per_mtok = 15.00
+
+[pricing."gpt-4o"]
+input_per_mtok = 2.50
+output_per_mtok = 10.00
+
+[pricing."gpt-4o-mini"]
+input_per_mtok = 0.15
+output_per_mtok = 0.60
+
+[pricing."gemini-2.0-flash"]
+input_per_mtok = 0.10
+output_per_mtok = 0.40
+
+[pricing."gemini-1.5-pro"]
+input_per_mtok = 1.25
+output_per_mtok = 5.00
+
+[pricing."ollama"]
+input_per_mtok = 0.0
+output_per_mtok = 0.0

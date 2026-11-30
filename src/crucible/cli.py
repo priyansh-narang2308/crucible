@@ -187,8 +187,9 @@ def cmd_generate(a) -> int:
     if a.replay:
         prov = L.ReplayProvider(ledger, L.Cassette(Path(a.replay)), model=a.model)
     else:
-        budget = L.Budget.load(Path(a.budget or "budget.toml"))
-        prov = L.AnthropicProvider(ledger, budget, model=a.model, cassette=L.Cassette(wd / "cassette.json"))
+        budget = L.Budget.load(Path(a.budget or "budget.toml")) if getattr(a, "provider", "anthropic") != "ollama" else None
+        prov = L.resolve_provider(getattr(a, "provider", "anthropic"), ledger, budget=budget,
+                                  model=a.model, cassette=L.Cassette(wd / "cassette.json"))
     res = generate(prov, repo=Path(a.repo), seed=Path(a.seed).read_text(), workdir=wd)
     print(json.dumps(res, indent=1))
     return 0
@@ -206,9 +207,22 @@ def cmd_intake(a) -> int:
     return 0 if r["verdict"] != "BLOCK" else 2
 
 
+def cmd_serve(a) -> int:
+    import uvicorn
+    from crucible.server import create_app
+    app = create_app()
+    print(f"Starting Crucible Workbench at http://{a.host}:{a.port}")
+    uvicorn.run(app, host=a.host, port=a.port)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="crucible")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("serve", help="launch the Crucible Workbench UI (FastAPI + HTMX)")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.set_defaults(fn=cmd_serve)
     p = sub.add_parser("intake", help="read-only compatibility report for an unfamiliar repository")
     p.add_argument("repo"); p.add_argument("--out", default="intake")
     p.set_defaults(fn=cmd_intake)
@@ -259,6 +273,7 @@ def main(argv=None) -> int:
     for k in ("--repo", "--seed", "--workdir"):
         p.add_argument(k, required=True)
     p.add_argument("--budget"); p.add_argument("--replay"); p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument("--provider", default="anthropic", choices=["anthropic", "openai", "gemini", "ollama"])
     p.set_defaults(fn=cmd_generate)
     a = ap.parse_args(argv)
     return a.fn(a)

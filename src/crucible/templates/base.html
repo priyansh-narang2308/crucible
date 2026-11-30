@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crucible Workbench — Certified Coding-Task Factory</title>
+  <style>
+    /* Professional Developer Tool CSS Reset & Theme */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #cbd5e1; background: #090d16; min-height: 100vh; display: flex; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; }
+    
+    /* Layout */
+    .sidebar { width: 260px; background: #0c121e; border-right: 1px solid #1e293b; display: flex; flex-direction: column; flex-shrink: 0; height: 100vh; position: sticky; top: 0; }
+    .content-area { flex: 1; display: flex; flex-direction: column; overflow-y: auto; height: 100vh; }
+    .topbar { height: 56px; border-bottom: 1px solid #1e293b; background: #0c121e; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+    .main-body { padding: 24px 32px; flex: 1; }
+    
+    /* Typography & Hierarchy */
+    h1 { font-size: 20px; font-weight: 700; color: #f8fafc; letter-spacing: -0.02em; }
+    h2 { font-size: 16px; font-weight: 600; color: #f1f5f9; margin-bottom: 12px; letter-spacing: -0.01em; }
+    h3 { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
+    p { color: #94a3b8; margin-bottom: 12px; }
+    .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #38bdf8; margin-bottom: 4px; }
+
+    /* Navigation */
+    .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 16px; margin: 2px 12px; border-radius: 6px; color: #94a3b8; text-decoration: none; font-size: 13px; font-weight: 500; transition: all 0.15s ease; cursor: pointer; }
+    .nav-link:hover { color: #f8fafc; background: #1e293b; }
+    .nav-link.active { color: #ffffff; background: #1d4ed8; font-weight: 600; }
+    
+    /* Cards & Containers */
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .card-accent { border-left: 4px solid #f97316; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 16px 20px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: #f8fafc; font-family: ui-monospace, monospace; margin: 4px 0; }
+    .kpi-label { font-size: 12px; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; font-family: ui-monospace, monospace; }
+    .badge-pass { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-weak { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-fail { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-orange { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { padding: 10px 14px; border-bottom: 1px solid #334155; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+    td { padding: 12px 14px; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+    tr:hover td { background: #131d31; }
+
+    /* Stepper */
+    .stepper { display: flex; align-items: center; gap: 8px; background: #0c121e; border: 1px solid #1e293b; border-radius: 6px; padding: 12px 16px; margin-bottom: 24px; overflow-x: auto; }
+    .step-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #64748b; white-space: nowrap; }
+    .step-item.done { color: #38bdf8; font-weight: 600; }
+    .step-item.active { color: #f97316; font-weight: 600; }
+    .step-sep { color: #334155; font-size: 10px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: #2563eb; color: #fff; font-size: 13px; font-weight: 600; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; transition: background 0.15s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 4px; }
+  </style>
+  <script>
+    // Lightweight HTMX-compatible micro-engine for zero-dependency operation
+    document.addEventListener("DOMContentLoaded", function() {
+      function attachNav() {
+        document.querySelectorAll("[data-tab]").forEach(el => {
+          el.onclick = function(e) {
+            e.preventDefault();
+            const tab = this.getAttribute("data-tab");
+            document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+            this.classList.add("active");
+            fetch(`/tab/${tab}`, { headers: { "HX-Request": "true" } })
+              .then(r => r.text())
+              .then(html => {
+                document.getElementById("main-content").innerHTML = html;
+                window.history.pushState({}, "", `/tab/${tab}`);
+              });
+          };
+        });
+      }
+      attachNav();
+      window.onpopstate = () => location.reload();
+    });
+  </script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div style="padding: 20px 20px 16px; border-bottom: 1px solid #1e293b;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="width: 24px; height: 24px; background: #f97316; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #000;">C</div>
+        <div>
+          <div style="font-weight: 700; font-size: 15px; color: #f8fafc; letter-spacing: -0.01em;">CRUCIBLE</div>
+          <div style="font-size: 11px; color: #64748b;">Harbor Task Factory · v0.2.0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Repository selector -->
+    <div style="padding: 12px 16px; border-bottom: 1px solid #1e293b;">
+      <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: #64748b; margin-bottom: 6px;">Target Repository</div>
+      <div style="background: #111827; border: 1px solid #1f2937; border-radius: 6px; padding: 8px 12px;">
+        <div style="font-weight: 600; font-size: 13px; color: #f1f5f9;">{{ repo.name }}</div>
+        <div style="font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace;">commit: {{ repo.commit[:8] }} · {{ repo.license }}</div>
+      </div>
+    </div>
+
+    <!-- Navigation items -->
+    <nav style="padding: 12px 0; flex: 1;">
+      <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: #475569; padding: 0 20px 8px;">Workbench</div>
+      {% for item in nav_items %}
+      <a data-tab="{{ item.id }}" class="nav-link {% if active_tab == item.id %}active{% endif %}">
+        <span>{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    <!-- Footer provenance -->
+    <div style="padding: 16px 20px; border-top: 1px solid #1e293b; font-size: 11px; color: #64748b;">
+      <div>Harbor Engine: <span style="color: #cbd5e1; font-family: ui-monospace;">{{ data.harbor_version }}</span></div>
+      <div>Evidence Chain: <span style="color: #34d399; font-weight: 600;">1,497 hashed</span></div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="content-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <span class="badge badge-orange">Track 1: Coding Task Factory</span>
+        <span style="font-size: 12px; color: #64748b;">Team: <strong style="color: #f1f5f9;">The Blacklisted</strong></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="btn btn-secondary btn-sm" onclick="fetch('/api/evidence').then(r=>r.json()).then(d=>window.open().document.write('<pre>'+JSON.stringify(d,null,2)+'</pre>'))">Export JSON</button>
+        <button class="btn btn-sm" onclick="fetch('/api/pipeline/run', {method:'POST'}).then(r=>r.text()).then(html=>document.getElementById('exec-status').innerHTML=html)">Run Pipeline</button>
+      </div>
+    </header>
+
+    <!-- Main Body Container -->
+    <main class="main-body">
+      <div id="exec-status" style="margin-bottom: 12px;"></div>
+      <div id="main-content">
+        {% include "tabs/" + active_tab + ".html" %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

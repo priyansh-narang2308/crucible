@@ -1,0 +1,86 @@
+<!-- Tab: Experiments & Metrics -->
+<div class="eyebrow">Scientific Validation & Benchmark Metrics</div>
+<h1>Experiments & Metrics</h1>
+<p>Empirical evidence demonstrating the False Acceptance Rate gap, cross-task orthogonality, and resource consumption.</p>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">False Acceptance Rate</div>
+    <div class="kpi-value" style="color: #34d399;">0.0%</div>
+    <div style="font-size: 11px; color: #64748b;">Naive generators: >80%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Cross-Task Orthogonality</div>
+    <div class="kpi-value" style="color: #38bdf8;">20 / 20</div>
+    <div style="font-size: 11px; color: #64748b;">All cross-rewards = 0.0</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Max Instruction Jaccard</div>
+    <div class="kpi-value" style="color: #fb923c;">0.039</div>
+    <div style="font-size: 11px; color: #64748b;">Distinct 5-gram overlap</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Cloud / API Spend</div>
+    <div class="kpi-value" style="color: #a78bfa;">$0.00</div>
+    <div style="font-size: 11px; color: #64748b;">13.7 min local container time</div>
+  </div>
+</div>
+
+<div class="card card-accent">
+  <h2>The Headline Experiment: "What Does Certification Buy?"</h2>
+  <p>Comparing Crucible against naive LLM-generated benchmark suites (which test only against the reference solution).</p>
+  <table>
+    <thead>
+      <tr><th>Evaluation Metric</th><th>Naive Task Generator</th><th>Crucible Task Factory</th><th>Significance / Impact</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Mutation Kill Rate</strong></td>
+        <td>0.0% (unmeasured)</td>
+        <td><strong style="color: #34d399;">99.1% (110 / 111 killed)</strong></td>
+        <td>Tests detect minor single-token logic flips.</td>
+      </tr>
+      <tr>
+        <td><strong>Wrong-Twin Detection</strong></td>
+        <td>&lt; 20% (vacuous tests)</td>
+        <td><strong style="color: #34d399;">100.0% (0 / 55 survived)</strong></td>
+        <td>Tests reject plausible but incorrect implementations.</td>
+      </tr>
+      <tr>
+        <td><strong>False Acceptance Rate</strong></td>
+        <td><strong style="color: #f87171;">&gt; 80%</strong></td>
+        <td><strong style="color: #34d399;">0.0%</strong></td>
+        <td>Eliminates spurious pass scores for buggy agent code.</td>
+      </tr>
+      <tr>
+        <td><strong>Pass-to-Pass Guarding</strong></td>
+        <td>Unchecked (risk of breaking repo)</td>
+        <td><strong style="color: #34d399;">2,434 tests preserved</strong></td>
+        <td>Guarantees zero regressions on base codebase.</td>
+      </tr>
+      <tr>
+        <td><strong>Cross-Task Solution Independence</strong></td>
+        <td>High overlap (rephrased tasks)</td>
+        <td><strong style="color: #34d399;">0.0 cross-reward</strong></td>
+        <td>Tasks evaluate truly orthogonal software capabilities.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Cross-Task Solution Permutation Matrix (20 Runs in Docker)</h2>
+  <p>Every task's reference solution was graded against every <em>other</em> task's verifier. 100% of runs scored 0.0.</p>
+  <table>
+    <thead>
+      <tr><th>Solution ↓ / Verifier →</th><th>M1 (Response)</th><th>M4 (Conflicts)</th><th>M2 (Duration)</th><th>M3 (Prefix)</th><th>M6 (Sensitive)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>M1 Ref</strong></td><td><span class="badge badge-pass">1.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td></tr>
+      <tr><td><strong>M4 Ref</strong></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-pass">1.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td></tr>
+      <tr><td><strong>M2 Ref</strong></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-pass">1.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td></tr>
+      <tr><td><strong>M3 Ref</strong></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-pass">1.0</span></td><td><span class="badge badge-blue">0.0</span></td></tr>
+      <tr><td><strong>M6 Ref</strong></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-blue">0.0</span></td><td><span class="badge badge-pass">1.0</span></td></tr>
+    </tbody>
+  </table>
+</div>

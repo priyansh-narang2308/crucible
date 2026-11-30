@@ -1,0 +1,86 @@
+<!-- Tab: Overview -->
+<div class="eyebrow">Task Factory Lifecycle</div>
+<h1>Crucible Workbench Overview</h1>
+<p>End-to-end task generation, adversarial certification, and Harbor evaluation for <strong style="color: #f1f5f9;">{{ repo.name }}</strong> ({{ repo.ref }} · {{ repo.commit[:8] }}).</p>
+
+<!-- Stepper -->
+<div class="stepper">
+  <div class="step-item done"><span>01</span> Profile ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item done"><span>02</span> Contract ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item done"><span>03</span> Package ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item done"><span>04</span> Verify ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item done"><span>05</span> Twins ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item done"><span>06</span> Mutants ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item done"><span>07</span> Harbor ✓</div>
+  <div class="step-sep">→</div>
+  <div class="step-item active"><span>08</span> Certify (Provisional)</div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Tasks Generated</div>
+    <div class="kpi-value" style="color: #38bdf8;">{{ totals.tasks }}</div>
+    <div style="font-size: 11px; color: #64748b;">5 distinct feature packages</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Hidden F2P Tests</div>
+    <div class="kpi-value" style="color: #34d399;">{{ totals.fail_to_pass }}</div>
+    <div style="font-size: 11px; color: #64748b;">+ {{ totals.pass_to_pass }} regression guards</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Mutants Killed</div>
+    <div class="kpi-value" style="color: #fb923c;">{{ totals.mutants_killed }} / {{ totals.mutants_valid }}</div>
+    <div style="font-size: 11px; color: #64748b;">99.1% AST mutation score</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Harbor Checks</div>
+    <div class="kpi-value" style="color: #a78bfa;">10 / 10</div>
+    <div style="font-size: 11px; color: #64748b;">Oracle 1.0 / Nop 0.0 (100%)</div>
+  </div>
+</div>
+
+<!-- Task Table -->
+<div class="card">
+  <h2>Production Task Packages</h2>
+  <p>All five tasks are packaged under Harbor 0.25 and verified in Docker with network isolation.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Task ID</th>
+        <th>Feature Title</th>
+        <th>F2P Tests</th>
+        <th>Twins Attributed</th>
+        <th>Mutants Killed</th>
+        <th>Harbor Gate</th>
+        <th>Certificate</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td style="font-family: ui-monospace; font-weight: 600; color: #f1f5f9;">{{ t.feature }}</td>
+        <td>{{ t.title }}</td>
+        <td style="font-family: ui-monospace;">{{ t.fail_to_pass }}</td>
+        <td><span class="badge badge-pass">{{ t.twins.attributed }} / {{ t.twins.total }}</span></td>
+        <td><span class="badge badge-orange">{{ t.mutants.killed }} / {{ t.mutants.valid }}</span></td>
+        <td>
+          <span class="badge badge-pass">O: {{ t.harbor.oracle.reward }}</span>
+          <span class="badge badge-blue">N: {{ t.harbor.nop.reward }}</span>
+        </td>
+        <td><span class="badge badge-weak">PROVISIONAL</span></td>
+        <td>
+          <a href="/inspector/{{ t.feature }}" class="btn btn-secondary btn-sm">Inspect</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

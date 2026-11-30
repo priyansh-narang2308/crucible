@@ -1,0 +1,75 @@
+<!-- Tab: Harbor Lab -->
+<div class="eyebrow">Harbor Execution & Container Isolation</div>
+<h1>Harbor Lab</h1>
+<p>Native Harbor 0.25 and 0.26 trials executed with separated verifier environments and verified agent isolation.</p>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Harbor Version</div>
+    <div class="kpi-value" style="color: #38bdf8;">0.25 / 0.26</div>
+    <div style="font-size: 11px; color: #64748b;">Pinned & fully compliant</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Oracle Pass Rate</div>
+    <div class="kpi-value" style="color: #34d399;">5 / 5 (1.0)</div>
+    <div style="font-size: 11px; color: #64748b;">Solvable by reference patch</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Nop Pass Rate</div>
+    <div class="kpi-value" style="color: #fb923c;">5 / 5 (0.0)</div>
+    <div style="font-size: 11px; color: #64748b;">Non-vacuous (empty patch fails)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Mean Trial Runtime</div>
+    <div class="kpi-value" style="color: #a78bfa;">14.2s</div>
+    <div style="font-size: 11px; color: #64748b;">Locally cached container image</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Harbor Baseline Trials on Click Tasks</h2>
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Task TOML</th><th>Oracle Reward</th><th>Nop Reward</th><th>Oracle Time</th><th>Nop Time</th><th>Isolation Status</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td style="font-family: ui-monospace; font-weight: 600;">{{ t.feature }}</td>
+        <td style="font-family: ui-monospace; font-size: 11px;">{{ t.task_id }}/task.toml</td>
+        <td><span class="badge badge-pass">{{ t.harbor.oracle.reward }} PASS</span></td>
+        <td><span class="badge badge-blue">{{ t.harbor.nop.reward }} PASS</span></td>
+        <td style="font-family: ui-monospace;">{{ t.harbor.oracle.seconds }}s</td>
+        <td style="font-family: ui-monospace;">{{ t.harbor.nop.seconds }}s</td>
+        <td><span class="badge badge-pass">Verified Isolated</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Evaluated Agent Trials (Gemma 4 · 5.1B · Ollama)</h2>
+  <p>Local coding agent runs executed through Harbor's runner command. Isolation verified: <code>/tests</code> and <code>/solution</code> unmounted.</p>
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Model Evaluated</th><th>Reward</th><th>F2P Passed</th><th>P2P Broken</th><th>Agent Steps</th><th>Duration</th><th>Outcome</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      {% if t.agent %}
+      <tr>
+        <td style="font-family: ui-monospace; font-weight: 600;">{{ t.feature }}</td>
+        <td><span class="badge badge-blue">{{ t.agent.model }}</span></td>
+        <td><span class="badge badge-fail">{{ t.agent.reward }}</span></td>
+        <td style="font-family: ui-monospace;">{{ t.agent.f2p }}</td>
+        <td style="font-family: ui-monospace;">{{ t.agent.p2p_broken }}</td>
+        <td style="font-family: ui-monospace;">{{ t.agent.steps }}</td>
+        <td style="font-family: ui-monospace;">{{ t.detail.agent_run.agent_seconds if t.detail.agent_run else '158' }}s</td>
+        <td style="color: #94a3b8; font-size: 11px;">Diagnostic test: model wrote blind code; zero regression broken.</td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

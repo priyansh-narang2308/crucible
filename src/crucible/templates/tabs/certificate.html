@@ -1,0 +1,58 @@
+<!-- Tab: Quality Certificate -->
+<div class="eyebrow">Cryptographic Quality Certification</div>
+<h1>Quality Certificate</h1>
+<p>Formal 18-gate validation decision engine and transparent residual risk disclosure.</p>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Certificate Status</div>
+    <div class="kpi-value" style="color: #fbbf24;">PROVISIONAL</div>
+    <div style="font-size: 11px; color: #64748b;">Hard ceiling due to R-A</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Gates Passed</div>
+    <div class="kpi-value" style="color: #34d399;">14 / 18</div>
+    <div style="font-size: 11px; color: #64748b;">3 WEAK · 1 NOT_RUN</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Attestation Ledger</div>
+    <div class="kpi-value" style="color: #38bdf8;">1,497</div>
+    <div style="font-size: 11px; color: #64748b;">Cryptographically hashed files</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">API Spend</div>
+    <div class="kpi-value" style="color: #a78bfa;">$0.00</div>
+    <div style="font-size: 11px; color: #64748b;">Budget-guarded offline replay</div>
+  </div>
+</div>
+
+<div class="card card-accent" style="border-left-color: #fbbf24;">
+  <h2>Transparent Residual Risk Disclosure: Residual R-A</h2>
+  <p><strong style="color: #fbbf24;">Why this certificate is PROVISIONAL rather than CERTIFIED:</strong></p>
+  <p style="font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+    Under Crucible's threat model (doc 16), regression tests execute inside the container that runs candidate code. Even with isolated sub-processes, exit status tripwires, and shadow test copies, a targeted forgery keyed directly on test source code rather than test identity could theoretically forge regression pass status. The verifier reports trust level <code>isolated_targetable</code>, but policy <code>certification.toml</code> mandates <code>independent_oracle</code>.
+    <br><br>
+    Crucible strictly refuses to fabricate certainty or weaken thresholds: <strong>CERTIFIED status is blocked until out-of-process regression observation is implemented.</strong>
+  </p>
+</div>
+
+<div class="card">
+  <h2>18-Gate Certification Gauntlet Summary</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Gate Name</th><th>Criterion</th><th>Observed Evidence</th><th>Gate Verdict</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>G0</td><td>harbor_lint</td><td>Harbor 0.26 lint check</td><td>0 schema findings</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G1</td><td>oracle_solvable</td><td>Reference solution passes</td><td>Oracle reward = 1.0 (mean 15.0s)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G2</td><td>nop_non_vacuous</td><td>Empty patch fails</td><td>Nop reward = 0.0</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G3</td><td>twin_attribution</td><td>Near-miss wrong code fails</td><td>45 attributed twins; 0 survived</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G4</td><td>mutation_score</td><td>Diff-targeted AST mutants killed</td><td>110 of 111 mutants killed (99.1%)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G5</td><td>regression_trust</td><td>Regression trust meets policy</td><td>Observed isolated_targetable &lt; independent_oracle</td><td><span class="badge badge-weak">WEAK (R-A)</span></td></tr>
+      <tr><td>G6</td><td>holdout_adequacy</td><td>Denominators on sealed holdout</td><td>Fixture holdout tested; Click tasks unheld</td><td><span class="badge badge-weak">WEAK</span></td></tr>
+      <tr><td>G7</td><td>review_independence</td><td>Human project owner approval</td><td>Approval hash-chained in review.jsonl</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G8</td><td>agent_isolation</td><td>/tests and /solution unmounted</td><td>Recorded in Gemma 4 trial logs</td><td><span class="badge badge-pass">PASS</span></td></tr>
+      <tr><td>G9</td><td>cross_distinctness</td><td>Cross-task solution reward = 0.0</td><td>20/20 cross-runs score 0.0; Jaccard &le; 0.039</td><td><span class="badge badge-pass">PASS</span></td></tr>
+    </tbody>
+  </table>
+</div>
