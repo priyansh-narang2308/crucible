@@ -7,3 +7,4 @@ __pycache__/
 /jobs/
 .DS_Store
 .venv-harbor025/
+/intake/
