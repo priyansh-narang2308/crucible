@@ -58,6 +58,14 @@ def test_api_endpoints(client):
     assert r_ev.status_code == 200
     assert "tasks" in r_ev.json()
 
+    r_base = client.get("/api/experiments/baseline")
+    assert r_base.status_code == 200
+    assert "Headline Experiment" in r_base.text
+
+    r_cert = client.get("/api/certificate")
+    assert r_cert.status_code == 200
+    assert "task_status" in r_cert.json()
+
     r_pipe = client.post("/api/pipeline/run")
     assert r_pipe.status_code == 200
     assert "Pipeline Execution Active" in r_pipe.text

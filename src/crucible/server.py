@@ -112,6 +112,13 @@ def create_app() -> FastAPI:
             return JSONResponse(json.loads(bp.read_text()))
         return JSONResponse({"status": "not_generated"})
 
+    @app.get("/api/certificate")
+    async def get_certificate():
+        cert_path = ROOT / "evidence" / "phase-b" / "certificates" / "fixture_certify_docker.json"
+        if cert_path.exists():
+            return JSONResponse(json.loads(cert_path.read_text()))
+        return JSONResponse({"status": "no_certificate"})
+
     @app.get("/api/health")
     async def health():
         return {"status": "ok", "tasks_loaded": len(data.get("tasks", []))}
