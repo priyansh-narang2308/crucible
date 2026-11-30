@@ -54,7 +54,7 @@ def create_app() -> FastAPI:
         {"id": "experiments", "label": "Experiments & Metrics", "icon": "bar-chart-2"},
     ]
 
-    def render_tab_or_page(request: Request, tab_name: str, extra_ctx: dict | None = None) -> HTMLResponse:
+    def render_tab_or_page(request: Request, tab_name: str, extra_ctx: dict | None = None) -> Any:
         is_htmx = request.headers.get("HX-Request") == "true"
         ctx = {
             "request": request,
@@ -66,9 +66,13 @@ def create_app() -> FastAPI:
             "active_tab": tab_name,
             **(extra_ctx or {})
         }
-        if is_htmx:
-            return templates.TemplateResponse(request=request, name=f"tabs/{tab_name}.html", context=ctx)
-        return templates.TemplateResponse(request=request, name="base.html", context=ctx)
+        template_name = f"tabs/{tab_name}.html" if is_htmx else "base.html"
+        try:
+            # Modern Starlette (>= 0.28): request is a required keyword or first positional argument
+            return templates.TemplateResponse(request=request, name=template_name, context=ctx)  # type: ignore[call-arg]
+        except TypeError:
+            # Legacy Starlette (<= 0.27): name is first argument, request is extracted from context dict
+            return templates.TemplateResponse(template_name, ctx)
 
     @app.get("/", response_class=HTMLResponse)
     async def index(request: Request):
