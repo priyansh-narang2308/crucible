@@ -20,7 +20,7 @@
 |---|---|---|
 | **Official Presentation Deck** | 10-slide deck matching the hackathon template with live clickable links and zero placeholders. | [presentation/Crucible.pptx](presentation/Crucible.pptx) · [Slide Previews](presentation/previews/) |
 | **Runnable Source Code & CLI** | Full engine (`crucible` CLI), multi-provider LLM runtime, and Docker sandbox integration. | [src/crucible/](src/crucible/) · [CLI Reference](#cli-reference) |
-| **Sample Task Packages** | Five non-trivial feature tasks generated from `pallets/click 8.5.1` with hidden tests. | [evidence/phase-a/build/](evidence/phase-a/build/) · [Task Details](#five-certified-sample-tasks-palletsclick-851) |
+| **Sample Task Packages** | Five non-trivial feature tasks generated from `pallets/click 8.5.1` with hidden tests. | [evidence/phase-f/click/](evidence/phase-f/click/) · [Task Details](#five-certified-sample-tasks-palletsclick-851) |
 | **Validation Evidence** | 1,497 hashed evidence files in `PRESERVED_EVIDENCE.sha256`; ref 1.0, empty patch 0.0, 99.1% kill rate. | [evidence/](evidence/) · [Cryptographic Certificates](evidence/phase-b/certificates/) |
 | **Technical Documentation** | 16 comprehensive phase reports, threat model disclosures, and Harbor guides. | [docs/](docs/) · [research/](research/) |
 | **Crucible Workbench UI** | Server-rendered FastAPI + HTMX interactive developer console with real-time runner. | [Workbench Guide](#launch-the-crucible-workbench-ui) · [tests/ui/](tests/ui/) |
