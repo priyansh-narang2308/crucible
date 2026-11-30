@@ -1,100 +1,119 @@
 # Crucible
 
-**A Certified Coding-Task Factory for Harbor**  
-*Innodata Frontier AI Hackathon 2026 · Track 1: Coding Task Factory*  
-**Team:** The Blacklisted · **Team Leader:** Priyansh Narang  
-**Repository:** [https://github.com/priyansh-narang2308/crucible](https://github.com/priyansh-narang2308/crucible)
+**A coding-task factory that tests its own tests.**
+
+Crucible turns an existing repository into Harbor-ready feature-development tasks, then challenges each task's hidden tests with deliberately wrong implementations before any AI coding agent is evaluated on it.
 
 [![CI](https://github.com/priyansh-narang2308/crucible/actions/workflows/ci.yml/badge.svg)](https://github.com/priyansh-narang2308/crucible/actions/workflows/ci.yml)
-[![Harbor Compatible](https://img.shields.io/badge/Harbor-0.25%20%7C%200.26-blue)](https://github.com/laude-institute/harbor)
 [![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/)
-[![Tests](https://img.shields.io/badge/tests-284%20passed-brightgreen)](tests/)
-[![Evidence Preserved](https://img.shields.io/badge/evidence-1%2C497%20hashed%20artifacts-success)](evidence/)
-[![Mutation Score](https://img.shields.io/badge/mutation%20score-99.1%25%20killed-orange)](evidence/phase-b/certificates/)
+[![Harbor](https://img.shields.io/badge/Harbor-0.25.x-blue)](https://www.harborframework.com/)
+
+Innodata Frontier AI Hackathon 2026 · Track 1: Coding Task Factory · Team **The Blacklisted**
+
+| | |
+|---|---|
+| Target repository | [`pallets/click`](https://github.com/pallets/click) 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
+| Sample tasks | 5 Harbor task packages in [`evidence/phase-f/click/`](evidence/phase-f/click/) |
+| Demo video | [youtu.be/-V3OrllN480](https://youtu.be/-V3OrllN480) (4:05) |
+| Presentation | [`presentation/Crucible.pptx`](presentation/Crucible.pptx) |
+| Documentation | [`docs/`](docs/) |
 
 ---
 
-## Deliverables & Competition Artifacts
+## The problem
 
-| Deliverable | Description | Direct Links |
+A benchmark task is only as good as its hidden tests. If the tests miss a requirement, an incorrect implementation still passes, and the benchmark rewards broken code. This is most likely when the same process writes both the reference solution and the tests, because the tests inherit the solution's blind spots.
+
+## The approach
+
+Crucible builds the reference solution and the hidden tests independently from a written contract. It then attacks the tests:
+
+- **Wrong twins:** near-miss implementations that each break exactly one contract requirement. A task's tests must fail every twin, and the failure must point to the requirement that was broken.
+- **Mutation testing:** automated code mutants of the reference solution, which the tests must also reject.
+- **Regression guards:** the repository's existing test suite, which must still pass.
+
+Only a task that survives all of this is packaged for Harbor and given a quality certificate. The certificate lists any remaining risk instead of hiding it.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    R[Target repository<br/>pinned commit] --> I
+
+    subgraph S1[1 · Repository intelligence]
+        I[Intake & compatibility] --> P[Profile & Docker test census<br/>3 runs, flaky detection]
+        P --> D[Feature discovery<br/>cited candidates]
+        D --> H{Human approval}
+    end
+
+    H --> C[Contract<br/>numbered requirements]
+
+    subgraph S2[2 · Independent construction]
+        C --> RB[Reference builder]
+        C --> TB[Test builder]
+        RB -.isolated.- TB
+    end
+
+    RB --> G
+    TB --> G
+
+    subgraph S3[3 · Adversarial validation]
+        G[Hidden tests + regression guards] --> W[Wrong twins<br/>one requirement broken each]
+        G --> M[Mutation testing]
+        W --> A[Per-requirement attribution]
+        M --> A
+    end
+
+    A --> K[Harbor task package<br/>instruction · solution · tests · Dockerfile · task.toml]
+
+    subgraph S4[4 · Harbor execution]
+        K --> O[Oracle agent: must score 1.0]
+        K --> N[Nop agent: must score 0.0]
+        K --> AG[Evaluated agents]
+    end
+
+    O --> Q[Quality certificate<br/>18 gates · residual risks]
+    N --> Q
+    AG --> Q
+    Q --> E[(Hashed evidence)]
+```
+
+| Stage | Module(s) in `src/crucible/` | Output |
 |---|---|---|
-| **Official Presentation Deck** | 10-slide deck matching the hackathon template with live clickable links and zero placeholders. | [presentation/Crucible.pptx](presentation/Crucible.pptx) · [Slide Previews](presentation/previews/) |
-| **Runnable Source Code & CLI** | Full engine (`crucible` CLI), multi-provider LLM runtime, and Docker sandbox integration. | [src/crucible/](src/crucible/) · [CLI Reference](#cli-reference) |
-| **Sample Task Packages** | Five non-trivial feature tasks generated from `pallets/click 8.5.1` with hidden tests. | [evidence/phase-f/click/](evidence/phase-f/click/) · [Task Details](#five-certified-sample-tasks-palletsclick-851) |
-| **Validation Evidence** | 1,497 hashed evidence files in `PRESERVED_EVIDENCE.sha256`; ref 1.0, empty patch 0.0, 99.1% kill rate. | [evidence/](evidence/) · [Cryptographic Certificates](evidence/phase-b/certificates/) |
-| **Technical Documentation** | 16 comprehensive phase reports, threat model disclosures, and Harbor guides. | [docs/](docs/) · [research/](research/) |
-| **Crucible Workbench UI** | Server-rendered FastAPI + HTMX interactive developer console with real-time runner. | [Workbench Guide](#launch-the-crucible-workbench-ui) · [tests/ui/](tests/ui/) |
+| Repository intelligence | `intake.py`, `profile.py`, `intel.py`, `discover.py` | Compatibility report, test census, cited feature candidates |
+| Contract and construction | `contract.py`, `specfactory.py`, `roles.py` | Contract, reference patch, hidden tests |
+| Adversarial validation | `twingen.py`, `mutate.py`, `attribution.py`, `holdout.py`, `repair.py` | Twin and mutant results, requirement attribution |
+| Packaging and Harbor | `package.py`, `harborx/`, `verifier/`, `agents/` | Harbor task directory, trial results |
+| Certification and review | `certify.py`, `policy.py`, `review.py`, `residuals.py`, `report.py` | Certificate, review log, report |
+| Model runtime | `llm.py` | Provider interface (Anthropic, OpenAI, Gemini, Ollama, offline replay) with a cost ledger and budget |
+| Workbench | `server.py`, `templates/` | Local web console (FastAPI + Jinja2) |
 
----
+## Results on pallets/click 8.5.1
 
-## Why Crucible Wins Track 1
+| Task | Harbor task ID | Feature | Files changed | Feature tests |
+|---|---|---|---|:---:|
+| M1 | `click-response-files` | Response files (`@args.txt` expands to arguments) | `core.py` | 22 |
+| M2 | `click-duration-type` | `Duration` parameter type | `types.py`, `__init__.py` | 23 |
+| M3 | `click-choice-prefix` | Opt-in unique-prefix matching for `Choice` | `types.py` | 18 |
+| M4 | `click-option-conflicts` | Mutually exclusive options (`conflicts_with`) | `core.py`, `types.py` | 19 |
+| M6 | `click-sensitive-options` | Sensitive options that never show their value | `core.py` | 15 |
 
-Most coding benchmark factories rely on **circular generation**: an LLM is prompted to produce code and unit tests simultaneously. When the LLM makes an architectural omission, its generated tests mirror the exact same misconception. AI agents being evaluated can then pass the shallow test suite with broken or incomplete implementations.
+Across all five tasks:
 
-**Crucible breaks circular generation by attacking its own tests:**
+| Check | Result |
+|---|---|
+| Existing Click tests used as regression guards | 2,434, stable over 3 Docker census runs, 0 flaky |
+| Wrong twins | 55 tested, **0 survived** (45 caught by the targeted requirement, 10 by others) |
+| Code mutants | **110 of 111 killed**. The survivor is an error-message wording the contract leaves unspecified. |
+| Harbor 0.25.0 oracle agent | 1.0 on every task |
+| Harbor 0.25.0 nop agent | 0.0 on every task |
+| Cross-task independence | No shared feature tests between any pair of tasks |
 
-```
-Existing Codebase (pallets/click)
-               │
-               ▼
-   [01] Repository Intelligence (AST parsing, test census, candidate scoring)
-               │
-               ▼
-   [02] Dual-Blind Task Construction (Independent Reference + Hidden Tests)
-               │
-               ▼
-   [03] Adversarial Validation Gauntlet
-        ├── Targeted Wrong Twins (Omit exactly 1 requirement -> must be caught)
-        ├── AST Mutation Testing (Mutate operators & logic -> 99.1% killed)
-        └── Regression Census (2,434 baseline tests -> 0 regressions)
-               │
-               ▼
-   [04] Native Harbor Packaging (Harbor 0.25 & 0.26 separate verifiers)
-               │
-               ▼
-   [05] Cryptographic Quality Certification (18 formal verification gates)
-```
-
-### Empirical Comparison: Crucible vs Naive Prompt Baseline
-
-We executed an empirical benchmark comparing tasks generated by Crucible against standard naive single-prompt generation across all five Click feature tasks:
-
-| Evaluation Dimension | Naive Prompt Generation | Crucible Adversarial Engine | Concrete Impact |
-|---|---|---|---|
-| **Wrong Twin Catch Rate** | 67.3% (37 / 55 caught) | **100.0% (55 / 55 caught)** | Crucible caught all 55 single-requirement omissions; zero survived. |
-| **AST Mutation Score** | 64.9% (72 / 111 killed) | **99.1% (110 / 111 killed)** | Crucible tests detected 38 mutant flaws that passed naive suites. |
-| **False Acceptance Rate** | 32.7% false passes | **0.0% false passes** | Naive benchmarks reward agents for broken code 1 in 3 times. |
-| **Separate Verifier Tamper Test** | FAILED (Reward 1.0 on `m_tamper`) | **PASSED (Reward 0.0 on `m_tamper`)** | Injected sabotage mutant bypassed naive verifier; caught by Crucible. |
-| **Harbor Oracle Gate** | 1.0 (5/5) | **1.0 (5/5)** | Reference solutions cleanly pass all tests. |
-| **Harbor Nop Gate** | 0.0 (5/5) | **0.0 (5/5)** | Empty solutions score zero. |
-| **Incremental API Cost** | Variable cloud API calls | **$0.00 (Offline deterministic replay)** | Fully reproducible offline without paid cloud vendor dependencies. |
-
----
-
-## Five Certified Sample Tasks (pallets/click 8.5.1)
-
-All five sample tasks represent real, non-trivial feature extensions across multiple source files:
-
-| Task ID | Feature Name | Modified Modules | Requirements | Twins Caught | Mutants Killed | Oracle / Nop |
-|---|---|---|:---:|:---:|:---:|:---:|
-| **M1** | `click-response-files` | `parser.py`, `core.py` | 5 | 11 / 11 (100%) | 22 / 22 (100%) | 1.0 / 0.0 |
-| **M2** | `click-duration-type` | `types.py` | 5 | 11 / 11 (100%) | 22 / 22 (100%) | 1.0 / 0.0 |
-| **M3** | `click-choice-prefix` | `types.py`, `core.py` | 4 | 11 / 11 (100%) | 22 / 22 (100%) | 1.0 / 0.0 |
-| **M4** | `click-option-conflicts` | `core.py` | 5 | 11 / 11 (100%) | 22 / 23 (95.7%) | 1.0 / 0.0 |
-| **M6** | `click-sensitive-options` | `core.py`, `formatting.py` | 5 | 11 / 11 (100%) | 22 / 22 (100%) | 1.0 / 0.0 |
-| **Total** | | | **24** | **55 / 55 (100%)** | **110 / 111 (99.1%)** | **100% Pass** |
-
----
+The source data is in [`evidence/baseline_comparison.json`](evidence/baseline_comparison.json) and [`evidence/phase-f/click/`](evidence/phase-f/click/).
 
 ## Quickstart
 
-### Prerequisites
-- Python 3.12 (`>=3.12,<3.13`)
-- `uv` package manager (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
-- Docker Desktop (optional for deterministic unit tests; required for container execution)
-
-### 1. Installation
-Clone the repository and sync virtual environment dependencies:
+**Requirements:** Python 3.12, [uv](https://docs.astral.sh/uv/). Docker and Harbor 0.25.x are needed only for container and Harbor runs.
 
 ```bash
 git clone https://github.com/priyansh-narang2308/crucible.git
@@ -102,105 +121,64 @@ cd crucible
 uv sync
 ```
 
-### 2. Run the Verification Test Suite
-Execute the 284 deterministic unit, engine, policy, and UI tests in ~35 seconds:
+Run the deterministic test suite (no Docker or network needed):
 
 ```bash
 uv run pytest -m "not docker and not harbor"
 ```
 
-To run the UI test suite specifically:
-```bash
-uv run pytest tests/ui/test_workbench.py
-```
-
-### 3. Launch the Crucible Workbench UI
-Start the interactive developer console:
+Start the Workbench, then open port 8000 on your machine in a browser:
 
 ```bash
 uv run crucible serve --port 8000
 ```
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The console provides 8 interactive views:
-- **Overview:** System KPI cards, Harbor compliance status, and quick actions.
-- **Intelligence:** AST repository profiling, class/function inventory, and candidate scoring.
-- **Factory:** Interactive contract inspector and requirement matrix (`R1` through `R5`).
-- **Inspector:** Wrong twin attribution matrix and AST mutant kill status.
-- **Verification:** 18-gate formal decision engine and residual risk disclosures.
-- **Harbor:** Real Harbor 0.25 and 0.26 trial logs, reward breakdowns, and container configs.
-- **Certificate:** Cryptographic certificate inspector with raw JSON download link.
-- **Experiments:** Empirical headline comparison table (Crucible vs Naive Baseline).
 
----
-
-## CLI Reference
-
-Crucible provides 10 unified CLI subcommands:
+Run a packaged task on Harbor:
 
 ```bash
-# 1. Compatibility check for an unfamiliar repository
-crucible intake /path/to/repo --out build/intake
-
-# 2. Extract AST interfaces and run test suite census
-crucible profile /path/to/repo --baseline --out build/profile.json
-
-# 3. Assemble and package a Harbor-ready task
-crucible package --repo /path/to/repo --contract contract.yaml \
-                 --reference reference/ --name my-task --out build/task
-
-# 4. Challenge hidden tests with wrong twins and mutants
-crucible certify --task build/task --contract contract.yaml \
-                 --reference reference/ --twins twins.yaml \
-                 --mutate src/click/core.py --review-log review.jsonl \
-                 --workdir build/cert
-
-# 5. Run Harbor 0.26 verification gates (lint, oracle, nop, regrade)
-crucible harbor-check --task build/task --workdir build/harbor
-
-# 6. Record human review or feature approval
-crucible review --log review.jsonl --contract contract.yaml \
-                --who "human:reviewer" --action "approve"
-
-# 7. Bind certification policy to content hash
-crucible policy-approve --who "human:owner" --policy certification.toml
-
-# 8. Generate multi-task quality report
-crucible report --cert cert1.json cert2.json --out build/report
-
-# 9. Autonomous LLM task generation (supports Anthropic, OpenAI, Gemini, Ollama)
-crucible generate --repo /path/to/repo --seed seed.md --workdir build/gen \
-                  --provider ollama --budget budget.toml
-
-# 10. Start the interactive Workbench UI
-crucible serve --host 127.0.0.1 --port 8000
+harbor run -p evidence/phase-f/click/M3/task -a oracle
 ```
 
----
+Verify the preserved evidence:
 
-## Harbor 0.25 & 0.26 Integration Architecture
+```bash
+shasum -c evidence/phase-e/PRESERVED_EVIDENCE.sha256
+```
 
-Crucible natively targets Harbor:
+## CLI
 
-1. **Harbor 0.26 Standard Schema:** Evaluated with isolated separate verifier containers (`task.toml` v1.4). Agent code runs as `uid 65534` (`nobody`) with all test and solution volumes completely unmounted. Patches are captured via `/crucible_out/agent.patch`.
-2. **Harbor 0.25 Backward Compatibility:** All 5 click tasks run cleanly on organizer-pinned Harbor 0.25 environments with hidden test injection during grading.
-3. **Reproducibility Guarantee:** All 1,497 evidence files in `evidence/` have verified SHA-256 checksums in `PRESERVED_EVIDENCE.sha256`. Verifiable by running:
-   ```bash
-   shasum -c evidence/phase-e/PRESERVED_EVIDENCE.sha256
-   ```
+| Command | Purpose |
+|---|---|
+| `crucible intake` | Read-only compatibility check of a repository |
+| `crucible profile` | Code inventory and baseline test census |
+| `crucible generate` | Model-driven task generation within a budget |
+| `crucible package` | Assemble a Harbor task from a contract and reference |
+| `crucible certify` | Run wrong twins and mutants against the hidden tests |
+| `crucible harbor-check` | Run the oracle, nop and regrade gates on Harbor |
+| `crucible review` | Record a human review or approval |
+| `crucible policy-approve` | Bind a certification policy to its content hash |
+| `crucible report` | Build a report across task certificates |
+| `crucible serve` | Launch the Workbench |
 
----
+Run `crucible <command> --help` for options.
 
-## Senior Engineering Disclosures: Threat Model & Residual Risks
+## Repository layout
 
-In adherence to strict Gravitas engineering principles, Crucible does not fabricate certainty or hide edge cases:
+```
+src/crucible/   engine, CLI, provider runtime, Workbench
+tests/          unit, engine, policy and UI tests
+evidence/       hashed run evidence (phases B to F)
+docs/           architecture, Harbor specification and phase reports
+fixtures/       synthetic projects and recorded model replays
+presentation/   submission deck
+```
 
-- **Residual Risk R-A (In-Process Regression Ceiling):** Policy requires `independent_oracle` trust for full production certification. When evaluating real repositories in lightweight environments, regression tests run in the same Python process environment. A hostile patch could theoretically monkeypatch pytest internals. Crucible **honestly downgrades** its certificate status to **`PROVISIONAL`** and refuses to issue a `CERTIFIED` badge until external sandbox virtualization is active.
-- **Deterministic Replay Guarantee:** All core benchmark figures are backed by recorded replay cassettes in `fixtures/` and verified log files in `evidence/phase-b/runs/`.
+## Scope and limitations
 
----
+- **How the Click tasks were built:** the contracts, reference solutions and tests for the five Click tasks were written by hand under the same isolation rules the pipeline enforces. The automated builders (`crucible generate`) are demonstrated end to end on fixture projects, with recorded model replay.
+- **No task is fully certified yet:** certificates are `PROVISIONAL`. Residual risk R-A is open: regression results are observed inside the candidate's container, so a hostile patch could in principle interfere with them. Full certification requires an independent verifier container. That is shown working on Harbor 0.26 fixtures, but not yet on the Click tasks.
+- **Models and cost:** all recorded runs use offline replay or a local model (`gemma4:e2b` through Ollama). Paid model API spend was $0.
 
-## Submission Team Details
-- **Event:** Innodata Frontier AI Hackathon 2026
-- **Track:** Track 1 — Coding Task Factory
-- **Team Name:** The Blacklisted
-- **Team Leader:** Priyansh Narang
-- **Target Repository:** `pallets/click 8.5.1` (commit `cf19179e`)
+## Team
+
+**The Blacklisted** · Team leader: Priyansh Narang
