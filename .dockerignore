@@ -1,0 +1,13 @@
+.venv
+.git
+**/__pycache__
+build
+research
+presentation
+fixtures
+tests
+ui/node_modules
+ui/dist
+intake
+scripts
+.DS_Store

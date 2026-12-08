@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+
+from crucible import lab
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
@@ -45,6 +47,7 @@ def create_app() -> FastAPI:
 
     nav_items = [
         {"id": "overview", "label": "Overview", "icon": "layout-dashboard"},
+        {"id": "lab", "label": "Live Lab", "icon": "flask"},
         {"id": "intelligence", "label": "Repository Intelligence", "icon": "file-code"},
         {"id": "factory", "label": "Task Factory", "icon": "hammer"},
         {"id": "inspector", "label": "Task Inspector", "icon": "search"},
@@ -89,7 +92,47 @@ def create_app() -> FastAPI:
                 "feature", "M3") if data.get("tasks") else "M3"
             extra["selected_task"] = tasks_by_feature.get(first_feature, {})
             extra["selected_feature"] = first_feature
+        if tab_name == "lab":
+            extra.update(_lab_ctx(request.query_params.get("task", "M3")))
         return render_tab_or_page(request, tab_name, extra)
+
+    def _lab_ctx(task: str) -> dict[str, Any]:
+        if task not in lab.TASKS:
+            task = "M3"
+        return {"lab_tasks": lab.all_tasks(), "lab_task": lab.task_info(task),
+                "lab_ready": lab.click_base() is not None}
+
+    def _fragment(request: Request, name: str, ctx: dict[str, Any]) -> Any:
+        full = {"request": request, **ctx}
+        try:
+            return templates.TemplateResponse(request=request, name=name, context=full)  # type: ignore[call-arg]
+        except TypeError:
+            return templates.TemplateResponse(name, full)
+
+    @app.post("/api/lab/run", response_class=HTMLResponse)
+    async def lab_run(request: Request, task: str, variant: str):
+        try:
+            result = await lab.run(task, variant)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Unknown task or variant")
+        return _fragment(request, "partials/lab_result.html",
+                         {"r": result, "info": lab.task_info(task)})
+
+    @app.post("/api/lab/gauntlet", response_class=HTMLResponse)
+    async def lab_gauntlet(request: Request, task: str):
+        try:
+            result = await lab.gauntlet(task)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Unknown task")
+        return _fragment(request, "partials/lab_gauntlet.html",
+                         {"g": result, "info": lab.task_info(task)})
+
+    @app.get("/api/lab/run.json")
+    async def lab_run_json(task: str, variant: str):
+        try:
+            return JSONResponse(await lab.run(task, variant))
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Unknown task or variant")
 
     @app.get("/inspector/{feature_id}", response_class=HTMLResponse)
     async def inspect_task(request: Request, feature_id: str):
@@ -99,14 +142,6 @@ def create_app() -> FastAPI:
                 status_code=404, detail=f"Task {feature_id} not found")
         extra = {"selected_task": task, "selected_feature": feature_id}
         return render_tab_or_page(request, "inspector", extra)
-
-    @app.post("/api/pipeline/run")
-    async def run_pipeline():
-        return HTMLResponse(
-            """<div class="p-3 bg-emerald-950/40 border border-emerald-600/40 rounded text-xs text-emerald-300">
-                <span class="font-semibold">Pipeline Execution Active:</span> 5/5 tasks packaged, verified against 110 mutants and 55 twins. 10/10 Harbor oracle/nop gates passed.
-            </div>"""
-        )
 
     @app.get("/api/evidence")
     async def get_evidence_json():
@@ -129,6 +164,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     async def health():
-        return {"status": "ok", "tasks_loaded": len(data.get("tasks", []))}
+        return {"status": "ok", "tasks_loaded": len(data.get("tasks", [])),
+                "live_lab": lab.click_base() is not None}
 
     return app

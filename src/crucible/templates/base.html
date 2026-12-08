@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crucible Workbench — Certified Coding-Task Factory</title>
+  <title>Crucible Workbench · Coding-Task Factory</title>
+  <meta name="description" content="Crucible turns a repository into Harbor-ready coding tasks and tests their hidden tests with wrong implementations.">
   <style>
     /* Professional Developer Tool CSS Reset & Theme */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,6 +64,46 @@
     .btn-secondary { background: #1e293b; color: #e2e8f0; }
     .btn-secondary:hover { background: #334155; }
     .btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 4px; }
+
+    /* Live Lab */
+    .lab-tasks { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    .lab-task { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; cursor: pointer; color: #cbd5e1; font: inherit; transition: border-color .15s, background .15s; }
+    .lab-task:hover { border-color: #334155; background: #131d31; }
+    .lab-task.active { border-color: #f97316; background: rgba(249,115,22,.08); }
+    .lab-task-id { font-weight: 700; color: #f8fafc; font-size: 13px; }
+    .lab-task-name { font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace; }
+    .lab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+    .req-table td { vertical-align: top; padding: 8px 10px; }
+    .variant-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+    .variant { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; background: #0c121e; border: 1px solid #1e293b; border-radius: 6px; color: #cbd5e1; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+    .variant:hover { border-color: #38bdf8; background: #111a2b; }
+    .variant:active, .btn:active, .lab-task:active { transform: scale(0.98); }
+    .variant .badge { flex-shrink: 0; min-width: 92px; justify-content: center; }
+    .result-card.ok { border-left: 4px solid #34d399; }
+    .result-card.bad { border-left: 4px solid #f87171; }
+    .verdict { font-family: ui-monospace, monospace; font-weight: 800; font-size: 18px; padding: 6px 14px; border-radius: 6px; letter-spacing: .04em; }
+    .verdict.ok { color: #34d399; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); }
+    .verdict.bad { color: #f87171; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); }
+    pre.diff, pre.term { background: #060a12; border: 1px solid #1e293b; border-radius: 6px; padding: 10px 12px; overflow-x: auto; white-space: pre; color: #cbd5e1; }
+    pre.term { max-height: 360px; overflow-y: auto; margin-top: 8px; }
+    .diff .del { color: #f87171; } .diff .add { color: #34d399; }
+    .req-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .req-bar { display: flex; align-items: center; gap: 10px; }
+    .bar { flex: 1; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; display: flex; }
+    .bar-pass { background: #34d399; } .bar-fail { background: #f87171; }
+    .lab-loading { display: flex; align-items: center; gap: 10px; color: #94a3b8; font-size: 13px; }
+    .spinner { width: 16px; height: 16px; border: 2px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .sidebar nav { display: flex; flex-wrap: wrap; }
+      .content-area { height: auto; }
+      .main-body { padding: 16px; }
+      .lab-grid { grid-template-columns: 1fr; }
+      .topbar { flex-wrap: wrap; height: auto; padding: 10px 16px; gap: 8px; }
+    }
   </style>
   <script>
     // Lightweight HTMX-compatible micro-engine for zero-dependency operation
@@ -86,6 +127,33 @@
       attachNav();
       window.onpopstate = () => location.reload();
     });
+    function showTab(tab, query) {
+      return fetch(`/tab/${tab}${query || ""}`, { headers: { "HX-Request": "true" } })
+        .then(r => r.text())
+        .then(html => {
+          document.getElementById("main-content").innerHTML = html;
+          window.history.pushState({}, "", `/tab/${tab}${query || ""}`);
+          document.querySelectorAll(".nav-link").forEach(l => l.classList.toggle("active", l.getAttribute("data-tab") === tab));
+        });
+    }
+    function labSelect(task) { showTab("lab", `?task=${task}`); }
+    function labPost(url, msg) {
+      const out = document.getElementById("lab-result");
+      out.innerHTML = `<div class="card lab-loading"><div class="spinner"></div>${msg}</div>`;
+      out.scrollIntoView({ behavior: "smooth", block: "start" });
+      fetch(url, { method: "POST" })
+        .then(r => r.ok ? r.text() : Promise.reject(r.status))
+        .then(html => { out.innerHTML = html; })
+        .catch(e => { out.innerHTML = `<div class="card result-card bad">Run failed (${e}). Please try again.</div>`; });
+    }
+    function labRun(task, variant) {
+      labPost(`/api/lab/run?task=${encodeURIComponent(task)}&variant=${encodeURIComponent(variant)}`,
+              `Copying Click, applying <code>${variant}</code> and running the hidden tests...`);
+    }
+    function labGauntlet(task) {
+      labPost(`/api/lab/gauntlet?task=${encodeURIComponent(task)}`,
+              `Running the reference, the base repository and every wrong twin for ${task}...`);
+    }
   </script>
 </head>
 <body>
@@ -96,7 +164,7 @@
         <div style="width: 24px; height: 24px; background: #f97316; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #000;">C</div>
         <div>
           <div style="font-weight: 700; font-size: 15px; color: #f8fafc; letter-spacing: -0.01em;">CRUCIBLE</div>
-          <div style="font-size: 11px; color: #64748b;">Harbor Task Factory · v0.2.0</div>
+          <div style="font-size: 11px; color: #64748b;">Coding-Task Factory for Harbor</div>
         </div>
       </div>
     </div>
@@ -136,15 +204,15 @@
         <span style="font-size: 12px; color: #64748b;">Team: <strong style="color: #f1f5f9;">The Blacklisted</strong></span>
       </div>
       <div style="display: flex; align-items: center; gap: 12px;">
-        <button class="btn btn-secondary btn-sm" onclick="fetch('/api/evidence').then(r=>r.json()).then(d=>window.open().document.write('<pre>'+JSON.stringify(d,null,2)+'</pre>'))">Export JSON</button>
-        <button class="btn btn-sm" onclick="fetch('/api/pipeline/run', {method:'POST'}).then(r=>r.text()).then(html=>document.getElementById('exec-status').innerHTML=html)">Run Pipeline</button>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/priyansh-narang2308/crucible" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-secondary btn-sm" href="/api/evidence" target="_blank" rel="noopener">Evidence JSON</a>
+        <button class="btn btn-sm" onclick="showTab('lab')">Open Live Lab</button>
       </div>
     </header>
 
     <!-- Main Body Container -->
     <main class="main-body">
-      <div id="exec-status" style="margin-bottom: 12px;"></div>
-      <div id="main-content">
+            <div id="main-content">
         {% include "tabs/" + active_tab + ".html" %}
       </div>
     </main>
