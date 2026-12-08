@@ -2,6 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from crucible import lab
 from crucible.server import create_app
 
 
@@ -70,11 +71,14 @@ def test_api_endpoints(client):
     assert r_lab.status_code == 200
     assert "Live Lab" in r_lab.text and "tw_r2_prefix_before_exact" in r_lab.text
 
+    assert client.post("/api/lab/run", params={"task": "M3", "variant": "../etc"}).status_code == 404
+    assert client.post("/api/lab/run", params={"task": "X9", "variant": "base"}).status_code == 404
+
+
+@pytest.mark.skipif(lab.click_base() is None, reason="needs a pallets/click checkout (CRUCIBLE_CLICK_BASE)")
+def test_live_lab_runs(client):
     r_ref = client.post("/api/lab/run", params={"task": "M3", "variant": "reference"})
     assert r_ref.status_code == 200 and "All 18 hidden tests pass" in r_ref.text
 
     r_twin = client.post("/api/lab/run", params={"task": "M3", "variant": "tw_r2_prefix_before_exact"})
     assert r_twin.status_code == 200 and "CAUGHT" in r_twin.text
-
-    assert client.post("/api/lab/run", params={"task": "M3", "variant": "../etc"}).status_code == 404
-    assert client.post("/api/lab/run", params={"task": "X9", "variant": "base"}).status_code == 404
