@@ -20,27 +20,16 @@ def test_index_page(client):
     assert "pallets/click" in r.text
 
 
-@pytest.mark.parametrize("tab", [
-    "overview",
-    "intelligence",
-    "factory",
-    "inspector",
-    "verification",
-    "harbor",
-    "certificate",
-    "experiments",
-])
+@pytest.mark.parametrize("tab", ["overview", "lab", "tasks", "evidence", "certificate"])
 def test_all_tabs_render_cleanly(client, tab):
-    # Full page
     r = client.get(f"/tab/{tab}")
     assert r.status_code == 200
     assert "CRUCIBLE" in r.text
+    assert "{{" not in r.text and "{%" not in r.text
 
-    # HTMX fragment request
-    r_frag = client.get(f"/tab/{tab}", headers={"HX-Request": "true"})
-    assert r_frag.status_code == 200
-    # Fragment should not contain full html shell
-    assert "<!DOCTYPE html>" not in r_frag.text
+
+def test_unknown_tab_is_404(client):
+    assert client.get("/tab/nope").status_code == 404
 
 
 def test_inspector_specific_tasks(client):
@@ -67,7 +56,7 @@ def test_api_endpoints(client):
     assert r_cert.status_code == 200
     assert "task_status" in r_cert.json()
 
-    r_lab = client.get("/tab/lab?task=M3", headers={"HX-Request": "true"})
+    r_lab = client.get("/tab/lab?task=M3")
     assert r_lab.status_code == 200
     assert "Live Lab" in r_lab.text and "tw_r2_prefix_before_exact" in r_lab.text
 

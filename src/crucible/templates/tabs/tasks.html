@@ -1,0 +1,107 @@
+{% set t = selected_task if selected_task else tasks[0] %}
+<section>
+  <div class="eyebrow">Sample task · {{ t.feature }}</div>
+  <h1>{{ t.title }}</h1>
+  <p class="lede"><span class="mono">{{ t.task_id }}</span>: a Harbor task built on pallets/click {{ repo.ref }}, with {{ t.fail_to_pass }} hidden feature tests and Click's existing suite as regression guards.</p>
+  <div style="display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; align-items:center;">
+    <div class="tabs">
+      {% for other in tasks %}
+      <a href="{{ link('inspector', other.feature) }}" class="{% if other.feature == t.feature %}active{% endif %}">{{ other.feature }}</a>
+      {% endfor %}
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ link('lab', t.feature) }}">Run {{ t.feature }} in the Live Lab →</a>
+  </div>
+</section>
+
+<section class="section" style="margin-top:48px;">
+  <div class="grid-4">
+    <div class="stat">
+      <div class="stat-value">{{ t.fail_to_pass }}</div>
+      <div class="stat-label">Hidden feature tests</div>
+      <div class="stat-note">Fail before, pass after</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">{{ t.twins.total - t.twins.survived }}<small> / {{ t.twins.total }}</small></div>
+      <div class="stat-label">Wrong twins caught</div>
+      <div class="stat-note">{{ t.twins.attributed }} by their target requirement</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">{{ t.mutants.killed }}<small> / {{ t.mutants.valid }}</small></div>
+      <div class="stat-label">Code mutants killed</div>
+      <div class="stat-note">{{ (t.mutants.score * 100)|round(1) }}% mutation score</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">{{ t.harbor.oracle.reward }}<small> / {{ t.harbor.nop.reward }}</small></div>
+      <div class="stat-label">Harbor oracle / nop</div>
+      <div class="stat-note">{{ t.harbor.oracle.seconds }} s and {{ t.harbor.nop.seconds }} s</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><div class="eyebrow">Contract</div><h2>Requirements and their tests</h2></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Req</th><th>Requirement</th><th class="num">Tests</th></tr></thead>
+      <tbody>
+        {% for rid, rule in t.requirements.items() %}
+        <tr><td class="mono strong">{{ rid }}</td><td>{{ rule }}</td><td class="num">{{ t.per_requirement[rid] if rid in t.per_requirement else '' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div><div class="eyebrow">Adversarial check</div><h2>Wrong twins</h2></div>
+    <p>Each twin changes one place in the reference to break one requirement. "Attributed" means the tests for that requirement failed; "collateral" means other tests caught it.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Twin</th><th>Breaks</th><th class="num">Tests failed</th><th>Caught as</th></tr></thead>
+      <tbody>
+        {% for w in t.detail.twins %}
+        <tr>
+          <td><div class="mono strong" style="font-weight:500;">{{ w.twin_id }}</div><div class="sub" style="font-size:13px;">{{ w.rationale }}</div></td>
+          <td class="mono">{{ w.target }}</td>
+          <td class="num">{{ (w.failing_target|length) + (w.failing_other|length) }}</td>
+          <td><span class="pill {{ 'pill-green' if w.classification == 'attributed' else 'pill-amber' }}">{{ w.classification|capitalize }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% set survivors = t.detail.mutants|selectattr('result', 'equalto', 'survived')|list %}
+  <p class="sub" style="margin-top:14px;">Code mutants: {{ t.mutants.killed }} of {{ t.mutants.valid }} killed.{% for m in survivors %} The survivor, <span class="mono">{{ m.mutant_id }}</span>, {{ m.note or 'changes behaviour the contract leaves unspecified' }}.{% endfor %}</p>
+</section>
+
+<section class="section">
+  <div class="grid-2">
+    <div class="card">
+      <div class="label">Harbor runs</div>
+      <h3>Oracle {{ t.harbor.oracle.reward }}, nop {{ t.harbor.nop.reward }}</h3>
+      <p class="sub" style="margin-top:6px;">The reference solution solves the task and an agent that does nothing scores zero, both on Harbor 0.25.0.</p>
+      <div class="mono sub" style="margin-top:14px; font-size:12px;">{{ t.detail.harbor_command.oracle }}</div>
+    </div>
+    {% if t.agent %}
+    <div class="card">
+      <div class="label">Evaluated agent</div>
+      <h3>{{ t.agent.model }}: reward {{ t.agent.reward }}</h3>
+      <p class="sub" style="margin-top:6px;">A small local model ran {{ t.agent.steps }} steps and passed {{ t.agent.f2p }} feature tests while breaking {{ t.agent.p2p_broken }} existing ones. The task is hard enough that it did not solve it.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <details class="card">
+    <summary>Show the instruction the agent receives</summary>
+    <div class="term" style="background:#F7F3EA; color:var(--ink); white-space:pre-wrap; max-height:520px;">{{ t.detail.instruction }}</div>
+  </details>
+  <details class="card">
+    <summary>Show all {{ t.detail.fail_to_pass_tests|length }} hidden test names</summary>
+    <div class="term" style="background:#F7F3EA; color:var(--ink);">{% for x in t.detail.fail_to_pass_tests %}{{ x }}
+{% endfor %}</div>
+  </details>
+</section>

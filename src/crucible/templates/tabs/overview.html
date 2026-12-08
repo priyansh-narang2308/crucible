@@ -1,86 +1,100 @@
-<!-- Tab: Overview -->
-<div class="eyebrow">Task Factory Lifecycle</div>
-<h1>Crucible Workbench Overview</h1>
-<p>End-to-end task generation, adversarial certification, and Harbor evaluation for <strong style="color: #f1f5f9;">{{ repo.name }}</strong> ({{ repo.ref }} · {{ repo.commit[:8] }}).</p>
+<section>
+  <div class="eyebrow">Coding-task factory for Harbor</div>
+  <h1>Benchmark tasks whose hidden tests have been tested first.</h1>
+  <p class="lede">Crucible turns a real repository into feature-development tasks for AI coding agents. Before a task is trusted, Crucible writes deliberately wrong implementations and checks that the hidden tests reject every one.</p>
+  <div style="display:flex; gap:12px; margin-top:32px; flex-wrap:wrap;">
+    <a class="btn btn-primary" href="{{ link('tab', 'lab') }}">Run the tests yourself</a>
+    <a class="btn btn-ghost" href="{{ link('tab', 'tasks') }}">Browse the five tasks</a>
+  </div>
+</section>
 
-<!-- Stepper -->
-<div class="stepper">
-  <div class="step-item done"><span>01</span> Profile ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item done"><span>02</span> Contract ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item done"><span>03</span> Package ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item done"><span>04</span> Verify ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item done"><span>05</span> Twins ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item done"><span>06</span> Mutants ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item done"><span>07</span> Harbor ✓</div>
-  <div class="step-sep">→</div>
-  <div class="step-item active"><span>08</span> Certify (Provisional)</div>
-</div>
+<section class="section">
+  <div class="grid-4">
+    <div class="stat">
+      <div class="stat-value">0<small> / {{ totals.twins }}</small></div>
+      <div class="stat-label">Wrong twins survived</div>
+      <div class="stat-note">Each breaks one requirement</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">{{ totals.mutants_killed }}<small> / {{ totals.mutants_valid }}</small></div>
+      <div class="stat-label">Code mutants killed</div>
+      <div class="stat-note">The survivor is out of scope</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">{{ "{:,}".format(totals.pass_to_pass) }}</div>
+      <div class="stat-label">Regression tests kept</div>
+      <div class="stat-note">Stable over 3 runs, 0 flaky</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">1.0<small> / 0.0</small></div>
+      <div class="stat-label">Harbor oracle / nop</div>
+      <div class="stat-note">On all {{ totals.tasks }} tasks</div>
+    </div>
+  </div>
+</section>
 
-<!-- KPIs -->
-<div class="kpi-grid">
-  <div class="kpi-card">
-    <div class="kpi-label">Tasks Generated</div>
-    <div class="kpi-value" style="color: #38bdf8;">{{ totals.tasks }}</div>
-    <div style="font-size: 11px; color: #64748b;">5 distinct feature packages</div>
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">How it works</div>
+      <h2>Four stages, one question: would these tests catch a wrong answer?</h2>
+    </div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-label">Hidden F2P Tests</div>
-    <div class="kpi-value" style="color: #34d399;">{{ totals.fail_to_pass }}</div>
-    <div style="font-size: 11px; color: #64748b;">+ {{ totals.pass_to_pass }} regression guards</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Understand the repository</h3>
+      <p>Pin a commit, run the existing test suite three times in Docker, and propose features with cited source lines.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Build in isolation</h3>
+      <p>From a written contract, the reference solution and the hidden tests are written separately.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Attack the tests</h3>
+      <p>Wrong twins break one requirement each. Code mutants change single operators. The tests must reject all of them.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Run on Harbor</h3>
+      <p>Package the task, check that the reference scores 1.0 and doing nothing scores 0.0, and record hashed evidence.</p>
+    </div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-label">Mutants Killed</div>
-    <div class="kpi-value" style="color: #fb923c;">{{ totals.mutants_killed }} / {{ totals.mutants_valid }}</div>
-    <div style="font-size: 11px; color: #64748b;">99.1% AST mutation score</div>
-  </div>
-  <div class="kpi-card">
-    <div class="kpi-label">Harbor Checks</div>
-    <div class="kpi-value" style="color: #a78bfa;">10 / 10</div>
-    <div style="font-size: 11px; color: #64748b;">Oracle 1.0 / Nop 0.0 (100%)</div>
-  </div>
-</div>
+</section>
 
-<!-- Task Table -->
-<div class="card">
-  <h2>Production Task Packages</h2>
-  <p>All five tasks are packaged under Harbor 0.25 and verified in Docker with network isolation.</p>
-  <table>
-    <thead>
-      <tr>
-        <th>Task ID</th>
-        <th>Feature Title</th>
-        <th>F2P Tests</th>
-        <th>Twins Attributed</th>
-        <th>Mutants Killed</th>
-        <th>Harbor Gate</th>
-        <th>Certificate</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for t in tasks %}
-      <tr>
-        <td style="font-family: ui-monospace; font-weight: 600; color: #f1f5f9;">{{ t.feature }}</td>
-        <td>{{ t.title }}</td>
-        <td style="font-family: ui-monospace;">{{ t.fail_to_pass }}</td>
-        <td><span class="badge badge-pass">{{ t.twins.attributed }} / {{ t.twins.total }}</span></td>
-        <td><span class="badge badge-orange">{{ t.mutants.killed }} / {{ t.mutants.valid }}</span></td>
-        <td>
-          <span class="badge badge-pass">O: {{ t.harbor.oracle.reward }}</span>
-          <span class="badge badge-blue">N: {{ t.harbor.nop.reward }}</span>
-        </td>
-        <td><span class="badge badge-weak">PROVISIONAL</span></td>
-        <td>
-          <a href="{{ link('inspector', t.feature) }}" class="btn btn-secondary btn-sm">Inspect</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Sample tasks</div>
+      <h2>Five features for pallets/click {{ repo.ref }}</h2>
+    </div>
+    <p>Each is a complete Harbor task: instruction, reference solution, hidden tests and environment. Select one for details.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Task</th><th>Feature</th><th class="num">Hidden tests</th><th class="num">Twins caught</th><th class="num">Mutants killed</th><th>Harbor</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr class="link-row" onclick="location.href='{{ link('inspector', t.feature) }}'">
+          <td><a class="mono strong" style="text-decoration:none;" href="{{ link('inspector', t.feature) }}">{{ t.feature }}</a></td>
+          <td><div class="strong" style="font-weight:500;">{{ t.title }}</div><div class="mono sub">{{ t.task_id }}</div></td>
+          <td class="num">{{ t.fail_to_pass }}</td>
+          <td class="num">{{ t.twins.total - t.twins.survived }} / {{ t.twins.total }}</td>
+          <td class="num">{{ t.mutants.killed }} / {{ t.mutants.valid }}</td>
+          <td><span class="pill pill-green">{{ t.harbor.oracle.reward }} / {{ t.harbor.nop.reward }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="note">
+    <div><strong>Status: provisional.</strong> The five Click tasks were written by hand under the pipeline's isolation rules; the automated builders run on fixture projects. No task is fully certified yet, because regression results are observed inside the candidate's container (risk R-A). The <a href="{{ link('tab', 'certificate') }}">certificate page</a> explains this.</div>
+  </div>
+</section>

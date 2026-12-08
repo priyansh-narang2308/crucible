@@ -7,8 +7,7 @@
   function status(html, kind) {
     const el = document.getElementById("lab-engine-status");
     if (!el) return;
-    el.className = "card " + (kind === "ok" ? "result-card ok" : kind === "bad" ? "result-card bad" : "lab-loading");
-    el.style.padding = "12px 16px";
+    el.className = "engine" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : "");
     el.innerHTML = html;
   }
 
@@ -22,13 +21,13 @@
 
   async function boot() {
     const t0 = performance.now();
-    status('<div class="spinner"></div>Loading Python (Pyodide) in your browser...');
+    status('<div class="spinner"></div>Loading Python (Pyodide) in your browser…');
     await loadScript(PYODIDE + "pyodide.js");
     const py = await loadPyodide({ indexURL: PYODIDE });
-    status('<div class="spinner"></div>Installing pytest and Jinja2...');
+    status('<div class="spinner"></div>Installing pytest and Jinja2…');
     await py.loadPackage(["micropip", "jinja2"]);
     await py.runPythonAsync("import micropip\nawait micropip.install(['pytest==8.3.3'])");
-    status('<div class="spinner"></div>Loading pallets/click and the task files...');
+    status('<div class="spinner"></div>Loading pallets/click and the task files…');
     const [bundle, engine] = await Promise.all([
       fetch("lab/bundle.json").then(r => r.text()),
       fetch("lab/lab_browser.py").then(r => r.text()),
@@ -38,7 +37,7 @@
     py.FS.writeFile("/crucible/lab_browser.py", engine);
     py.runPython("import sys; sys.path.insert(0, '/crucible'); import lab_browser");
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
-    status(`<span class="badge badge-pass">READY</span>&nbsp; Python 3.12 (Pyodide ${py.version}) and pytest 8.3.3 are running in your browser (loaded in ${secs} s). Choose an implementation below.`, "ok");
+    status(`<span class="pill pill-green"><span class="dot"></span>Ready</span> Python 3.12 (Pyodide ${py.version}) and pytest 8.3.3 are running in your browser. Loaded in ${secs} s.`, "ok");
     return py;
   }
 
@@ -58,7 +57,7 @@
   }
 
   function loading(msg) {
-    out(`<div class="card lab-loading"><div class="spinner"></div><span id="lab-progress">${msg}</span></div>`)
+    out(`<div class="engine"><div class="spinner"></div><span id="lab-progress">${msg}</span></div>`)
       .scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -68,13 +67,13 @@
     if (busy) return;
     busy = true;
     try {
-      loading(`Copying Click, applying <code>${variant}</code> and running the hidden tests...`);
+      loading(`Copying Click, applying <code>${variant}</code> and running the hidden tests…`);
       const py = await engine();
       await tick();
       const fn = py.globals.get("lab_browser").run_html;
       out(fn(task, variant));
     } catch (e) {
-      out(`<div class="card result-card bad">Run failed: ${e.message}</div>`);
+      out(`<div class="engine bad">Run failed: ${e.message}</div>`);
     } finally { busy = false; }
   }
 
@@ -82,7 +81,7 @@
     if (busy) return;
     busy = true;
     try {
-      loading(`Preparing the full run for ${task}...`);
+      loading(`Preparing the full run for ${task}…`);
       const py = await engine();
       const lb = py.globals.get("lab_browser");
       const info = lb.task_info(task).toJs({ dict_converter: Object.fromEntries });
@@ -101,7 +100,7 @@
       const secs = (performance.now() - t0) / 1000;
       out(lb.gauntlet_html(task, JSON.stringify(runs), secs));
     } catch (e) {
-      out(`<div class="card result-card bad">Run failed: ${e.message}</div>`);
+      out(`<div class="engine bad">Run failed: ${e.message}</div>`);
     } finally { busy = false; }
   }
 

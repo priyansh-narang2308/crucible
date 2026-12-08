@@ -1,0 +1,83 @@
+<section>
+  <div class="eyebrow">Evidence</div>
+  <h1>Every number comes from a recorded run.</h1>
+  <p class="lede">The repository's <code>evidence/</code> folder holds the logs, gradings and results behind each figure, with SHA-256 hashes for 1,497 files. This page summarises them.</p>
+</section>
+
+<section class="section" style="margin-top:48px;">
+  <div class="grid-3">
+    <div class="card">
+      <div class="label">Repository census</div>
+      <h3>{{ "{:,}".format(totals.pass_to_pass) }} stable tests</h3>
+      <p class="sub" style="margin-top:6px;">Click's own suite ran three times in Docker at commit <span class="mono">{{ repo.commit[:8] }}</span>, with 0 flaky and 0 failing. These tests guard every task against regressions.</p>
+    </div>
+    <div class="card">
+      <div class="label">Task independence</div>
+      <h3>{{ totals.cross_runs_zero }} of {{ totals.cross_runs }} cross-runs score 0.0</h3>
+      <p class="sub" style="margin-top:6px;">Each task's reference was graded by every other task's tests. Instructions share at most {{ totals.max_instruction_jaccard }} of their 5-word sequences.</p>
+    </div>
+    <div class="card">
+      <div class="label">Cost</div>
+      <h3>$0 in paid model APIs</h3>
+      <p class="sub" style="margin-top:6px;">{{ totals.model_calls }} paid model calls. Recorded runs used offline replay or a local model through Ollama.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div><div class="eyebrow">Cross-task check</div><h2>No task's solution passes another task</h2></div>
+    <p>Rows are reference solutions, columns are the tests they were graded against. The diagonal is each task's own result.</p>
+  </div>
+  {% set feats = ['M1','M2','M3','M4','M6'] %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Solution ↓ · Tests →</th>{% for f in feats %}<th class="num">{{ f }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for s in feats %}
+        <tr>
+          <td class="mono strong">{{ s }}</td>
+          {% for v in feats %}
+          {% if s == v %}<td class="num"><span class="pill pill-green">1.0</span></td>
+          {% else %}{% set run = data.cross.runs|selectattr('solution','equalto',s)|selectattr('verifier','equalto',v)|first %}<td class="num sub">{{ run.reward if run else '' }}</td>{% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div><div class="eyebrow">Evaluated agent</div><h2>A small local model on all five tasks</h2></div>
+    <p>{{ data.agent_runs[0].model }} served by Ollama ran each task through Harbor with the tests and solution unmounted. It solved none, and broke no existing tests.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Task</th><th class="num">Reward</th><th class="num">Feature tests</th><th class="num">Existing tests broken</th><th class="num">Steps</th><th class="num">Time</th></tr></thead>
+      <tbody>
+        {% for a in data.agent_runs %}
+        <tr><td class="mono strong">{{ a.feature }}</td><td class="num">{{ a.reward }}</td><td class="num">{{ a.f2p }}</td><td class="num">{{ a.p2p_broken }}</td><td class="num">{{ a.agent_steps }}</td><td class="num">{{ a.seconds|round|int }} s</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid-2">
+    <div class="card">
+      <div class="label">Verifier tamper test · toy spike task</div>
+      <h3>An agent that edits the tests</h3>
+      <p class="sub" style="margin-top:6px;">With a naive verifier it scored <strong class="strong">1.0</strong>. With Crucible's verifier, which restores the original tests before grading, it scored <strong class="strong">0.0</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="label">Reproduce</div>
+      <h3>Check the hashes yourself</h3>
+      <div class="term" style="background:#F7F3EA; color:var(--ink); margin-top:10px;">git clone https://github.com/priyansh-narang2308/crucible
+cd crucible
+shasum -c evidence/phase-e/PRESERVED_EVIDENCE.sha256</div>
+    </div>
+  </div>
+</section>

@@ -40,14 +40,15 @@ def load_evidence() -> dict[str, Any]:
 NAV_ITEMS = [
     {"id": "overview", "label": "Overview"},
     {"id": "lab", "label": "Live Lab"},
-    {"id": "intelligence", "label": "Repository Intelligence"},
-    {"id": "factory", "label": "Task Factory"},
-    {"id": "inspector", "label": "Task Inspector"},
-    {"id": "verification", "label": "Verification Lab"},
-    {"id": "harbor", "label": "Harbor Lab"},
-    {"id": "certificate", "label": "Quality Certificate"},
-    {"id": "experiments", "label": "Experiments & Metrics"},
+    {"id": "tasks", "label": "Tasks"},
+    {"id": "evidence", "label": "Evidence"},
+    {"id": "certificate", "label": "Certificate"},
 ]
+CERT_PATH = ROOT / "evidence" / "phase-b" / "certificates" / "fixture_certify_docker.json"
+
+
+def load_certificate() -> dict[str, Any] | None:
+    return json.loads(CERT_PATH.read_text()) if CERT_PATH.exists() else None
 
 
 def server_link(kind: str, arg: str | None = None) -> str:
@@ -58,14 +59,15 @@ def server_link(kind: str, arg: str | None = None) -> str:
 def static_link(kind: str, arg: str | None = None) -> str:
     if kind == "tab":
         return "index.html" if arg == "overview" else f"tab-{arg}.html"
-    return {"lab": f"lab-{arg}.html", "inspector": f"inspector-{arg}.html",
+    return {"lab": f"lab-{arg}.html", "inspector": f"task-{arg}.html",
             "evidence": "evidence.json", "certificate": "certificate.json"}[kind]
 
 
 def page_context(data: dict[str, Any], tab_name: str, *, static_site: bool = False) -> dict[str, Any]:
     return {"data": data, "totals": data.get("totals", {}), "repo": data.get("repo", {}),
             "tasks": data.get("tasks", []), "nav_items": NAV_ITEMS, "active_tab": tab_name,
-            "static_site": static_site, "link": static_link if static_site else server_link}
+            "static_site": static_site, "link": static_link if static_site else server_link,
+            "cert": load_certificate()}
 
 
 def create_app() -> FastAPI:
@@ -79,9 +81,8 @@ def create_app() -> FastAPI:
     nav_items = NAV_ITEMS
 
     def render_tab_or_page(request: Request, tab_name: str, extra_ctx: dict | None = None) -> Any:
-        is_htmx = request.headers.get("HX-Request") == "true"
         ctx = {"request": request, **page_context(data, tab_name), **(extra_ctx or {})}
-        template_name = f"tabs/{tab_name}.html" if is_htmx else "base.html"
+        template_name = "base.html"
         try:
             # Modern Starlette (>= 0.28): request is a required keyword or first positional argument
             return templates.TemplateResponse(request=request, name=template_name, context=ctx)  # type: ignore[call-arg]
@@ -99,7 +100,7 @@ def create_app() -> FastAPI:
         if tab_name not in valid_tabs:
             raise HTTPException(status_code=404, detail="Tab not found")
         extra: dict[str, Any] = {}
-        if tab_name == "inspector":
+        if tab_name == "tasks":
             first_feature = data.get("tasks", [{}])[0].get(
                 "feature", "M3") if data.get("tasks") else "M3"
             extra["selected_task"] = tasks_by_feature.get(first_feature, {})
@@ -153,7 +154,7 @@ def create_app() -> FastAPI:
             raise HTTPException(
                 status_code=404, detail=f"Task {feature_id} not found")
         extra = {"selected_task": task, "selected_feature": feature_id}
-        return render_tab_or_page(request, "inspector", extra)
+        return render_tab_or_page(request, "tasks", extra)
 
     @app.get("/api/evidence")
     async def get_evidence_json():
@@ -168,10 +169,9 @@ def create_app() -> FastAPI:
 
     @app.get("/api/certificate")
     async def get_certificate():
-        cert_path = ROOT / "evidence" / "phase-b" / \
-            "certificates" / "fixture_certify_docker.json"
-        if cert_path.exists():
-            return JSONResponse(json.loads(cert_path.read_text()))
+        cert = load_certificate()
+        if cert is not None:
+            return JSONResponse(cert)
         return JSONResponse({"status": "no_certificate"})
 
     @app.get("/api/health")

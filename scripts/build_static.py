@@ -70,19 +70,19 @@ def main() -> None:
         name = "index.html" if tab == "overview" else f"tab-{tab}.html"
         if tab == "lab":
             page(name, tab, **lab_ctx("M3"))
-        elif tab == "inspector":
+        elif tab == "tasks":
             page(name, tab, selected_task=tasks_by_feature.get(first, {}), selected_feature=first)
         else:
             page(name, tab)
     for t in lab.TASKS:
         page(f"lab-{t}.html", "lab", **lab_ctx(t))
     for f, task in tasks_by_feature.items():
-        page(f"inspector-{f}.html", "inspector", selected_task=task, selected_feature=f)
+        page(f"task-{f}.html", "tasks", selected_task=task, selected_feature=f)
 
     (out / "evidence.json").write_text(json.dumps(data, indent=1))
-    cert = ROOT / "evidence" / "phase-b" / "certificates" / "fixture_certify_docker.json"
-    if cert.exists():
-        shutil.copy(cert, out / "certificate.json")
+    from crucible.server import CERT_PATH
+    if CERT_PATH.exists():
+        shutil.copy(CERT_PATH, out / "certificate.json")
     (out / "lab" / "bundle.json").write_text(json.dumps(bundle(click)))
     shutil.copy(STATIC_SRC / "lab_browser.py", out / "lab" / "lab_browser.py")
     shutil.copy(STATIC_SRC / "lab-engine.js", out / "lab-engine.js")

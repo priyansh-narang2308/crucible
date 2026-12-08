@@ -1,59 +1,70 @@
-<!-- Tab: Live Lab -->
-<div class="eyebrow">{% if static_site %}Runs in your browser, right now{% else %}Runs on this server, right now{% endif %}</div>
-<h1>Live Lab: test the tests</h1>
-<p>Pick a task and an implementation. {% if static_site %}Your browser loads Python (Pyodide) and pytest, copies{% else %}The server copies{% endif %} pallets/click at commit <code>{{ repo.commit[:8] }}</code>, applies the implementation you chose, and runs the task's hidden feature tests with pytest. A good test suite passes the reference solution, fails the unmodified repository, and fails every wrong twin, each of which breaks exactly one requirement.</p>
+<section>
+  <div class="eyebrow">Live Lab · {% if static_site %}runs in your browser{% else %}runs on this server{% endif %}</div>
+  <h1>Test the tests.</h1>
+  <p class="lede">Pick a task, then pick an implementation. {% if static_site %}Your browser loads Python and pytest, takes{% else %}The server takes{% endif %} pallets/click at commit <code>{{ repo.commit[:8] }}</code>, applies that implementation and runs the task's hidden tests. Good tests pass the reference, fail the unchanged repository, and fail every wrong twin.</p>
 
-{% if static_site %}
-<div id="lab-engine-status" class="card lab-loading" style="padding:12px 16px;"><div class="spinner"></div>Loading Python and pytest in your browser (first time takes about 10 to 20 seconds)...</div>
-{% elif not lab_ready %}
-<div class="card" style="border-left: 4px solid #f87171;"><strong>Live runs are unavailable on this server</strong> (no Click checkout found). The recorded results on the other tabs still apply.</div>
-{% endif %}
+  {% if static_site %}
+  <div id="lab-engine-status" class="engine"><div class="spinner"></div>Loading Python and pytest in your browser. This takes about 10 seconds the first time.</div>
+  {% elif not lab_ready %}
+  <div class="engine bad">Live runs are not available on this server (no Click checkout found).</div>
+  {% endif %}
+</section>
 
-<div class="lab-tasks">
-  {% for t in lab_tasks %}
-  <button class="lab-task {% if t.task == lab_task.task %}active{% endif %}" onclick="labSelect('{{ t.task }}')">
-    <span class="lab-task-id">{{ t.task }}</span>
-    <span class="lab-task-name">{{ t.task_id }}</span>
-  </button>
-  {% endfor %}
-</div>
+<section style="margin-top:40px;">
+  <div class="tabs">
+    {% for t in lab_tasks %}
+    <a href="{{ link('lab', t.task) }}" class="{% if t.task == lab_task.task %}active{% endif %}">{{ t.task }}</a>
+    {% endfor %}
+  </div>
 
-<div class="lab-grid">
-  <div class="card" style="margin-bottom:0;">
-    <div class="eyebrow" style="color:#fb923c;">{{ lab_task.task }} · {{ lab_task.task_id }}</div>
-    <h2>{{ lab_task.title }}</h2>
-    <table class="req-table">
-      <tbody>
+  <div class="lab-layout">
+    <div class="card">
+      <div class="label">{{ lab_task.task }} · <span class="mono" style="text-transform:none; letter-spacing:0;">{{ lab_task.task_id }}</span></div>
+      <h2 style="font-size:22px;">{{ lab_task.title }}</h2>
+      <div style="margin-top:16px;">
         {% for rid, text in lab_task.requirements.items() %}
-        <tr><td style="width:44px;"><span class="badge badge-blue">{{ rid }}</span></td><td style="font-size:12.5px;">{{ text }}</td></tr>
+        <div class="req"><span class="req-id">{{ rid }}</span><span>{{ text }}</span></div>
         {% endfor %}
-      </tbody>
-    </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+          <div>
+            <h3 style="font-size:16px;">Run everything</h3>
+            <div class="sub">Reference, unchanged repository and all {{ lab_task.twins|length }} twins: {{ (lab_task.twins|length) + 2 }} test runs.</div>
+          </div>
+          <button class="btn btn-primary" onclick="labGauntlet('{{ lab_task.task }}')">Run all {{ (lab_task.twins|length) + 2 }}</button>
+        </div>
+      </div>
+
+      <div class="choice-group">Or run one</div>
+      <div class="choice-list">
+        <button class="choice" onclick="labRun('{{ lab_task.task }}','reference')">
+          <span class="pill pill-green">Reference</span>
+          <span>The task's reference solution. Every hidden test should pass.</span>
+          <span class="run">Run →</span>
+        </button>
+        <button class="choice" onclick="labRun('{{ lab_task.task }}','base')">
+          <span class="pill pill-amber">Unchanged</span>
+          <span>Click as it is, which is what an agent that does nothing leaves. The tests should fail.</span>
+          <span class="run">Run →</span>
+        </button>
+      </div>
+
+      <div class="choice-group">Wrong twins, each breaking one requirement</div>
+      <div class="choice-list">
+        {% for tw in lab_task.twins %}
+        <button class="choice" onclick="labRun('{{ lab_task.task }}','{{ tw.id }}')">
+          <span class="pill pill-red">Twin · {{ tw.target }}</span>
+          <span>{{ tw.rationale }}</span>
+          <span class="run">Run →</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 
-  <div class="card" style="margin-bottom:0;">
-    <h2>Choose an implementation</h2>
-    <div class="variant-list">
-      <button class="variant" onclick="labRun('{{ lab_task.task }}','reference')">
-        <span class="badge badge-pass">REFERENCE</span>
-        <span>The task's reference solution. Every test should pass.</span>
-      </button>
-      <button class="variant" onclick="labRun('{{ lab_task.task }}','base')">
-        <span class="badge badge-weak">BASE REPO</span>
-        <span>Click unchanged, as a do-nothing agent leaves it. The feature tests should fail.</span>
-      </button>
-      {% for tw in lab_task.twins %}
-      <button class="variant" onclick="labRun('{{ lab_task.task }}','{{ tw.id }}')">
-        <span class="badge badge-fail">TWIN · {{ tw.target }}</span>
-        <span>{{ tw.rationale }}</span>
-      </button>
-      {% endfor %}
-    </div>
-    <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-      <button class="btn" onclick="labGauntlet('{{ lab_task.task }}')">Run all {{ lab_task.twins|length }} twins + reference + base</button>
-      <span style="font-size:12px; color:#64748b;">{{ (lab_task.twins|length) + 2 }} test runs{% if static_site %}, about 5 to 10 seconds in your browser{% else %}, about 5 to 12 seconds{% endif %}</span>
-    </div>
-  </div>
-</div>
-
-<div id="lab-result" style="margin-top:20px;"></div>
+  <div id="lab-result" class="result"></div>
+</section>

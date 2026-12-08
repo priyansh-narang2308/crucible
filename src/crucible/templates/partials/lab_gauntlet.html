@@ -1,33 +1,35 @@
 {% if not g.ok %}
-<div class="card" style="border-left:4px solid #f87171;"><strong>Run failed:</strong> {{ g.error or 'see server log' }}</div>
+<div class="engine bad">Run failed: {{ g.error or 'see server log' }}</div>
 {% else %}
 {% set ref_ok = g.reference.failed == 0 %}{% set base_ok = g.base.failed > 0 %}
 {% set all_ok = ref_ok and base_ok and g.caught == g.rows|length %}
-<div class="card result-card {% if all_ok %}ok{% else %}bad{% endif %}">
-  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+<div class="result-card">
+  <div class="result-head {{ 'ok' if all_ok else 'bad' }}">
     <div>
-      <div class="eyebrow">{{ info.task }} · {{ info.task_id }} · full run, {{ g.rows|length + 2 }} test runs in {{ g.seconds }} s</div>
-      <h2 style="margin-bottom:4px;">{% if all_ok %}The tests hold: {{ g.caught }} of {{ g.rows|length }} wrong twins caught{% else %}Weak tests: {{ g.rows|length - g.caught }} twin(s) survived{% endif %}</h2>
-      <div style="font-size:12px; color:#64748b;">Reference {{ g.reference.passed }}/{{ g.reference.total }} pass · base repository {{ g.base.failed }}/{{ g.base.total }} fail · {{ g.attributed }} of {{ g.rows|length }} twins caught by the tests for the requirement they break</div>
+      <div class="label" style="margin-bottom:6px;">{{ info.task }} · {{ g.rows|length + 2 }} test runs in {{ g.seconds }} s</div>
+      <h2 style="margin:0;">{% if all_ok %}The tests hold. {{ g.caught }} of {{ g.rows|length }} wrong twins caught.{% else %}{{ g.rows|length - g.caught }} wrong twin(s) survived.{% endif %}</h2>
+      <div class="meta">Reference {{ g.reference.passed }}/{{ g.reference.total }} pass · unchanged repository {{ g.base.failed }}/{{ g.base.total }} fail · {{ g.attributed }} of {{ g.rows|length }} twins caught by the tests for the requirement they break</div>
     </div>
-    <span class="verdict {% if all_ok %}ok{% else %}bad{% endif %}">{{ 'HOLDS' if all_ok else 'WEAK' }}</span>
+    <span class="verdict {{ 'ok' if all_ok else 'bad' }}">{{ 'HOLDS' if all_ok else 'WEAK' }}</span>
   </div>
-  <table style="margin-top:14px;">
-    <thead><tr><th>Implementation</th><th>Breaks</th><th>Hidden tests</th><th>Failing requirements</th><th>Verdict</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Reference solution</strong></td><td>none</td><td>{{ g.reference.passed }}/{{ g.reference.total }} pass</td><td>none</td><td><span class="badge {% if ref_ok %}badge-pass{% else %}badge-fail{% endif %}">{{ 'PASS' if ref_ok else 'FAIL' }}</span></td></tr>
-      <tr><td><strong>Base repository</strong><div style="font-size:11px;color:#64748b;">feature not implemented</div></td><td>all</td><td>{{ g.base.failed }}/{{ g.base.total }} fail</td><td>{% for k, v in g.base.by_requirement.items() if v.failed %}{{ k }}{{ ', ' if not loop.last }}{% endfor %}</td><td><span class="badge {% if base_ok %}badge-pass{% else %}badge-fail{% endif %}">{{ 'REJECTED' if base_ok else 'ACCEPTED' }}</span></td></tr>
-      {% for row in g.rows %}
-      <tr>
-        <td><code style="color:#e2e8f0;">{{ row.id }}</code><div style="font-size:11px;color:#64748b;">{{ row.rationale }}</div></td>
-        <td><span class="badge badge-blue">{{ row.target }}</span></td>
-        <td>{{ row.failed }}/{{ row.total }} fail</td>
-        <td>{% for q in row.failed_reqs %}<span class="badge {% if q == row.target %}badge-fail{% else %}badge-weak{% endif %}" style="margin-right:4px;">{{ q }}</span>{% endfor %}</td>
-        <td><span class="badge {% if row.caught %}badge-pass{% else %}badge-fail{% endif %}">{{ 'CAUGHT' if row.caught else 'SURVIVED' }}</span></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  <div style="font-size:11px; color:#64748b; margin-top:10px;">Red: the twin's target requirement. Amber: other requirements its change also breaks.</div>
+  <div class="table-wrap" style="border:none; border-radius:0;">
+    <table>
+      <thead><tr><th>Implementation</th><th>Breaks</th><th class="num">Hidden tests</th><th>Failing</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td class="strong">Reference solution</td><td class="sub">nothing</td><td class="num">{{ g.reference.passed }}/{{ g.reference.total }} pass</td><td class="sub">none</td><td><span class="pill {{ 'pill-green' if ref_ok else 'pill-red' }}">{{ 'Pass' if ref_ok else 'Fail' }}</span></td></tr>
+        <tr><td class="strong">Unchanged repository</td><td class="sub">everything</td><td class="num">{{ g.base.failed }}/{{ g.base.total }} fail</td><td>{% for k, v in g.base.by_requirement.items() if v.failed %}<span class="mono">{{ k }}</span>{{ ' ' if not loop.last }}{% endfor %}</td><td><span class="pill {{ 'pill-green' if base_ok else 'pill-red' }}">{{ 'Rejected' if base_ok else 'Accepted' }}</span></td></tr>
+        {% for row in g.rows %}
+        <tr>
+          <td><div class="mono strong" style="font-weight:500;">{{ row.id }}</div><div class="sub" style="font-size:13px;">{{ row.rationale }}</div></td>
+          <td><span class="mono">{{ row.target }}</span></td>
+          <td class="num">{{ row.failed }}/{{ row.total }} fail</td>
+          <td style="white-space:nowrap;">{% for q in row.failed_reqs %}<span class="pill {{ 'pill-red' if q == row.target else 'pill-amber' }}" style="margin:0 4px 4px 0;">{{ q }}</span>{% endfor %}</td>
+          <td><span class="pill {{ 'pill-green' if row.caught else 'pill-red' }}"><span class="dot"></span>{{ 'Caught' if row.caught else 'Survived' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="result-body sub" style="font-size:13px; border-top:1px solid var(--line);">Red: the requirement the twin was written to break. Amber: other requirements its change also breaks.</div>
 </div>
 {% endif %}
