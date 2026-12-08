@@ -14,6 +14,7 @@ Innodata Frontier AI Hackathon 2026 · Track 1: Coding Task Factory · Team **Th
 |---|---|
 | Target repository | [`pallets/click`](https://github.com/pallets/click) 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
 | Sample tasks | 5 Harbor task packages in [`evidence/phase-f/click/`](evidence/phase-f/click/) |
+| **Live prototype** | [huggingface.co/spaces/priyansh2308/crucible](https://huggingface.co/spaces/priyansh2308/crucible): open **Live Lab** to run the hidden tests in your browser |
 | Demo video | [youtu.be/-V3OrllN480](https://youtu.be/-V3OrllN480) (4:05) |
 | Presentation | [`presentation/Crucible.pptx`](presentation/Crucible.pptx) |
 | Documentation | [`docs/`](docs/) |
@@ -131,6 +132,18 @@ Start the Workbench, then open port 8000 on your machine in a browser:
 
 ```bash
 uv run crucible serve --port 8000
+```
+
+Build the static site (all tabs, plus the Live Lab running pytest in the browser through Pyodide), as deployed to the live prototype:
+
+```bash
+uv run python scripts/build_static.py site/
+```
+
+Or run the Workbench as a container, where the Live Lab runs on the server:
+
+```bash
+docker build -t crucible-workbench . && docker run -p 7860:7860 crucible-workbench
 ```
 
 Run a packaged task on Harbor:

@@ -20,8 +20,9 @@
   {% if r.diff %}
   <div style="margin-top:14px;">
     <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">The one change this twin makes, in <code>{{ r.diff.file }}</code> (breaks <strong>{{ r.diff.target }}</strong>: {{ r.diff.rationale }})</div>
-    <pre class="diff"><span class="del">- {{ r.diff.old }}</span>
-<span class="add">+ {{ r.diff.new }}</span></pre>
+    <pre class="diff">{% for l in r.diff.old.split('\n') %}<span class="del">- {{ l }}</span>
+{% endfor %}{% for l in r.diff.new.split('\n') %}<span class="add">+ {{ l }}</span>{% if not loop.last %}
+{% endif %}{% endfor %}</pre>
   </div>
   {% endif %}
 

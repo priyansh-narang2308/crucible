@@ -1,9 +1,11 @@
 <!-- Tab: Live Lab -->
-<div class="eyebrow">Runs on this server, right now</div>
+<div class="eyebrow">{% if static_site %}Runs in your browser, right now{% else %}Runs on this server, right now{% endif %}</div>
 <h1>Live Lab: test the tests</h1>
-<p>Pick a task and an implementation. The server copies pallets/click at commit <code>{{ repo.commit[:8] }}</code>, applies the implementation you chose, and runs the task's hidden feature tests with pytest. A good test suite passes the reference solution, fails the unmodified repository, and fails every wrong twin, each of which breaks exactly one requirement.</p>
+<p>Pick a task and an implementation. {% if static_site %}Your browser loads Python (Pyodide) and pytest, copies{% else %}The server copies{% endif %} pallets/click at commit <code>{{ repo.commit[:8] }}</code>, applies the implementation you chose, and runs the task's hidden feature tests with pytest. A good test suite passes the reference solution, fails the unmodified repository, and fails every wrong twin, each of which breaks exactly one requirement.</p>
 
-{% if not lab_ready %}
+{% if static_site %}
+<div id="lab-engine-status" class="card lab-loading" style="padding:12px 16px;"><div class="spinner"></div>Loading Python and pytest in your browser (first time takes about 10 to 20 seconds)...</div>
+{% elif not lab_ready %}
 <div class="card" style="border-left: 4px solid #f87171;"><strong>Live runs are unavailable on this server</strong> (no Click checkout found). The recorded results on the other tabs still apply.</div>
 {% endif %}
 
@@ -49,7 +51,7 @@
     </div>
     <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
       <button class="btn" onclick="labGauntlet('{{ lab_task.task }}')">Run all {{ lab_task.twins|length }} twins + reference + base</button>
-      <span style="font-size:12px; color:#64748b;">About {{ ((lab_task.twins|length) + 2) // 2 }} to {{ (lab_task.twins|length) + 2 }} seconds</span>
+      <span style="font-size:12px; color:#64748b;">{{ (lab_task.twins|length) + 2 }} test runs{% if static_site %}, about 5 to 10 seconds in your browser{% else %}, about 5 to 12 seconds{% endif %}</span>
     </div>
   </div>
 </div>

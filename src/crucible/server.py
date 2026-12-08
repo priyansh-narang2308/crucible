@@ -37,38 +37,50 @@ def load_evidence() -> dict[str, Any]:
     }
 
 
+NAV_ITEMS = [
+    {"id": "overview", "label": "Overview"},
+    {"id": "lab", "label": "Live Lab"},
+    {"id": "intelligence", "label": "Repository Intelligence"},
+    {"id": "factory", "label": "Task Factory"},
+    {"id": "inspector", "label": "Task Inspector"},
+    {"id": "verification", "label": "Verification Lab"},
+    {"id": "harbor", "label": "Harbor Lab"},
+    {"id": "certificate", "label": "Quality Certificate"},
+    {"id": "experiments", "label": "Experiments & Metrics"},
+]
+
+
+def server_link(kind: str, arg: str | None = None) -> str:
+    return {"tab": f"/tab/{arg}", "lab": f"/tab/lab?task={arg}", "inspector": f"/inspector/{arg}",
+            "evidence": "/api/evidence", "certificate": "/api/certificate"}[kind]
+
+
+def static_link(kind: str, arg: str | None = None) -> str:
+    if kind == "tab":
+        return "index.html" if arg == "overview" else f"tab-{arg}.html"
+    return {"lab": f"lab-{arg}.html", "inspector": f"inspector-{arg}.html",
+            "evidence": "evidence.json", "certificate": "certificate.json"}[kind]
+
+
+def page_context(data: dict[str, Any], tab_name: str, *, static_site: bool = False) -> dict[str, Any]:
+    return {"data": data, "totals": data.get("totals", {}), "repo": data.get("repo", {}),
+            "tasks": data.get("tasks", []), "nav_items": NAV_ITEMS, "active_tab": tab_name,
+            "static_site": static_site, "link": static_link if static_site else server_link}
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="Crucible Workbench",
-                  description="Certified Coding-Task Factory for Harbor")
+                  description="Coding-task factory for Harbor")
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
     data = load_evidence()
     tasks_by_feature = {t["feature"]: t for t in data.get("tasks", [])}
 
-    nav_items = [
-        {"id": "overview", "label": "Overview", "icon": "layout-dashboard"},
-        {"id": "lab", "label": "Live Lab", "icon": "flask"},
-        {"id": "intelligence", "label": "Repository Intelligence", "icon": "file-code"},
-        {"id": "factory", "label": "Task Factory", "icon": "hammer"},
-        {"id": "inspector", "label": "Task Inspector", "icon": "search"},
-        {"id": "verification", "label": "Verification Lab", "icon": "shield-check"},
-        {"id": "harbor", "label": "Harbor Lab", "icon": "box"},
-        {"id": "certificate", "label": "Quality Certificate", "icon": "award"},
-        {"id": "experiments", "label": "Experiments & Metrics", "icon": "bar-chart-2"},
-    ]
+    nav_items = NAV_ITEMS
 
     def render_tab_or_page(request: Request, tab_name: str, extra_ctx: dict | None = None) -> Any:
         is_htmx = request.headers.get("HX-Request") == "true"
-        ctx = {
-            "request": request,
-            "data": data,
-            "totals": data.get("totals", {}),
-            "repo": data.get("repo", {}),
-            "tasks": data.get("tasks", []),
-            "nav_items": nav_items,
-            "active_tab": tab_name,
-            **(extra_ctx or {})
-        }
+        ctx = {"request": request, **page_context(data, tab_name), **(extra_ctx or {})}
         template_name = f"tabs/{tab_name}.html" if is_htmx else "base.html"
         try:
             # Modern Starlette (>= 0.28): request is a required keyword or first positional argument

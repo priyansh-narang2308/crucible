@@ -5,7 +5,7 @@
   <h1>Task Inspector: {{ t.feature }} — {{ t.title }}</h1>
   <div style="display: flex; gap: 8px;">
     {% for other in tasks %}
-    <a href="/inspector/{{ other.feature }}" class="btn btn-sm {% if other.feature == t.feature %}btn-primary{% else %}btn-secondary{% endif %}">{{ other.feature }}</a>
+    <a href="{{ link('inspector', other.feature) }}" class="btn btn-sm {% if other.feature == t.feature %}btn-primary{% else %}btn-secondary{% endif %}">{{ other.feature }}</a>
     {% endfor %}
   </div>
 </div>

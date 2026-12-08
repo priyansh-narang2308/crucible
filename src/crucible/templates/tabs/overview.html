@@ -77,7 +77,7 @@
         </td>
         <td><span class="badge badge-weak">PROVISIONAL</span></td>
         <td>
-          <a href="/inspector/{{ t.feature }}" class="btn btn-secondary btn-sm">Inspect</a>
+          <a href="{{ link('inspector', t.feature) }}" class="btn btn-secondary btn-sm">Inspect</a>
         </td>
       </tr>
       {% endfor %}

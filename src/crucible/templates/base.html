@@ -124,7 +124,7 @@
           };
         });
       }
-      attachNav();
+      if (!window.CRUCIBLE_STATIC) attachNav();
       window.onpopstate = () => location.reload();
     });
     function showTab(tab, query) {
@@ -136,7 +136,10 @@
           document.querySelectorAll(".nav-link").forEach(l => l.classList.toggle("active", l.getAttribute("data-tab") === tab));
         });
     }
-    function labSelect(task) { showTab("lab", `?task=${task}`); }
+    function labSelect(task) {
+      if (window.CRUCIBLE_STATIC) { location.href = `lab-${task}.html`; return; }
+      showTab("lab", `?task=${task}`);
+    }
     function labPost(url, msg) {
       const out = document.getElementById("lab-result");
       out.innerHTML = `<div class="card lab-loading"><div class="spinner"></div>${msg}</div>`;
@@ -147,15 +150,19 @@
         .catch(e => { out.innerHTML = `<div class="card result-card bad">Run failed (${e}). Please try again.</div>`; });
     }
     function labRun(task, variant) {
+      if (window.CRUCIBLE_STATIC) return window.crucibleLab.run(task, variant);
       labPost(`/api/lab/run?task=${encodeURIComponent(task)}&variant=${encodeURIComponent(variant)}`,
               `Copying Click, applying <code>${variant}</code> and running the hidden tests...`);
     }
     function labGauntlet(task) {
+      if (window.CRUCIBLE_STATIC) return window.crucibleLab.gauntlet(task);
       labPost(`/api/lab/gauntlet?task=${encodeURIComponent(task)}`,
               `Running the reference, the base repository and every wrong twin for ${task}...`);
     }
   </script>
-</head>
+{% if static_site %}  <script>window.CRUCIBLE_STATIC = true;</script>
+  <script src="lab-engine.js" defer></script>
+{% endif %}</head>
 <body>
   <!-- Sidebar -->
   <aside class="sidebar">
@@ -182,7 +189,7 @@
     <nav style="padding: 12px 0; flex: 1;">
       <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: #475569; padding: 0 20px 8px;">Workbench</div>
       {% for item in nav_items %}
-      <a data-tab="{{ item.id }}" class="nav-link {% if active_tab == item.id %}active{% endif %}">
+      <a data-tab="{{ item.id }}" href="{{ link('tab', item.id) }}" class="nav-link {% if active_tab == item.id %}active{% endif %}">
         <span>{{ item.label }}</span>
       </a>
       {% endfor %}
@@ -205,8 +212,8 @@
       </div>
       <div style="display: flex; align-items: center; gap: 12px;">
         <a class="btn btn-secondary btn-sm" href="https://github.com/priyansh-narang2308/crucible" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-secondary btn-sm" href="/api/evidence" target="_blank" rel="noopener">Evidence JSON</a>
-        <button class="btn btn-sm" onclick="showTab('lab')">Open Live Lab</button>
+        <a class="btn btn-secondary btn-sm" href="{{ link('evidence') }}" target="_blank" rel="noopener">Evidence JSON</a>
+        <a class="btn btn-sm" href="{{ link('tab', 'lab') }}" {% if not static_site %}onclick="event.preventDefault(); showTab('lab')"{% endif %}>Open Live Lab</a>
       </div>
     </header>
 
